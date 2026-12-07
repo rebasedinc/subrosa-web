@@ -42,7 +42,7 @@ function getPreference(): Preference {
   if (!measurementId || window.location.hostname !== "subrosa.sh") return "disabled";
   try {
     const value = window.localStorage.getItem(storageKey);
-    return value === "allow" || value === "decline" ? value : "unset";
+    return value === "allow" || value === "decline" ? value : sessionPreference;
   } catch {
     return sessionPreference;
   }
@@ -77,6 +77,12 @@ function trackPage(path: string) {
       queue.push(arguments);
     };
     browser.gtag("js", new Date());
+    browser.gtag("consent", "default", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
     browser.gtag("config", measurementId, {
       send_page_view: false,
       allow_google_signals: false,
