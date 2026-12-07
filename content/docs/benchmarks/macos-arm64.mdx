@@ -1,0 +1,15 @@
+---
+title: macOS Arm64
+description: Compare Subrosa and Cargo for concurrent builds, worktree reuse, and docs rebuilds on Arm64 macOS.
+---
+
+import { HostResults } from "../../../src/components/benchmarks/results";
+import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
+
+## Build and documentation timings
+
+Elapsed times for five concurrent cold ripgrep builds, reuse in a second worktree, a first edit, and a docs rebuild after an edit. Shorter is better.
+
+<HostResults run={currentBenchmarkRun} slug="macos-arm64" />
+
+[Compare all hosts](/docs/benchmarks) · [Reproduce these workloads](/docs/benchmarks/methodology)

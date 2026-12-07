@@ -1,0 +1,27 @@
+---
+title: "sr fmt"
+description: "Format each crate of the project with rustfmt"
+---
+```text
+sr fmt — Format each crate of the project with rustfmt
+
+Usage: sr fmt [options]
+
+Options
+      --check            Change no file, and fail when a crate needs formatting
+      --stdin <path>     Print standard input as `sr fmt` formats the file or
+                         directory `path`. For
+                         `rust-analyzer.rustfmt.overrideCommand`, give `.`
+      --workspace        Each crate of the project (the default)
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

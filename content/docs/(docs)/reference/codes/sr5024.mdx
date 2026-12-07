@@ -1,0 +1,5 @@
+---
+title: "SR5024: a test ran longer than its timeout"
+description: "a test ran longer than its timeout"
+---
+A process of `sr test` ran longer than its `timeout`, so subrosa stopped its process tree. The first group of the root `[test]` that takes the case and sets `timeout` sets it, else `[test]` itself, and the help names that table. A libtest case runs in a process of its own, so only that case failed. In a doctest or a custom harness, each selected case that had not ended failed. For a fuzz crate, `timeout` applies to each input, and libFuzzer fails the input that it ran. A retry of `retries` runs the failed cases again. Raise `timeout`, or make the test end sooner.

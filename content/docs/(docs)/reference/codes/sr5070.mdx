@@ -1,0 +1,5 @@
+---
+title: "SR5070: a seed that fixes no entropy"
+description: "a seed that fixes no entropy"
+---
+`sr test --seed` serves the entropy of each test from its seed through the tracer. The tracer does not run on this host, so each test gets the entropy of the host, and the seed fixes none of it. The tests run as they do with no seed.

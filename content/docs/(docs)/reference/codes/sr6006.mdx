@@ -1,0 +1,5 @@
+---
+title: "SR6006: metadata not available"
+description: "metadata not available"
+---
+A resolve needs the versions of a package that this machine cannot read: a registry other than `crates-io`, a git source with no store, `crates-io` with an empty `index` key, or an index with no `config.json` of a sparse index, as an index that a registry serves only over git. Or a new toolchain channel needs its channel manifest, and no `dist` key names a dist that holds it with its `.sha256` file. This is never a conflict of versions. Set the `index` key to the URL of a sparse index or to a directory in its layout, and the `dist` key to a directory in the layout of static.rust-lang.org/dist.

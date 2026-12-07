@@ -1,0 +1,33 @@
+---
+title: "sr remove"
+description: "Remove dependencies from a manifest, then lock"
+---
+```text
+sr remove — Remove dependencies from a manifest, then lock
+
+The command also removes the feature entries that name them.
+
+Usage: sr remove [options] <dep>...
+
+Arguments
+  <dep>  The name of a dependency
+
+Options
+  -p, --package <name>    The package to edit (the member of this directory when
+                          none)
+      --test              Edit `[test-deps]`, not `[deps]`
+      --build             Edit `[build-deps]`, not `[deps]`
+      --when <condition>  Edit the entry of this `cfg(…)` condition (the entry
+                          of each target when none)
+  -h, --help              Show help
+  -V, --version           Show version
+      --format <format>   human or json
+      --color <when>      auto, always, or never
+      --set <key=value>   Override a configuration key for this run
+      --offline           Use no network, and name what the store lacks
+  -j, --jobs <n>          Run at most this many actions and tool threads at once
+                          (the machine key `jobs`)
+      --trace <file>      Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

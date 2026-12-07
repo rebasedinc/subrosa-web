@@ -1,0 +1,5 @@
+---
+title: "SR5068: a test that ran out of memory beside other tests"
+description: "a test that ran out of memory beside other tests"
+---
+The kernel killed the process tree of a case of `sr test` for memory while other tests ran beside it. Only a delegated memory controller of Linux gives this evidence. subrosa ran the case once more, alone, and the outcome is that of this run. The history keeps the peak of the case, so the next run gives it room for that peak. Lower the memory that the test uses, or put it in a group of `[test]` with `threads = 1`.

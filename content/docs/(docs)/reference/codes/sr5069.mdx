@@ -1,0 +1,5 @@
+---
+title: "SR5069: a test that ran out of memory alone"
+description: "a test that ran out of memory alone"
+---
+The kernel killed the process tree of a case of `sr test` for memory with no more room to give it: it reached the memory capacity of the machine, its own limit, or it ran out once more while it ran alone after SR5068. So the case needs more memory than the host gives it, and it fails. The message gives its peak. Lower the memory that the test uses, or run it on a host with more memory.

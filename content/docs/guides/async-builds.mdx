@@ -1,0 +1,41 @@
+---
+title: Async rebuilds
+description: Move selected async methods into a helper crate to shorten rebuilds.
+---
+
+Use this when an edit in your crate rebuilds slowly because of async methods from a dependency. A private helper crate compiles the selected method bodies, so `rustc` reuses them when your crate changes. Measure the same edit before and after. A change in the library that defines a method also rebuilds the helper.
+
+## Choose the methods
+
+You need a native workspace and Rust 1.88 or later. The helper uses `preinstantiate` 0.1.2. Each target must support the standard library.
+
+Select public async methods on concrete types in a direct, unconditional library dependency. Choose methods that need no explicit generic arguments, and ones the crate uses. Name each by its Rust path and its argument count, `self` included: `api::Store::read/1` names `async fn read(&self)`.
+
+## Apply
+
+1. Save the edit set and read its preview.
+
+   ```console
+   $ sr preinstantiate app/src/main.rs api::Store::read/1 --output ../async-edits.jsonl
+   app/src/main.rs (line 16)
+   +
+   +extern crate app_preinstantiate as _;
+   ```
+
+2. In a separate worktree at the same revision, apply it.
+
+   ```console
+   $ sr check -p app --edits ../async-edits.jsonl --accept
+   Candidate passed · 6 edits, written
+   ```
+
+3. Run `sr build` and `sr test` there. Review the helper, source, manifests, and lock in Git.
+4. If the team also builds with Cargo, run `sr export` and commit the result.
+
+Omit `--accept` to check in a private copy. If a file changes after the preview, `SR1026` names it: generate a fresh edit set. `sr --format json preinstantiate` writes the edit set to standard output.
+
+## Limits
+
+- The helper helps at optimization levels `0`, `1`, `s`, and `z`. At `2` and `3` it stays empty.
+- `SR1022` explains a refused selection, a taken helper name, or an unwritable file. The command refuses optional and platform-specific dependencies, and packages that publish to a registry or support Rust before 1.88.
+- To change the selection, edit the helper's source. Keep it in version control.

@@ -1,0 +1,46 @@
+---
+title: "sr run"
+description: "Build a binary and run it"
+---
+```text
+sr run — Build a binary and run it
+
+In a Cargo checkout with no `subrosa.toml`, the command is a trial. It reads the
+Cargo files as `sr import` does. It writes only below its own output directory.
+With `--locked`, `Cargo.lock` must exist and must not change, as with Cargo.
+
+Usage: sr run [options] [-- <args>...]
+
+Arguments
+  <args>  The arguments of the program, after `--`
+
+Options
+  -p, --package <name>       Select this package (when none: the member of this
+                             directory, else the default members)
+      --target <target>      The target (the host when none)
+      --profile <name>       The profile (dev when none)
+  -r, --release              Use the release profile, as `--profile release`
+  -F, --features <list>      Enable these features of the root packages,
+                             separated by commas
+      --all-features         Enable each feature of the root packages
+      --no-default-features  Disable the default features of the root packages
+      --isolated             Give third-party packages only the features that
+                             this request enables
+      --fail-fast            Start no action after the first failure
+      --locked               Fail when a lock needs a change
+      --bin <name>           The binary to run
+      --example <name>       The example to run
+      --sanitize <kind>      Build each unit of the target with this sanitizer,
+                             on the nightly toolchain
+  -h, --help                 Show help
+  -V, --version              Show version
+      --format <format>      human or json
+      --color <when>         auto, always, or never
+      --set <key=value>      Override a configuration key for this run
+      --offline              Use no network, and name what the store lacks
+  -j, --jobs <n>             Run at most this many actions and tool threads at
+                             once (the machine key `jobs`)
+      --trace <file>         Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

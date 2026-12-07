@@ -1,0 +1,5 @@
+---
+title: "SR5053: two crates give one final file"
+description: "two crates give one final file"
+---
+Two crates of one build give one file in `target/`. Examples are two crates of one name and one kind in two packages, and a binary and a fuzz crate of one name. On an MSVC target, a binary and a `cdylib` of one name share the PDB `<name>.pdb`. On a volume that ignores case, such as APFS and NTFS by default, names that differ only in case also give one file. One crate places the file, in this order: a binary, an example, a fuzz crate, a `cdylib`, and a `staticlib`. Of two crates of one kind, the package whose name sorts first places it, else the first crate of the plan. The notes name both crates. The other file stays in the store, and each build warns again. Give the crates names that differ in more than case, or build them in two runs.

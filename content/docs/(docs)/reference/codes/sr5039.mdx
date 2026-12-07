@@ -1,0 +1,5 @@
+---
+title: "SR5039: a test left a process running"
+description: "a test left a process running"
+---
+A process of a test ended, and a process that it started still ran 100 ms later. subrosa killed the process tree of the test, and the test keeps its outcome. Such a process can hold a port, a lock, or a file of the next test. Wait for each process that the test starts, or end it before the test ends.

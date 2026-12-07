@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.source/
+.tanstack/
+.wrangler/
+.DS_Store
+.claude/
+.impeccable/
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*

@@ -1,0 +1,37 @@
+---
+title: 返回 Cargo
+description: 从 Subrosa 项目配置导出 Cargo 文件。
+---
+
+`sr export` 会写入工作区根目录及各成员的 `Cargo.toml` 和 `Cargo.lock`。项目指定了工具链频道时，也会写入 `rust-toolchain.toml`。Cargo 文件无法表示的每一项 Subrosa 配置都会产生一条警告。
+
+1. 执行导出，并查看警告和生成的文件。
+
+   ```sh
+   sr export
+   ```
+
+2. 使用 Cargo 验证。
+
+   ```sh
+   cargo fetch --locked
+   cargo build --locked
+   cargo test --locked
+   ```
+
+3. 提交导出的文件。`sr export --check` 可验证现有文件是否仍与导出结果一致。
+4. 要退出迁移，请在单独的工作副本中移除 Subrosa 清单和锁文件，运行上面三个 Cargo 命令验证后再提交。
+
+## Cargo 无法表示的配置 [#what-cargo-cannot-hold]
+
+`SR3012` 会列出各项无法导出的 Subrosa 配置。主要包括以下几类。
+
+- `[policy]` 中的键。可以通过 `sr ci` 执行策略检查。
+- `[test]` 设置。Cargo 无法表示测试超时、重试和测试分组。
+- `subrosa.lock` 中除 `default` 以外的依赖解析结果。
+- `[domains]`。Cargo 对一个工作区只解析一次依赖，并使用一个锁文件。
+- Cargo 从 `.cargo/config.toml` 读取的设置： `[env]`, `[target]`, `[registries]`, and `[vendor]`.
+
+`SR3004` 会指出 Cargo 对某个配置的解释不同。Cargo 会针对一次命令所选的包合并同一依赖的特性，Subrosa 则在域的各个成员间合并。
+
+修改 `subrosa.lock` 后，Cargo 可能会拒绝以 `--locked` 运行。先运行一次普通的 `cargo` 命令完善 `Cargo.lock`，再次执行 `sr export` 时会保留该命令添加的内容。

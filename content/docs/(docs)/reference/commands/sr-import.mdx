@@ -1,0 +1,24 @@
+---
+title: "sr import"
+description: "Write native manifests for a Cargo workspace"
+---
+```text
+sr import — Write native manifests for a Cargo workspace
+
+Usage: sr import [options]
+
+Options
+      --check            Write nothing: import into a private copy, build it,
+                         and report
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

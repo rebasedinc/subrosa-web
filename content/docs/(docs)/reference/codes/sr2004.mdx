@@ -1,0 +1,5 @@
+---
+title: "SR2004: toolchain archive refused"
+description: "toolchain archive refused"
+---
+subrosa installs each component of a toolchain from its archive in the dist. The archive does not verify or does not unpack: its SHA-256 differs from the channel manifest that `subrosa.lock` pins, its gzip, xz, or tar is broken, or an entry leaves its directory. subrosa refuses a channel manifest too when its SHA-256 differs from `subrosa.lock` or from its `.sha256` file. A checksum that differs means that the dist or a mirror serves other bytes than the manifest names. subrosa writes no record of the component.

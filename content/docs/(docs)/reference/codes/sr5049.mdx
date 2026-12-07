@@ -1,0 +1,5 @@
+---
+title: "SR5049: a command wrote more than the store budget"
+description: "a command wrote more than the store budget"
+---
+A command wrote more bytes into the store than the machine key `store-size` allows. The store cannot hold the working set of the command in its budget, and no sweep removes what the command uses. The warning names the budget, the bytes that the command wrote, and the class of the largest part. Raise `store-size`, or write less, such as less debug information.

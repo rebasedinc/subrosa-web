@@ -1,0 +1,50 @@
+---
+title: Methodology
+description: Reproduce the Subrosa vs Cargo benchmarks and read the results.
+---
+
+import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
+
+## Five concurrent builds
+
+Run the benchmark harness from the Subrosa checkout at the revision listed for the host. Use <a href={currentBenchmarkRun.workflowResults}>the upstream report</a> and the raw sample links to match the toolchain and fixture revisions.
+
+```sh
+cargo xtask lab agents --runs 3 --clients 5 ripgrep
+```
+
+This runs five cold ripgrep builds per tool, with a separate checkout and target directory for each Cargo client and a shared store for Subrosa. Elapsed time stops when all five clients finish. The one-pair host spot checks used `cargo xtask lab quick agents`.
+
+Every pair runs the same workload once with each tool on the same host. The table shows each tool's median wall time in seconds. The headline uses the median of the Cargo/Subrosa wall-time ratios for each host. Where a host records several pairs, its page shows the observed ratio range. A single pair gives one observed ratio. Host configurations differ.
+
+## Worktree reuse and first edits
+
+```sh
+cargo xtask lab worktree --runs 5
+```
+
+The worktree suite builds an initial revision and measures subsequent workflows. The second-worktree build uses the same revision, which can reuse the Subrosa outputs. The first-edit workload changes a source file in a new worktree. Each host page links the exact command and revision for its samples.
+
+## Documentation rebuilds
+
+After warming the docs, the harness edits the project and measures the rebuild. {currentBenchmarkRun.notes.docsSetup} See <a href={currentBenchmarkRun.docsRebuildMethod}>the workload setup and raw records</a> for flags and host-specific Subrosa revisions.
+
+## Executable sizes
+
+The Subrosa executable was built on {currentBenchmarkRun.subrosaSizeBuild.host} from revision <code>{currentBenchmarkRun.subrosaSizeBuild.revision.slice(0, 12)}</code>.
+
+<pre>
+  <code>{currentBenchmarkRun.subrosaSizeBuild.command}</code>
+</pre>
+
+Subrosa executable SHA-256
+
+<pre>
+  <code>{currentBenchmarkRun.subrosaSizeBuild.sha256}</code>
+</pre>
+
+Sizes use the executable's on-disk byte count and 1 MiB = 1,048,576 bytes. Combined sizes sum the Cargo executable and the named plugins. Download package sizes can be reported alongside these measurements once signed release assets are available.
+
+## Evidence and reporting
+
+The [current overview](/docs/benchmarks) points to the latest reviewed report. The [archive](/docs/benchmarks/archive) preserves dated snapshots. The December 6 candidate includes new runs and retained measurements. Raw links point to pinned commits and hold the commands, sample order, and tool versions. <a href={currentBenchmarkRun.workflowResults}>The full suite</a> includes checks, tests, commit replay, CPU time, memory, and device writes.

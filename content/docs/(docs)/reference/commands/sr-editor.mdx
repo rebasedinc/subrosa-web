@@ -1,0 +1,26 @@
+---
+title: "sr editor"
+description: "Give an editor what a file needs"
+---
+```text
+sr editor — Give an editor what a file needs
+
+Usage: sr editor <command> [options]
+
+Commands
+  project  Print the rust-analyzer project of a file
+  check    Check the packages of a file
+
+Options
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Run `sr editor <command> --help` for details.
+```

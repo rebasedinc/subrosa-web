@@ -1,0 +1,5 @@
+---
+title: "SR3007: import files not written"
+description: "import files not written"
+---
+`sr import` writes each `subrosa.toml` and `subrosa.lock` as one set of new files. When a file that it read changed before the write, or when a write fails, it writes nothing. When the load of the result fails, it removes the set again. Then it writes the export over each Cargo file that it read, as one edit set. A file that changed since, or a write that fails, gives SR3007 too: the native files stay, and each Cargo file keeps its bytes. The message names the file and the cause. Run `sr import` again.

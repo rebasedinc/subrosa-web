@@ -1,0 +1,5 @@
+---
+title: "SR5036: a plan is of another source or release"
+description: "a plan is of another source or release"
+---
+A plan, its shards, and `sr ci verify` must run one release of subrosa. Before it runs, `sr ci --partition` also checks the commit of `HEAD`, each change of the worktree, the build toolchain, and the policy against its plan. One of them differs, so the shard runs nothing, because its results would not count. The message names the first input that differs. Plan again, or run each shard with the release, the commit, the toolchain, and the policy of its plan.

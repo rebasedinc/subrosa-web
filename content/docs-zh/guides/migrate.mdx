@@ -1,0 +1,67 @@
+---
+title: 从 Cargo 迁移
+description: 试用 Subrosa、预览变更并导入现有的 Cargo 项目。
+---
+
+下文沿用[快速入门](/docs/quickstart)中的 `semver` 1.0.28 工作区。
+
+## 试用 [#try]
+
+先在 Cargo 工作区根目录运行一次[试用构建](/docs/quickstart#try)。
+
+试用模式会读取 Cargo 文件，并且只在 `target/.subrosa/` 下写入。`sr check`、`sr test`、`sr run` 和 `sr doc` 也可在试用模式下运行。其他项目命令会报告 `SR1010` 并停止。运行 `sr clean` 可清除试用数据。
+
+## 预览 [#preview]
+
+```console
+$ sr import --check
+  fetch             1.08s   56 sources, 0 toolchain components
+  cold build        900ms   3 compiled
+  warm no-op         47ms   0 compiled
+  second worktree   134ms   1 compiled, 2 reused
+  leaf edit         425ms   1 compiled · src/lib.rs
+```
+
+预览会在一个临时副本中使用空的共享存储进行导入，原工作区不会改变。输出中的时间对应本机上各阶段的耗时。
+
+请检查指出具体文件或设置的诊断信息。`sr explain <code>` 可以查看原因和处理方式。下表列出了常见的诊断代码。
+
+| 代码     | 处理方式                                               |
+| -------- | ------------------------------------------------------ |
+| `SR3002` | 检查点名的设置。例如，导出时会省略 `package.authors`。 |
+| `SR3003` | 手动设置该键，例如通过路径指定测试运行器。             |
+| `SR3004` | 检查 Subrosa 提供的等效选项。                          |
+| `SR3006` | 将凭据提供程序等本机设置移到本机配置中。               |
+| `SR3015` | 运行帮助信息列出的命令。                               |
+
+## 导入 [#import]
+
+1. 在干净的工作树中导入。
+
+   ```console
+   $ sr import
+   wrote subrosa.toml
+   wrote fuzz/subrosa.toml
+   wrote subrosa.lock
+   wrote subrosa.fuzz.lock
+   ```
+
+2. 先检查，再运行测试。
+
+   ```console
+   $ sr check
+   Finished dev in 160ms · 1 compiled, 2 reused
+   $ sr test
+   Finished test in 10.56s · 69 compiled, 3 reused · 38 tests passed
+   ```
+
+3. 将测试名称和结果与 Cargo 工作区的结果进行对比。提交前请用 Git 检查改动。
+
+采用 Cargo 的默认特性范围时，导入会在 `[policy]` 下写入 `unify-exempt = ["*"]`。构建时只启用所选包要求的依赖特性。若要在整个域内共享特性，请移除此项。
+
+调用 Cargo 的构建脚本可能需要额外配置。`sr` 会优先从 Cargo 缓存读取 crates.io 的压缩包。如需离线使用，请先运行 `cargo fetch --locked`，再运行 `sr fetch --locked --offline`。
+
+## 继续阅读 [#next]
+
+- [返回 Cargo](/docs/guides/export)
+- [Subrosa 清单](/docs/guides/manifest)

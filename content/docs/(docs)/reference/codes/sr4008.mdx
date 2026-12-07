@@ -1,0 +1,5 @@
+---
+title: "SR4008: archive refused"
+description: "archive refused"
+---
+subrosa verifies the archive's SHA-256 against the lock and checks its gzip and tar before publishing a tree. It refuses an entry outside its package directory or a name that differs between hosts. Unpacked entries may total at most the larger of 512 MiB and 20 times the compressed size. subrosa refuses a Cargo cache archive over 512 MiB or one that grows during the read. For a damaged crates.io cache archive, run `sr fetch --locked` online. For a registry or mirror, check that it serves the archive named by the lock.

@@ -1,0 +1,39 @@
+---
+title: "sr ci"
+description: "Run each required check"
+---
+```text
+sr ci — Run each required check
+
+The root `[policy] required` names the checks.
+
+Usage: sr ci <command> [options]
+
+Commands
+  verify  Check that shard records cover a plan
+
+Options
+      --locked            Fail when a lock needs a change
+      --plan              Print the items of the required checks and their
+                          shards, and run nothing
+      --shards <count>    Give the plan at most this many shards (1 by default)
+      --weights <record>  Weigh each item of the plan by its work in this shard
+                          record of an earlier run
+      --partition <k/n>   Run shard k of n of the plan of `--plan-file`. A shard
+                          past the plan is empty
+      --plan-file <file>  The JSON output of `sr ci --plan` that `--partition`
+                          runs
+      --record <file>     Also write the shard record of `--partition` to this
+                          file
+  -h, --help              Show help
+  -V, --version           Show version
+      --format <format>   human or json
+      --color <when>      auto, always, or never
+      --set <key=value>   Override a configuration key for this run
+      --offline           Use no network, and name what the store lacks
+  -j, --jobs <n>          Run at most this many actions and tool threads at once
+                          (the machine key `jobs`)
+      --trace <file>      Write a Chrome trace of the command to this file
+
+Run `sr ci <command> --help` for details.
+```

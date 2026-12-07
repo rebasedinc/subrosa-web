@@ -1,0 +1,5 @@
+---
+title: "SR8005: git failed"
+description: "git failed"
+---
+A git process of subrosa failed: it could not reach the origin, the origin refused its credentials, or it broke a rule of its output. The notes give the last lines of its standard error. git runs with no terminal, so a prompt fails at once: give git a credential helper for `https`, put the key in the ssh agent for `ssh` (`ssh-add`), and accept the key of a new ssh host once with `ssh <host>`. `sr export --check` gives it when git cannot list the index of the checkout, with the reason in the message.

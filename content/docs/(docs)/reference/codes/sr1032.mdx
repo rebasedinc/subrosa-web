@@ -1,0 +1,5 @@
+---
+title: "SR1032: edit set that did not settle kept"
+description: "edit set that did not settle kept"
+---
+The next command in a workspace rolls back an edit set that did not settle (SR1029). Another writer changed a file of that set after subrosa wrote it, so subrosa keeps the whole set with that change, as a rollback in a command does (SR1028). A file that the kill left with no entry takes the new bytes of the set from its temporary file. When those bytes are gone, it takes its old bytes, and a note says that the set is not whole. A note names each temporary file that keeps an earlier copy of a file. Check the workspace, and edit it by hand.

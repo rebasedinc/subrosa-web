@@ -1,0 +1,5 @@
+---
+title: "SR5007: no event log"
+description: "no event log"
+---
+`sr query timings` and `sr why rebuild` read the newest event log of the workspace. Each build that runs writes one into the state directory of the workspace in the store. No build of this workspace wrote one, or the newest one is damaged or comes from another version of subrosa. Or the newest build ended before it wrote its log: a kill, an interrupt, or a crash stopped it. Then the newest log is of an older build, so subrosa shows none. Run `sr build` or `sr check`, then ask again.

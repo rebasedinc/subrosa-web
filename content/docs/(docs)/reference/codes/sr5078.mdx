@@ -1,0 +1,5 @@
+---
+title: "SR5078: no write rule on this host"
+description: "no write rule on this host"
+---
+A build script of a dependency and a compile that loads a proc macro run the code of others. On a host that can, the kernel lets that code write only below its own directories. On Linux, the rule needs Landlock of ABI 2 or later: a kernel from 5.19, with Landlock among its security modules, and a sandbox that permits the system calls of Landlock. This host has none, so that code can write each path that the user can. The build is correct. The warning comes one time in a command that runs such code.

@@ -1,0 +1,5 @@
+---
+title: "SR1006: dependency name does not resolve"
+description: "dependency name does not resolve"
+---
+A dependency without a version or source must name exactly one target. The target is a crate of the same package, a workspace member, or a shared requirement (`[workspace.deps]` or the `deps` of a domain). Use `member` to select a workspace member with the same name as a local crate. An artifact selector must name existing crates with their required features enabled. Use a named selector for an ambiguous kind. Use distinct aliases for files that share an environment variable. `sr remove` names a dependency that the table of the package does not hold.

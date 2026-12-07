@@ -1,0 +1,5 @@
+---
+title: "SR4027: two documented crates with one crate name"
+description: "two documented crates with one crate name"
+---
+rustdoc writes the docs of a crate into the directory of its crate name, so the doc directory holds one crate of each name. As `cargo doc` does, subrosa first leaves out the crates of the host and the older versions of one package. When two crates of one name still stay, the crate of a member stays, else the first crate of the plan. The warning names each crate that the docs leave out, and the crate that stays. A link to a crate that the docs leave out goes to the directory of its name. Cargo documents both crates there and warns of an output filename collision. When the docs leave out the crate of a member, rename one of the crates, or give one of them `doc = false`.

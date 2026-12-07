@@ -1,0 +1,55 @@
+---
+title: December 6, 2026 candidate
+description: The December 6 Subrosa benchmark snapshot with source revisions and individual samples.
+---
+
+import {
+  BinaryFootprint,
+  DocsRebuildTable,
+  HostResults,
+  ReportSource,
+} from "../../../../src/components/benchmarks/results";
+import { run } from "../../../../src/lib/benchmark-runs/2026-12-06";
+
+<ReportSource run={run} />
+
+This candidate snapshot includes retained daily measurements and newer samples from the December 6 workflow report.
+
+## macOS Arm64
+
+<HostResults run={run} slug="macos-arm64" />
+
+## Linux x64
+
+<HostResults run={run} slug="linux-x64" />
+
+## Linux Arm64
+
+<HostResults run={run} slug="linux-arm64" />
+
+## Windows x64
+
+<HostResults run={run} slug="windows-x64" />
+
+## Documentation rebuilds
+
+<DocsRebuildTable run={run} />
+
+## Binary footprint
+
+<BinaryFootprint run={run} />
+
+The Subrosa executable was built on {run.subrosaSizeBuild.host} from revision <code>{run.subrosaSizeBuild.revision.slice(0, 12)}</code>.
+
+<pre>
+  <code>{run.subrosaSizeBuild.command}</code>
+</pre>
+
+Subrosa executable SHA-256
+
+<pre>
+  <code>{run.subrosaSizeBuild.sha256}</code>
+</pre>
+
+<a href={run.docsRebuildMethod}>Archived docs rebuild methodology</a> · [Current benchmark
+methodology](/docs/benchmarks/methodology)

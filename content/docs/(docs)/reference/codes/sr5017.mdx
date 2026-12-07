@@ -1,0 +1,5 @@
+---
+title: "SR5017: a test or a bench failed"
+description: "a test or a bench failed"
+---
+A run of `sr test`, `sr bench`, or `sr fuzz` failed: a case failed, or the binary of the run did not exit with 0. subrosa prints the output of each failed run first, then SR5077 for each failed case, or SR5062 for a failed campaign of `sr fuzz`. SR5017 counts the cases.

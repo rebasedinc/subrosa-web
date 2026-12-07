@@ -1,0 +1,376 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-preview~="hover"] {
+    @slot;
+  }
+}
+@custom-variant focus-visible (&:focus-visible, &[data-preview~="focus"]);
+@custom-variant active (&:active, &[data-preview~="active"]);
+
+:root {
+  --brand-black: #0a0a0a;
+  --brand-white: #fafafa;
+  --brand-deep: #152a86;
+  --brand-ice: #e7effb;
+  --brand-blue: #4074fb;
+
+  --background: var(--brand-white);
+  --foreground: var(--brand-black);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --primary: var(--brand-deep);
+  --primary-foreground: var(--brand-ice);
+  --primary-hover: color-mix(in srgb, var(--primary), var(--brand-blue) 18%);
+  --primary-pressed: color-mix(in srgb, var(--primary), var(--brand-black) 12%);
+  --secondary: oklch(0.94 0 0);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.44 0 0);
+  --accent: var(--brand-ice);
+  --accent-foreground: var(--brand-deep);
+  --destructive: oklch(0.63 0.19 23.03);
+  --destructive-foreground: var(--brand-white);
+  --border: oklch(0.92 0 0);
+  --input: oklch(0.94 0 0);
+  --ring: var(--brand-blue);
+  --chart-1: oklch(0.81 0.17 75.35);
+  --chart-2: oklch(0.55 0.22 264.53);
+  --chart-3: oklch(0.72 0 0);
+  --chart-4: oklch(0.92 0 0);
+  --chart-5: oklch(0.56 0 0);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  --brand: var(--brand-blue);
+  --brand-foreground: var(--brand-black);
+  --brand-hover: color-mix(in srgb, var(--brand-blue), var(--brand-ice) 16%);
+  --brand-pressed: color-mix(in srgb, var(--brand-blue), var(--brand-ice) 5%);
+  --brand-text: var(--brand-deep);
+  --brand-tint: color-mix(in srgb, var(--brand-blue) 12%, transparent);
+
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+  --control-radius: 0.5rem;
+  --panel-radius: 0.75rem;
+  --motion-fast: 100ms;
+  --motion-control: 160ms;
+  --ease-control: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  --shadow-x: 0px;
+  --shadow-y: 1px;
+  --shadow-blur: 2px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.18;
+  --shadow-color: hsl(0 0% 0%);
+  --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
+  --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
+  --shadow-sm: 0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+  --shadow: 0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+  --shadow-md: 0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 2px 4px -1px hsl(0 0% 0% / 0.18);
+  --shadow-lg: 0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 4px 6px -1px hsl(0 0% 0% / 0.18);
+  --shadow-xl: 0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 8px 10px -1px hsl(0 0% 0% / 0.18);
+  --shadow-2xl: 0px 1px 2px 0px hsl(0 0% 0% / 0.45);
+
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+}
+
+.dark {
+  --background: var(--brand-black);
+  --foreground: var(--brand-white);
+  --card: #101112;
+  --card-foreground: var(--foreground);
+  --popover: #1b1c1e;
+  --popover-foreground: var(--foreground);
+  --primary: var(--brand-blue);
+  --primary-foreground: var(--brand-black);
+  --primary-hover: var(--brand-hover);
+  --primary-pressed: var(--brand-pressed);
+  --secondary: #161718;
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: #8a8f98;
+  --accent: #222325;
+  --accent-foreground: var(--foreground);
+  --destructive: #f58b8e;
+  --destructive-foreground: var(--brand-black);
+  --border: rgb(255 255 255 / 8%);
+  --input: #62666d;
+  --ring: var(--brand-blue);
+  --chart-1: var(--brand-blue);
+  --chart-2: var(--brand-ice);
+  --chart-3: oklch(0.56 0 0);
+  --chart-4: oklch(0.44 0 0);
+  --chart-5: oklch(0.92 0 0);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--brand-tint);
+  --sidebar-primary-foreground: var(--brand-text);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --brand-text: color-mix(in srgb, var(--brand-blue) 58%, var(--brand-ice));
+}
+
+:root[lang="zh-Hans"] {
+  --font-sans:
+    "Geist Variable", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-mono:
+    "Geist Mono Variable", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", ui-monospace,
+    monospace;
+}
+
+/* Fumadocs and shadcn use the same theme tokens. */
+:root,
+.dark {
+  --color-fd-background: var(--background);
+  --color-fd-foreground: var(--foreground);
+  --color-fd-card: var(--card);
+  --color-fd-card-foreground: var(--card-foreground);
+  --color-fd-popover: var(--popover);
+  --color-fd-popover-foreground: var(--popover-foreground);
+  --color-fd-muted: var(--muted);
+  --color-fd-muted-foreground: var(--muted-foreground);
+  --color-fd-secondary: var(--secondary);
+  --color-fd-secondary-foreground: var(--secondary-foreground);
+  --color-fd-accent: var(--brand-tint);
+  --color-fd-accent-foreground: var(--brand-text);
+  --color-fd-border: var(--border);
+  --color-fd-primary: var(--brand-text);
+  --color-fd-primary-foreground: var(--primary-foreground);
+  --color-fd-ring: var(--ring);
+}
+
+/* Fumadocs paints its sidebar with the card token. */
+#nd-sidebar {
+  --color-fd-card: var(--sidebar);
+}
+
+#nd-page .prose > :where(p, ul, ol, dl, blockquote) {
+  max-inline-size: 70ch;
+}
+
+@theme inline {
+  --color-black: var(--brand-black);
+  --color-white: var(--brand-white);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-pressed: var(--brand-pressed);
+  --color-brand-text: var(--brand-text);
+  --color-brand-tint: var(--brand-tint);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+  --font-heading: var(--font-sans);
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: var(--control-radius);
+  --radius-xl: var(--panel-radius);
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* Links and other non-button controls: a solid 2px ring, offset so it reads on any fill. */
+  :where(a, summary, [tabindex]):is(:focus-visible, [data-preview~="focus"]) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Body copy never ends on a one-word line. Headings use text-balance instead. */
+  :where(p, li, dd, td) {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background-color: var(--brand);
+    color: var(--brand-foreground);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/*
+ * Page grid, shared by every page. Content spans the full viewport; only the gutter
+ * keeps it off the edges. Tiers follow Tailwind's md and lg breakpoints, so
+ * `md:col-span-*` and `lg:col-span-*` line up with the column counts.
+ *
+ *   mobile   < 48rem   gutter 1rem    4 columns
+ *   tablet  >= 48rem   gutter 1.5rem  8 columns
+ *   desktop >= 64rem   gutter 2rem   12 columns
+ */
+:root {
+  --page-gutter: 1rem;
+  --page-gap: 1rem;
+  --page-columns: 4;
+
+  /* Fumadocs caps its layout at 97rem by default; let the docs span the viewport too. */
+  --fd-layout-width: 100%;
+
+  @media (width >= 48rem) {
+    --page-gutter: 1.5rem;
+    --page-gap: 1.5rem;
+    --page-columns: 8;
+  }
+
+  @media (width >= 64rem) {
+    --page-gutter: 2rem;
+    --page-gap: 2rem;
+    --page-columns: 12;
+  }
+}
+
+/* Horizontal page margin, for full-bleed bars whose content isn't on the column grid. */
+@utility page-gutter {
+  padding-inline: var(--page-gutter);
+}
+
+/* Body copy measure: about 70 characters at any font size, since it scales with the text. */
+@utility measure {
+  max-width: 34em;
+}
+
+/* The page grid: gutter plus responsive columns. Nest with `grid-cols-subgrid`. */
+@utility page-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--page-columns), minmax(0, 1fr));
+  column-gap: var(--page-gap);
+  padding-inline: var(--page-gutter);
+}
+
+@utility type-display {
+  font-size: clamp(2.375rem, 5.3vw, 4rem);
+  font-weight: 510;
+  line-height: 1;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+
+  @media (width < 48rem) {
+    line-height: 1.1;
+  }
+}
+
+@utility type-title {
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-weight: 510;
+  line-height: 1;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+
+  @media (width < 48rem) {
+    line-height: 1.33;
+  }
+}
+
+@utility type-lead {
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.3333;
+  letter-spacing: -0.012em;
+}
+
+@utility type-body {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: -0.011em;
+}
+
+@utility type-label {
+  font-size: var(--label-font-size, 0.8125rem);
+  font-weight: 510;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+@utility type-code {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.7143;
+}

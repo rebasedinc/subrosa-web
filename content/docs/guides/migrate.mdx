@@ -1,0 +1,67 @@
+---
+title: Migrate from Cargo
+description: Try, preview, and import a Cargo project.
+---
+
+The examples use the `semver` 1.0.28 checkout from the [Quickstart](/docs/quickstart).
+
+## Try
+
+Start with the [trial build](/docs/quickstart#try) at the root of your Cargo workspace.
+
+A trial reads your Cargo files and writes only below `target/.subrosa/`. `sr check`, `sr test`, `sr run`, and `sr doc` also run as a trial. Each other project command stops with `SR1010`. Run `sr clean` to remove the trial.
+
+## Preview
+
+```console
+$ sr import --check
+  fetch             1.08s   56 sources, 0 toolchain components
+  cold build        900ms   3 compiled
+  warm no-op         47ms   0 compiled
+  second worktree   134ms   1 compiled, 2 reused
+  leaf edit         425ms   1 compiled · src/lib.rs
+```
+
+The preview imports into a private copy with an empty store. Your checkout stays intact. Each time is a phase on your machine.
+
+Read each diagnostic that names a file or a setting. `sr explain <code>` gives its cause and its correction. These codes are the common ones:
+
+| Code     | What to do                                                                          |
+| -------- | ----------------------------------------------------------------------------------- |
+| `SR3002` | Check the named setting. Example: the export omits `package.authors`.               |
+| `SR3003` | Set the key by hand. Example: name a test runner by its path.                       |
+| `SR3004` | Check the native replacement.                                                       |
+| `SR3006` | Move machine settings, such as a credential provider, to the machine configuration. |
+| `SR3015` | Run the command that the help names.                                                |
+
+## Import
+
+1. Import in a clean worktree.
+
+   ```console
+   $ sr import
+   wrote subrosa.toml
+   wrote fuzz/subrosa.toml
+   wrote subrosa.lock
+   wrote subrosa.fuzz.lock
+   ```
+
+2. Check, then test.
+
+   ```console
+   $ sr check
+   Finished dev in 160ms · 1 compiled, 2 reused
+   $ sr test
+   Finished test in 10.56s · 69 compiled, 3 reused · 38 tests passed
+   ```
+
+3. Compare the test names and outcomes with those of the Cargo worktree. Review the changes in Git before you commit.
+
+With Cargo's default feature scope, the import writes `unify-exempt = ["*"]` under `[policy]`. A build then enables dependency features only from its selected packages. Remove it to share features across the domain.
+
+A build script that runs Cargo can need more configuration. `sr` reads crates.io archives from the Cargo cache first. For offline use, run `cargo fetch --locked`, then `sr fetch --locked --offline`.
+
+## Next
+
+- [Return to Cargo](/docs/guides/export)
+- [The native manifest](/docs/guides/manifest)

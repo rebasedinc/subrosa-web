@@ -1,0 +1,5 @@
+---
+title: "SR5073: a final file changed through its link to the store"
+description: "a final file changed through its link to the store"
+---
+When the volume cannot clone, a final file in `target/` is a hard link to its file in the store. The link of a test binary and of a library is read-only. A write through another link changes the file in the store. Each build checks the file before it uses the link again, and makes the file again when it changed. Here a process wrote the file after that check and before its placement, so the store drops the file, and the command stops. Run the command again.

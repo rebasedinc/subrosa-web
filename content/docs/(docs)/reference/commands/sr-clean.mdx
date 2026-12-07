@@ -1,0 +1,26 @@
+---
+title: "sr clean"
+description: "Remove the build state of this workspace"
+---
+```text
+sr clean — Remove the build state of this workspace
+
+The command removes the state, the incremental slots, and `target/`. In a Cargo
+checkout with no `subrosa.toml`, it removes the output directory of the trial,
+and `target/` of Cargo stays. It keeps each output that the store shares.
+
+Usage: sr clean [options]
+
+Options
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

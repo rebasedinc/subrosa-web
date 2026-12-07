@@ -1,0 +1,5 @@
+---
+title: "SR5011: a build script ran a command of Cargo"
+description: "a build script ran a command of Cargo"
+---
+The build script of a package ran a command of `$CARGO` that subrosa does not answer. subrosa answers `metadata`, `locate-project`, and `--version` from the facts of the build, and fails each other command. When the script then fails, this error names each command. When the script goes on, its result stands, and the build warns for each command. For a nested build, the help names the package, target, artifact entry, and variable that replace it. A known builder crate gets its recipe. Use native `artifact` dependencies for built files.

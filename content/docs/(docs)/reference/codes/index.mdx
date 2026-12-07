@@ -1,0 +1,233 @@
+---
+title: "Diagnostic codes"
+description: "Each code, its cause, and its fix. `sr explain <code>` gives one entry."
+---
+Each code, its cause, and its fix. `sr explain <code>` gives one entry.
+
+| Diagnostic codes | What it is |
+| --- | --- |
+| [SR0001](/docs/reference/codes/sr0001) | unknown command |
+| [SR0002](/docs/reference/codes/sr0002) | unknown option |
+| [SR0003](/docs/reference/codes/sr0003) | missing option value |
+| [SR0004](/docs/reference/codes/sr0004) | invalid value |
+| [SR0005](/docs/reference/codes/sr0005) | unexpected argument |
+| [SR0006](/docs/reference/codes/sr0006) | missing argument |
+| [SR0007](/docs/reference/codes/sr0007) | unknown diagnostic code |
+| [SR0008](/docs/reference/codes/sr0008) | unknown unstable gate |
+| [SR0009](/docs/reference/codes/sr0009) | option given more than once |
+| [SR0010](/docs/reference/codes/sr0010) | argument is not valid UTF-8 |
+| [SR0012](/docs/reference/codes/sr0012) | file cannot be read |
+| [SR0013](/docs/reference/codes/sr0013) | graph capacity exceeded |
+| [SR0014](/docs/reference/codes/sr0014) | state not saved |
+| [SR0015](/docs/reference/codes/sr0015) | trace stopped |
+| [SR0016](/docs/reference/codes/sr0016) | variable is not valid UTF-8 |
+| [SR0017](/docs/reference/codes/sr0017) | invalid edit set |
+| [SR0018](/docs/reference/codes/sr0018) | test that a bundle cannot hold |
+| [SR0019](/docs/reference/codes/sr0019) | command that this release does not run |
+| [SR0020](/docs/reference/codes/sr0020) | file cannot be written |
+| [SR1001](/docs/reference/codes/sr1001) | manifest cannot be read |
+| [SR1002](/docs/reference/codes/sr1002) | key not allowed here |
+| [SR1003](/docs/reference/codes/sr1003) | invalid manifest value |
+| [SR1004](/docs/reference/codes/sr1004) | required manifest key missing |
+| [SR1005](/docs/reference/codes/sr1005) | invalid or reserved name |
+| [SR1006](/docs/reference/codes/sr1006) | dependency name does not resolve |
+| [SR1007](/docs/reference/codes/sr1007) | version on a workspace crate or member |
+| [SR1008](/docs/reference/codes/sr1008) | machine-local flag in a project |
+| [SR1009](/docs/reference/codes/sr1009) | package outside its workspace |
+| [SR1010](/docs/reference/codes/sr1010) | Cargo project without subrosa.toml |
+| [SR1011](/docs/reference/codes/sr1011) | invalid workspace members |
+| [SR1012](/docs/reference/codes/sr1012) | publishable package with several libraries |
+| [SR1013](/docs/reference/codes/sr1013) | feature entry names nothing it can |
+| [SR1014](/docs/reference/codes/sr1014) | undeclared or reserved cfg name |
+| [SR1015](/docs/reference/codes/sr1015) | rustflags option with another home |
+| [SR1016](/docs/reference/codes/sr1016) | unknown configuration key |
+| [SR1017](/docs/reference/codes/sr1017) | inherited field outside a workspace |
+| [SR1018](/docs/reference/codes/sr1018) | the test layout of Cargo |
+| [SR1020](/docs/reference/codes/sr1020) | a tool configuration above the root |
+| [SR1021](/docs/reference/codes/sr1021) | an msrv in clippy.toml |
+| [SR1022](/docs/reference/codes/sr1022) | manifest not edited |
+| [SR1023](/docs/reference/codes/sr1023) | a legacy `--cfg` of each crate |
+| [SR1024](/docs/reference/codes/sr1024) | a project requires a newer subrosa |
+| [SR1025](/docs/reference/codes/sr1025) | edit outside the workspace |
+| [SR1026](/docs/reference/codes/sr1026) | edit base does not match |
+| [SR1027](/docs/reference/codes/sr1027) | edit set not written |
+| [SR1028](/docs/reference/codes/sr1028) | rollback stopped by a later edit |
+| [SR1029](/docs/reference/codes/sr1029) | edit set that did not settle rolled back |
+| [SR1031](/docs/reference/codes/sr1031) | no fix for a finding |
+| [SR1032](/docs/reference/codes/sr1032) | edit set that did not settle kept |
+| [SR1033](/docs/reference/codes/sr1033) | journal of an edit set unread |
+| [SR1034](/docs/reference/codes/sr1034) | ui crate that cannot replace its test |
+| [SR1035](/docs/reference/codes/sr1035) | replaced test in two crates |
+| [SR2001](/docs/reference/codes/sr2001) | no toolchain found |
+| [SR2002](/docs/reference/codes/sr2002) | toolchain probe failed |
+| [SR2003](/docs/reference/codes/sr2003) | target capability missing |
+| [SR2004](/docs/reference/codes/sr2004) | toolchain archive refused |
+| [SR2005](/docs/reference/codes/sr2005) | a toolchain without a tool |
+| [SR2006](/docs/reference/codes/sr2006) | a minimum compiler of another release |
+| [SR2007](/docs/reference/codes/sr2007) | a nightly role with no nightly |
+| [SR2008](/docs/reference/codes/sr2008) | a sanitizer that the toolchain refuses |
+| [SR2009](/docs/reference/codes/sr2009) | a target with no profile runtime |
+| [SR3001](/docs/reference/codes/sr3001) | native manifest exists |
+| [SR3002](/docs/reference/codes/sr3002) | key not imported |
+| [SR3003](/docs/reference/codes/sr3003) | key imported later |
+| [SR3004](/docs/reference/codes/sr3004) | the meaning changes between Cargo and subrosa |
+| [SR3005](/docs/reference/codes/sr3005) | import differs from Cargo |
+| [SR3006](/docs/reference/codes/sr3006) | machine policy not written |
+| [SR3007](/docs/reference/codes/sr3007) | import files not written |
+| [SR3008](/docs/reference/codes/sr3008) | a native facility replaces the item |
+| [SR3009](/docs/reference/codes/sr3009) | a flag of each run replaces the item |
+| [SR3010](/docs/reference/codes/sr3010) | the import writes a legacy form |
+| [SR3011](/docs/reference/codes/sr3011) | a tool of the project builds through Cargo or reads its files |
+| [SR3012](/docs/reference/codes/sr3012) | the export leaves out a native item |
+| [SR3013](/docs/reference/codes/sr3013) | the Cargo files that git tracks differ from the export |
+| [SR3014](/docs/reference/codes/sr3014) | the project has no Cargo form |
+| [SR3015](/docs/reference/codes/sr3015) | Cargo needs a package that the lock lacks |
+| [SR3016](/docs/reference/codes/sr3016) | the private copy cannot hold the directories of the build |
+| [SR4001](/docs/reference/codes/sr4001) | source not available |
+| [SR4002](/docs/reference/codes/sr4002) | units form a cycle |
+| [SR4003](/docs/reference/codes/sr4003) | unknown package, feature, or profile |
+| [SR4004](/docs/reference/codes/sr4004) | RUSTFLAGS is ignored |
+| [SR4005](/docs/reference/codes/sr4005) | target not declared |
+| [SR4006](/docs/reference/codes/sr4006) | no single crate to run |
+| [SR4007](/docs/reference/codes/sr4007) | manifest disagrees with the index |
+| [SR4008](/docs/reference/codes/sr4008) | archive refused |
+| [SR4009](/docs/reference/codes/sr4009) | vendor directory not written |
+| [SR4010](/docs/reference/codes/sr4010) | package without its registry |
+| [SR4011](/docs/reference/codes/sr4011) | edge that a registry cannot hold |
+| [SR4012](/docs/reference/codes/sr4012) | file that the archive cannot hold |
+| [SR4013](/docs/reference/codes/sr4013) | archive that does not build as a dependency |
+| [SR4014](/docs/reference/codes/sr4014) | test edge left out of a cycle |
+| [SR4015](/docs/reference/codes/sr4015) | mutually exclusive features |
+| [SR4016](/docs/reference/codes/sr4016) | unused dependencies unverified |
+| [SR4017](/docs/reference/codes/sr4017) | unused dependency |
+| [SR4018](/docs/reference/codes/sr4018) | attribute of an owned lint |
+| [SR4019](/docs/reference/codes/sr4019) | unused private feature |
+| [SR4020](/docs/reference/codes/sr4020) | a package above the minimum compiler |
+| [SR4021](/docs/reference/codes/sr4021) | an edition above the minimum compiler |
+| [SR4022](/docs/reference/codes/sr4022) | a crate for a nightly compiler |
+| [SR4023](/docs/reference/codes/sr4023) | an undeclared cfg |
+| [SR4024](/docs/reference/codes/sr4024) | an unreachable `pub` item |
+| [SR4025](/docs/reference/codes/sr4025) | a stale allowance of an unused dependency |
+| [SR4026](/docs/reference/codes/sr4026) | a profile that instruments nothing |
+| [SR4027](/docs/reference/codes/sr4027) | two documented crates with one crate name |
+| [SR4028](/docs/reference/codes/sr4028) | no page to open |
+| [SR4029](/docs/reference/codes/sr4029) | two packages under one dependency name |
+| [SR5001](/docs/reference/codes/sr5001) | no store |
+| [SR5002](/docs/reference/codes/sr5002) | the store failed |
+| [SR5003](/docs/reference/codes/sr5003) | build failed |
+| [SR5004](/docs/reference/codes/sr5004) | a tool cannot start |
+| [SR5005](/docs/reference/codes/sr5005) | another tree for one key |
+| [SR5006](/docs/reference/codes/sr5006) | event log not written |
+| [SR5007](/docs/reference/codes/sr5007) | no event log |
+| [SR5008](/docs/reference/codes/sr5008) | no action of the crate |
+| [SR5009](/docs/reference/codes/sr5009) | a build script failed |
+| [SR5011](/docs/reference/codes/sr5011) | a build script ran a command of Cargo |
+| [SR5012](/docs/reference/codes/sr5012) | an input changed while its action ran |
+| [SR5013](/docs/reference/codes/sr5013) | a final artifact cannot be written |
+| [SR5014](/docs/reference/codes/sr5014) | the tracer does not serve the host of the toolchain |
+| [SR5015](/docs/reference/codes/sr5015) | a file of `tests/` that no compile reads |
+| [SR5016](/docs/reference/codes/sr5016) | a native compiler or linker cannot start or prepare its inputs |
+| [SR5017](/docs/reference/codes/sr5017) | a test or a bench failed |
+| [SR5018](/docs/reference/codes/sr5018) | format drift |
+| [SR5019](/docs/reference/codes/sr5019) | rustfmt failed |
+| [SR5020](/docs/reference/codes/sr5020) | a filesystem has no headroom |
+| [SR5021](/docs/reference/codes/sr5021) | the store does not verify |
+| [SR5022](/docs/reference/codes/sr5022) | cleanup left a file |
+| [SR5023](/docs/reference/codes/sr5023) | machine admission failed |
+| [SR5024](/docs/reference/codes/sr5024) | a test ran longer than its timeout |
+| [SR5025](/docs/reference/codes/sr5025) | a slow test |
+| [SR5026](/docs/reference/codes/sr5026) | a flaky test |
+| [SR5027](/docs/reference/codes/sr5027) | the JUnit report cannot be written |
+| [SR5028](/docs/reference/codes/sr5028) | a test run has no recorded outcome |
+| [SR5029](/docs/reference/codes/sr5029) | work waits for machine admission |
+| [SR5030](/docs/reference/codes/sr5030) | a required check did not pass |
+| [SR5031](/docs/reference/codes/sr5031) | subrosa writes no step summary |
+| [SR5032](/docs/reference/codes/sr5032) | an input changed while subrosa used it |
+| [SR5033](/docs/reference/codes/sr5033) | a test crate did not run for its `requires` |
+| [SR5034](/docs/reference/codes/sr5034) | a plan of `sr ci` has no source |
+| [SR5035](/docs/reference/codes/sr5035) | a plan file is not intact |
+| [SR5036](/docs/reference/codes/sr5036) | a plan is of another source or release |
+| [SR5037](/docs/reference/codes/sr5037) | edit set failed in the workspace |
+| [SR5038](/docs/reference/codes/sr5038) | candidate workspace unavailable |
+| [SR5039](/docs/reference/codes/sr5039) | a test left a process running |
+| [SR5040](/docs/reference/codes/sr5040) | fixes rolled back |
+| [SR5041](/docs/reference/codes/sr5041) | the shard records do not cover a plan of `sr ci` |
+| [SR5042](/docs/reference/codes/sr5042) | a shard record cannot be written |
+| [SR5043](/docs/reference/codes/sr5043) | a shard record of `--weights` gives no weights |
+| [SR5044](/docs/reference/codes/sr5044) | a bundle cannot be written |
+| [SR5045](/docs/reference/codes/sr5045) | a set of files cannot be written |
+| [SR5046](/docs/reference/codes/sr5046) | the cases of a ui crate are ignored |
+| [SR5047](/docs/reference/codes/sr5047) | the words of sr test select no test |
+| [SR5048](/docs/reference/codes/sr5048) | work waits for the lock of the workspace |
+| [SR5049](/docs/reference/codes/sr5049) | a command wrote more than the store budget |
+| [SR5050](/docs/reference/codes/sr5050) | a project root whose path is not UTF-8 |
+| [SR5051](/docs/reference/codes/sr5051) | the store belongs to another user |
+| [SR5052](/docs/reference/codes/sr5052) | a compile-fail case does not give its expected diagnostics |
+| [SR5053](/docs/reference/codes/sr5053) | two crates give one final file |
+| [SR5054](/docs/reference/codes/sr5054) | a bundle that is not intact |
+| [SR5055](/docs/reference/codes/sr5055) | tests that a bundle leaves out |
+| [SR5060](/docs/reference/codes/sr5060) | a coverage tool failed |
+| [SR5061](/docs/reference/codes/sr5061) | a coverage run with no counters |
+| [SR5062](/docs/reference/codes/sr5062) | a fuzz process failed |
+| [SR5063](/docs/reference/codes/sr5063) | a fuzz crate with no input |
+| [SR5064](/docs/reference/codes/sr5064) | a corpus input whose name is no UTF-8 |
+| [SR5065](/docs/reference/codes/sr5065) | work waits for the doc directory |
+| [SR5066](/docs/reference/codes/sr5066) | work waits for the docs of the dependencies |
+| [SR5067](/docs/reference/codes/sr5067) | a path that is not UTF-8 |
+| [SR5068](/docs/reference/codes/sr5068) | a test that ran out of memory beside other tests |
+| [SR5069](/docs/reference/codes/sr5069) | a test that ran out of memory alone |
+| [SR5070](/docs/reference/codes/sr5070) | a seed that fixes no entropy |
+| [SR5071](/docs/reference/codes/sr5071) | a child cannot start |
+| [SR5072](/docs/reference/codes/sr5072) | a test that passes only in one process with the other tests of its binary |
+| [SR5073](/docs/reference/codes/sr5073) | a final file changed through its link to the store |
+| [SR5074](/docs/reference/codes/sr5074) | sr cannot be updated in place |
+| [SR5075](/docs/reference/codes/sr5075) | no previous version of sr |
+| [SR5076](/docs/reference/codes/sr5076) | a reused pass that a fresh run did not repeat |
+| [SR5077](/docs/reference/codes/sr5077) | a test failed |
+| [SR5078](/docs/reference/codes/sr5078) | no write rule on this host |
+| [SR6001](/docs/reference/codes/sr6001) | a registry serves no publish time |
+| [SR6002](/docs/reference/codes/sr6002) | a locked version is yanked |
+| [SR6003](/docs/reference/codes/sr6003) | an allowlist entry expired |
+| [SR6004](/docs/reference/codes/sr6004) | a duplicate package |
+| [SR6005](/docs/reference/codes/sr6005) | an allowlist entry no longer matches |
+| [SR6006](/docs/reference/codes/sr6006) | metadata not available |
+| [SR6007](/docs/reference/codes/sr6007) | a lock does not read |
+| [SR6008](/docs/reference/codes/sr6008) | a lock needs a change |
+| [SR6009](/docs/reference/codes/sr6009) | a lock cannot be written |
+| [SR6010](/docs/reference/codes/sr6010) | no solution |
+| [SR6011](/docs/reference/codes/sr6011) | a checksum of a lock differs |
+| [SR6012](/docs/reference/codes/sr6012) | no lock holds the package |
+| [SR6013](/docs/reference/codes/sr6013) | a `[patch]` entry matches nothing |
+| [SR6014](/docs/reference/codes/sr6014) | the `rust-version` promise does not hold |
+| [SR6015](/docs/reference/codes/sr6015) | a resolve needs versions that subrosa cannot read |
+| [SR6016](/docs/reference/codes/sr6016) | a lock whose records do not solve together |
+| [SR6017](/docs/reference/codes/sr6017) | checksum differs from the log |
+| [SR6018](/docs/reference/codes/sr6018) | a locked version left the index |
+| [SR7001](/docs/reference/codes/sr7001) | no trusted roots |
+| [SR7002](/docs/reference/codes/sr7002) | no TLS 1.3 |
+| [SR7003](/docs/reference/codes/sr7003) | certificate refused |
+| [SR7004](/docs/reference/codes/sr7004) | request failed |
+| [SR7005](/docs/reference/codes/sr7005) | credential not available |
+| [SR7006](/docs/reference/codes/sr7006) | checksum log check failed |
+| [SR7007](/docs/reference/codes/sr7007) | not in the store, and offline |
+| [SR7008](/docs/reference/codes/sr7008) | registry with no API |
+| [SR7009](/docs/reference/codes/sr7009) | version with other bytes |
+| [SR7010](/docs/reference/codes/sr7010) | publish refused |
+| [SR7011](/docs/reference/codes/sr7011) | outcome of a publish unknown |
+| [SR7012](/docs/reference/codes/sr7012) | change not indexed in time |
+| [SR7013](/docs/reference/codes/sr7013) | warning of a registry |
+| [SR7014](/docs/reference/codes/sr7014) | no such version to yank |
+| [SR7015](/docs/reference/codes/sr7015) | token of trusted publishing not revoked |
+| [SR7016](/docs/reference/codes/sr7016) | release refused |
+| [SR7017](/docs/reference/codes/sr7017) | no release to install |
+| [SR8001](/docs/reference/codes/sr8001) | git not found |
+| [SR8002](/docs/reference/codes/sr8002) | git too old |
+| [SR8003](/docs/reference/codes/sr8003) | git URL not safe |
+| [SR8004](/docs/reference/codes/sr8004) | git transport refused |
+| [SR8005](/docs/reference/codes/sr8005) | git failed |
+| [SR8006](/docs/reference/codes/sr8006) | git revision not found |
+| [SR8007](/docs/reference/codes/sr8007) | package not in the git repository |
+| [SR8008](/docs/reference/codes/sr8008) | git tree refused |
+| [SR9001](/docs/reference/codes/sr9001) | internal error |
+| [SR9002](/docs/reference/codes/sr9002) | query cycle |
+| [SR9003](/docs/reference/codes/sr9003) | an edit does not read back |

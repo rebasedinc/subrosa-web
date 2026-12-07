@@ -1,0 +1,5 @@
+---
+title: "SR5051: the store belongs to another user"
+description: "the store belongs to another user"
+---
+On Unix, the store root that the `store` key names belongs to another user, who is not user 0. That user can put a result into the store that your build then runs or links. The notes name both user IDs. On NFS with `all_squash`, or behind an EFS access point, each user writes as one owner, so each root there fails this check. Set `store` to a directory of your own on a local filesystem. A root of user 0 passes, and user 0 passes with each root. subrosa makes a new store root with mode 0700, and changes the mode of no root that exists.

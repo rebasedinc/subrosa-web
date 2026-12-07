@@ -1,0 +1,38 @@
+# subrosa-web
+
+The homepage and documentation for the subrosa Rust project at `subrosa.sh`. The site uses TanStack Start, Fumadocs MDX, and Tailwind CSS. [Project repository](https://github.com/rebasedinc/subrosa)
+
+Use the Node version in `.node-version` and the Bun version in `package.json`.
+
+```sh
+bun install --frozen-lockfile
+bun run dev
+```
+
+Edit the homepage in `src/routes/index.tsx`. Write docs in `content/docs/`, which has sections for Docs, Guides, and Benchmarks. Pages in `(docs)/` serve `/docs/...` (the parentheses keep the folder out of the URL), so `(docs)/install.mdx` serves `/docs/install`. Pages in `guides/` serve `/docs/guides/...`. Each page needs a `title` in its frontmatter, and each folder's `meta.json` sets its sidebar order.
+
+`bun run check` runs lint, formatting, and TypeScript checks. `bun run build` prerenders the site into `dist/client/`. Run `bun run check:links` after the build to check internal links and anchors. Serve that directory locally with `bun run preview`.
+
+The shared navbar and footer live in `src/components/site/chrome.tsx`. Route metadata uses `src/lib/metadata.ts`, with dark and light share images in `public/social/`. The dark card is the default link preview.
+
+For Cloudflare Pages, use the project name `subrosa-web`, build command `bun run build`, output directory `dist/client`, and custom domain `subrosa.sh`. Set `BUN_VERSION` to the version in `package.json`.
+
+## Simplified Chinese publishing
+
+English MDX in `content/docs/` is the source. The initial Chinese pages in `content/docs-zh/` have corresponding English source hashes in `content/translation-manifest.json`. The translator refreshes changed editorial pages, including new guides and benchmark reports. Generated command and diagnostic reference pages are available in English through labeled links and command search.
+
+`bun run translations:sync --plan` lists pages needing translation. With `OPENAI_API_KEY` in the environment, `bun run translations:sync` translates prose, preserves code and links, and keeps English heading anchors. `OPENAI_TRANSLATION_MODEL` can override the default. If a page update fails, its previous Chinese copy stays available with a link to the current English page. Benchmark charts and tables read the same data in both languages.
+
+For automatic publishing:
+
+1. Push this repository to GitHub with `main` as the source branch. Add the translation API credential as the GitHub Actions secret `OPENAI_API_KEY`.
+2. The [Publish site workflow](.github/workflows/publish.yml) runs on `main` pushes and retries deferred translations daily. It merges `main` into the automated `publish` branch, syncs translations, and advances the branch after the build and link checks pass.
+3. In the Git-connected Cloudflare Pages project, set the production branch to `publish` after the first run creates it. Keep `bun run build` and `dist/client` as the build command and output directory. If the repository requires a separate credential to advance the publication branch, set `PAGES_PUBLISH_TOKEN` to a repository-scoped token with contents write access.
+
+Open `/zh/docs` to preview Simplified Chinese. The localized search asset is `/zh/search-index.json`.
+
+## Analytics
+
+Cloudflare Web Analytics is managed in the Pages project's Metrics tab. Pages injects its beacon on deployed pages.
+
+For Google Analytics 4, set `VITE_GA_MEASUREMENT_ID` in the production Pages build environment to the measurement ID of the `subrosa.sh` web stream. The Google tag loads on the production hostname after a visitor allows analytics. The site sends its own page views for client-side navigation. In the GA4 stream, turn off page views based on browser history events to avoid duplicate counts. The Privacy page provides the same preference controls.

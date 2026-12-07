@@ -1,0 +1,5 @@
+---
+title: "SR4017: unused dependency"
+description: "unused dependency"
+---
+A dependency entry of a first-party package has no use in any required context: each crate that receives it recorded that it does not use it. A use in a binary or a test keeps the entry, and so does an entry that only enables features of a package that another edge reaches. Remove or rescope the entry. When the library has doctests, a `[deps]` entry moves to `[test-deps]` instead, because a doctest can still use it. An alias in `[policy.allow] unused-dependencies` keeps the entry (SR4025). The `[lints]` level of `unused_crate_dependencies` sets the severity, as for SR4016.

@@ -1,0 +1,37 @@
+---
+title: Return to Cargo
+description: Write the Cargo files from the native files, and leave.
+---
+
+`sr export` writes `Cargo.toml` for the root and each member, and `Cargo.lock`. It also writes `rust-toolchain.toml` when the project selects a toolchain channel. It prints a warning for each native item that the Cargo files leave out.
+
+1. Export. Review the warnings and the files.
+
+   ```sh
+   sr export
+   ```
+
+2. Check with Cargo.
+
+   ```sh
+   cargo fetch --locked
+   cargo build --locked
+   cargo test --locked
+   ```
+
+3. Commit the exported files. `sr export --check` shows whether they still equal the export.
+4. To leave, remove the native manifests and locks in a separate checkout. Run the three Cargo commands there before you commit.
+
+## What Cargo cannot hold
+
+`SR3012` names each native item that the export leaves out. These are the main ones:
+
+- `[policy]` keys. Cargo runs no policy check. `sr ci` does.
+- `[test]` settings. Cargo has no timeout, retry, or test group.
+- Every solution of `subrosa.lock` except `default`.
+- `[domains]`. Cargo resolves a workspace once, with one lock.
+- Settings that Cargo reads from `.cargo/config.toml`: `[env]`, `[target]`, `[registries]`, and `[vendor]`.
+
+`SR3004` names an item that Cargo reads with another meaning. Cargo unifies the features of a dependency over the packages one command selects. Subrosa unifies them over each member of the domain.
+
+After a change of `subrosa.lock`, Cargo can refuse `--locked` until one plain `cargo` run completes `Cargo.lock`. `sr export` keeps what that run adds.

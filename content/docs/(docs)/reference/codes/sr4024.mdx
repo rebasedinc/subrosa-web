@@ -1,0 +1,5 @@
+---
+title: "SR4024: an unreachable `pub` item"
+description: "an unreachable `pub` item"
+---
+A `pub` item of a package is visible to no other crate, so rustc reports `unreachable_pub`. subrosa checks it only when `[lints]` sets that lint: `warn` reports a warning, and `deny` or `forbid` an error. `sr check --all-contexts` names each such item of each required context once for the package, with the visibility that rustc suggests. A source attribute can allow the lint, so `sr query invariants` never reports this invariant as passed. Give the item that visibility, or remove it.

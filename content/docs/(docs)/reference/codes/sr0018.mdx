@@ -1,0 +1,5 @@
+---
+title: "SR0018: test that a bundle cannot hold"
+description: "test that a bundle cannot hold"
+---
+`sr test --bundle` writes each file that the tests need, and the host of the target runs them with no toolchain and no store. Some tests need what that host does not have: a path in the store, a tool of the toolchain, subrosa itself, or a Rust dynamic library of the toolchain. Then subrosa writes no bundle, and names each such test and what it needs. Run those tests with `sr test` on a host that builds them, and bundle the other packages with `-p`.

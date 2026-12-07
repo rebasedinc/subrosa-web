@@ -1,0 +1,5 @@
+---
+title: "SR3011: a tool of the project builds through Cargo or reads its files"
+description: "a tool of the project builds through Cargo or reads its files"
+---
+A file or a `metadata` table of the project configures a tool that builds through Cargo or reads its files, such as trunk, Dependabot, or cargo-deny. A test can also run Cargo through a test dependency, such as trybuild or escargot. subrosa gives a test the `cargo` of the locked toolchain, which it installs beside `rustc`, as `CARGO` and first in `PATH`, as `cargo test` gives its own. `sr import` names each tool with what replaces it in subrosa. Keep the Cargo files that the tool reads while it runs. For each trybuild test that it can read, `sr import` writes a crate of kind `ui` that replaces the test (SR3004). The line of a test that it keeps gives the cause.

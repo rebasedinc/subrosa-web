@@ -1,0 +1,5 @@
+---
+title: "SR5050: a project root whose path is not UTF-8"
+description: "a project root whose path is not UTF-8"
+---
+The real path of the project root is not valid UTF-8. rustc refuses an argument that is not UTF-8, and each compile names the root, so each compile below it fails, as under Cargo. subrosa refuses each build there before its first action, so a warm store cannot hide the fault until the first edit. A note names the directory whose name is not UTF-8. Rename it, or move the project.

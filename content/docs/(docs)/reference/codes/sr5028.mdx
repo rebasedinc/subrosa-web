@@ -1,0 +1,5 @@
+---
+title: "SR5028: a test run has no recorded outcome"
+description: "a test run has no recorded outcome"
+---
+`sr test --failed` runs only the cases whose last recorded outcome failed. subrosa records the outcome of each case of each run. This run unit has no record: it never ran in this workspace, or GC removed its record. So each of its cases runs, and the run records them.

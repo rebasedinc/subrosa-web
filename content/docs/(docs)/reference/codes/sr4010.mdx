@@ -1,0 +1,5 @@
+---
+title: "SR4010: package without its registry"
+description: "package without its registry"
+---
+`sr package` archives a package for the registry that its `publish` names. A package with no `publish` is private, so no registry takes it. A `publish` that names two registries leaves the registry open, so `--registry` names one of them. A registry that its `publish` does not name takes no archive of it.

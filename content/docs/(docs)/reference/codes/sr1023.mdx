@@ -1,0 +1,5 @@
+---
+title: "SR1023: a legacy `--cfg` of each crate"
+description: "a legacy `--cfg` of each crate"
+---
+A `[target]` entry of the root holds `--cfg <name>` in its `rustflags`, a legacy form: each crate of each matching target compiles with the cfg, as Cargo gives it from `RUSTFLAGS`. subrosa also passes `--check-cfg cfg(<name>)`, so rustc reports no unexpected cfg. The cfg changes the key of each crate, so no crate shares its result with another project. Write `x = { cfg = ["<name>"] }` on the entry of each package `x` that reads the cfg, and declare `<name> = []` in the `[cfg]` of that package. The first release 12 months after subrosa 0.1.0 removes the form.

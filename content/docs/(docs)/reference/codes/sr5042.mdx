@@ -1,0 +1,5 @@
+---
+title: "SR5042: a shard record cannot be written"
+description: "a shard record cannot be written"
+---
+`sr ci --partition --record <file>` writes the shard record of the shard to the file: its `shard` record before the shard runs, then the rest when it ends. The file cannot be written: its directory is missing or cannot be written, or the disk is full. A shard that cannot start its record runs nothing. Give `--record` a file in a directory that subrosa can write.

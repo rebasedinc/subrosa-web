@@ -1,0 +1,71 @@
+---
+title: Benchmarks
+description: Compare Subrosa and Cargo on concurrent builds, worktree reuse, documentation rebuilds, and executable size.
+---
+
+import {
+  BenchmarkHighlights,
+  ExactResults,
+  FootprintChart,
+  TimingChart,
+} from "../../../src/components/benchmarks/charts";
+import {
+  BinaryFootprint,
+  DocsRebuildTable,
+  ReportSource,
+  WorkflowTable,
+} from "../../../src/components/benchmarks/results";
+import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
+
+<ReportSource run={currentBenchmarkRun} />
+<BenchmarkHighlights run={currentBenchmarkRun} />
+
+## Five concurrent builds
+
+Five cold ripgrep build requests per tool. Cargo uses separate target directories, and Subrosa shares its store across the five clients.
+
+<TimingChart run={currentBenchmarkRun} workflow="concurrent" />
+
+Each bar shows the median elapsed time for one tool on one host. {currentBenchmarkRun.notes.concurrent} [Reproduce this workload](/docs/benchmarks/methodology#five-concurrent-builds).
+
+<ExactResults>
+  <WorkflowTable run={currentBenchmarkRun} workflow="concurrent" />
+</ExactResults>
+
+## Subrosa vs Cargo cache
+
+A build of the same revision in a second worktree can reuse Subrosa outputs from the shared store. Cargo builds into a separate target directory in this setup.
+
+<TimingChart run={currentBenchmarkRun} workflow="secondWorktree" />
+<ExactResults>
+  <WorkflowTable run={currentBenchmarkRun} workflow="secondWorktree" />
+</ExactResults>
+
+## First edit in a new worktree
+
+{currentBenchmarkRun.notes.firstEdit} This workflow changes an input and can require a full compile in Subrosa.
+
+<TimingChart run={currentBenchmarkRun} workflow="firstEdit" />
+<ExactResults>
+  <WorkflowTable run={currentBenchmarkRun} workflow="firstEdit" />
+</ExactResults>
+
+## Documentation rebuilds
+
+This workload measures the docs rebuild after one ripgrep edit. {currentBenchmarkRun.notes.docsRebuild}
+
+<TimingChart run={currentBenchmarkRun} workflow="docs" />
+<ExactResults>
+  <DocsRebuildTable run={currentBenchmarkRun} />
+</ExactResults>
+
+## Binary footprint
+
+Uncompressed executables measured on {currentBenchmarkRun.subrosaSizeBuild.host}. The Cargo configurations include Nextest and cargo-llvm-cov. Rust toolchains, build caches, and compressed downloads are outside this measurement.
+
+<FootprintChart run={currentBenchmarkRun} />
+<ExactResults>
+  <BinaryFootprint run={currentBenchmarkRun} />
+</ExactResults>
+
+[Methodology](/docs/benchmarks/methodology) · [Report archive](/docs/benchmarks/archive)

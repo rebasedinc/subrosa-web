@@ -1,0 +1,46 @@
+---
+title: "sr add"
+description: "Add dependencies to a manifest, then lock"
+---
+```text
+sr add — Add dependencies to a manifest, then lock
+
+The edit keeps each other byte of the manifest.
+
+Usage: sr add [options] <dep>...
+
+Arguments
+  <dep>  A dependency: `name`, or `name@requirement`
+
+Options
+  -p, --package <name>       The package to edit (the member of this directory
+                             when none)
+      --test                 Edit `[test-deps]`, not `[deps]`
+      --build                Edit `[build-deps]`, not `[deps]`
+      --when <condition>     Edit the entry of this `cfg(…)` condition (the
+                             entry of each target when none)
+  -F, --features <list>      Enable these features of the dependency, separated
+                             by commas
+      --no-default-features  Disable the default features of the dependency
+      --optional             Make the dependency optional, for a `dep:` feature
+      --registry <name>      The registry of the dependency (crates-io when
+                             none)
+      --path <dir>           The directory of the dependency, relative to the
+                             manifest
+      --git <url>            The git repository of the dependency, with `--rev`,
+                             `--tag`, or `--branch`
+      --rev <commit>         The commit of `--git`
+      --tag <tag>            The tag of `--git`
+      --branch <branch>      The branch of `--git`
+  -h, --help                 Show help
+  -V, --version              Show version
+      --format <format>      human or json
+      --color <when>         auto, always, or never
+      --set <key=value>      Override a configuration key for this run
+      --offline              Use no network, and name what the store lacks
+  -j, --jobs <n>             Run at most this many actions and tool threads at
+                             once (the machine key `jobs`)
+      --trace <file>         Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

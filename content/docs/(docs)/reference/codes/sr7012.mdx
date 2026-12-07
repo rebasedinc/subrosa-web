@@ -1,0 +1,5 @@
+---
+title: "SR7012: change not indexed in time"
+description: "change not indexed in time"
+---
+A warning: the registry made the change, a publish or a yank, and its index did not show it within the machine key `publish-wait`. A registry can index late. A package that depends on a new version can fail to resolve until the index lists it. Raise `publish-wait` to wait longer.

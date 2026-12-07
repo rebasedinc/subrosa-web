@@ -1,0 +1,5 @@
+---
+title: "SR5061: a coverage run with no counters"
+description: "a coverage run with no counters"
+---
+No process of an instrumented binary ended in the coverage run, so no counter file holds a count, and subrosa writes no report. The words of `sr test` can select only doctests, which a coverage run does not build, or a selection can leave each test out.

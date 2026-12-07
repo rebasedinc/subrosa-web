@@ -1,0 +1,5 @@
+---
+title: "SR6005: an allowlist entry no longer matches"
+description: "an allowlist entry no longer matches"
+---
+An entry of `[policy.allow] duplicates` names a bucket of its package that the solution does not hold, so the duplicate that it allows is gone. The list only gets shorter: remove the entry, or each bucket that the solution does not hold. An entry with the reason `imported`, which `sr import` wrote, warns: the resolve goes on.

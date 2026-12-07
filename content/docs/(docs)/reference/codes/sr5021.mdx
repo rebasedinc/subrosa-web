@@ -1,0 +1,5 @@
+---
+title: "SR5021: the store does not verify"
+description: "the store does not verify"
+---
+`sr store verify` read a file of the store that does not hold what its record or its name gives: a record that does not open or decode, an output directory or a source tree with another digest, or a blob or a file of a toolchain whose digest differs from its name. The error names the file, its record, and both digests. Remove the file, or the whole store, and build again. A source tree, `src-v1/<tree>`, that does not verify comes again with the next build after its removal.

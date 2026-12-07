@@ -1,0 +1,5 @@
+---
+title: "SR5066: work waits for the docs of the dependencies"
+description: "work waits for the docs of the dependencies"
+---
+The dependencies of a doc request are one result of the store, the group. Another `sr doc`, also of another worktree, documents the same dependencies and holds the claim of the group. So this run waits until that run records those docs, or gives them up when a step of the group fails or the run ends. Then this run takes those docs, or documents the dependencies when that run left none. The wait holds no CPU slot.

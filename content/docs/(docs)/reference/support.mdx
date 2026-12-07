@@ -1,0 +1,49 @@
+---
+title: Support and limits
+description: Hosts, toolchains, versions, and the limits of v0.1.
+---
+
+## Versions
+
+Subrosa is experimental in 0.x. A release can change each command, key, and code.
+
+The root key `subrosa-version` names the oldest release that reads a project. An older release stops with `SR1024`.
+
+## Hosts
+
+Each release has one archive for each host.
+
+| Host                               | Target                      |
+| ---------------------------------- | --------------------------- |
+| Apple Silicon macOS                | `aarch64-apple-darwin`      |
+| Linux x86_64, glibc 2.39 or later  | `x86_64-unknown-linux-gnu`  |
+| Linux AArch64, glibc 2.39 or later | `aarch64-unknown-linux-gnu` |
+| Windows x86_64                     | `x86_64-pc-windows-msvc`    |
+
+To see the glibc of a Linux host, run `getconf GNU_LIBC_VERSION`. On another host, build `sr` from source.
+
+A toolchain of another host fails each action with `SR5014`. Examples are an x86_64 toolchain under Rosetta and a musl toolchain on a host with only musl.
+
+On Linux, a build script or proc macro of a dependency writes only below its own directories when the kernel has Landlock ABI 2 (kernel 5.19 or later). Run `cat /sys/kernel/security/lsm` and look for `landlock`. Without it, `sr` warns once with `SR5078`. A container needs a seccomp profile that permits Landlock.
+
+## Toolchains
+
+Each build uses stock `rustc`. Subrosa sets no `RUSTC_BOOTSTRAP`, gives no `-Z` flag to a stable toolchain, and uses no compiler fork.
+
+## Limits of v0.1
+
+| Limit                                                                                                                                 | Code     |
+| ------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| The first edit of a crate in a new worktree can take longer than with Cargo.                                                          |          |
+| The build script of a workspace package runs once in each worktree.                                                                   |          |
+| `sr import --check` copies at most 1,048,576 files and 4 GiB outside the workspace.                                                   | `SR3016` |
+| `[policy] required` does not accept `supply-chain`. `sr ci` fails. Remove it, or run cargo-deny on the files that `sr export` writes. | `SR5030` |
+| A shard of `sr ci` holds each test binary whole. Splitting one binary waits for v0.2.                                                 |          |
+| A test that passes only beside the other tests of its binary needs a `[test.groups]` group. `sr fix` writes it.                       | `SR5072` |
+| The `runner` of a `[target]` entry must be a path.                                                                                    |          |
+| `--target` takes only a built-in target name.                                                                                         | `SR0004` |
+| A test that uses a socket the tracer cannot keep inside its run is not reused.                                                        |          |
+| Dependabot and Renovate edit the export, so `sr ci` fails them.                                                                       | `SR3011` |
+| After a change of `subrosa.lock`, packages that only Cargo locks can be stale in the export.                                          |          |
+
+[Manifest keys](/docs/reference/manifest-keys) lists the legacy forms and their removal dates. `sr explain <code>` explains a code.

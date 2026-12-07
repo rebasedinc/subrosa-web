@@ -1,0 +1,5 @@
+---
+title: "SR3001: native manifest exists"
+description: "native manifest exists"
+---
+`sr import` writes a `subrosa.toml` beside each `Cargo.toml` of the workspace. A `subrosa.toml` with the bytes of the import counts as written, so an import that stopped completes when it runs again. A `subrosa.toml` with other bytes stops the import, and the note names each one. Run `sr export` to keep each `subrosa.toml` with its edits, or remove them to import again and lose the edits. A Cargo file that starts with the line of the export came from `sr export`, so it is no input: edit `subrosa.toml`, then run `sr export`. When no `subrosa.toml` is left at the root, restore the Cargo files, for example from git, or restore `subrosa.toml`.

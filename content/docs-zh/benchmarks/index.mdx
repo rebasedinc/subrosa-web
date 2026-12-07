@@ -1,0 +1,74 @@
+---
+title: 性能基准
+description: 比较 Subrosa 与 Cargo 的并发构建、工作树缓存复用、文档重建耗时和可执行文件大小。
+---
+
+import {
+  BenchmarkHighlights,
+  ExactResults,
+  FootprintChart,
+  TimingChart,
+  TimingSummary,
+} from "../../../src/components/benchmarks/charts";
+import {
+  BinaryFootprint,
+  DocsRebuildTable,
+  ReportSource,
+  WorkflowTable,
+} from "../../../src/components/benchmarks/results";
+import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
+
+<ReportSource run={currentBenchmarkRun} />
+<BenchmarkHighlights run={currentBenchmarkRun} />
+
+## 五个并发冷构建 [#five-concurrent-builds]
+
+每种工具同时发起五个 ripgrep 冷构建。Cargo 使用独立的目标目录，Subrosa 的五个客户端共用一个存储。
+
+<TimingChart run={currentBenchmarkRun} workflow="concurrent" />
+
+每条柱形表示一种工具在同一平台上的耗时中位数。各平台的样本量列在下方。[复现步骤](/docs/benchmarks/methodology#five-concurrent-builds)。
+
+<ExactResults>
+  <WorkflowTable run={currentBenchmarkRun} workflow="concurrent" />
+</ExactResults>
+
+## Subrosa 与 Cargo 的构建缓存 [#subrosa-vs-cargo-cache]
+
+在第二个工作树中构建相同版本时，Subrosa 可以复用共享存储中的产物。这个测试中，Cargo 为各工作树分别使用独立的目标目录。
+
+<TimingChart run={currentBenchmarkRun} workflow="secondWorktree" />
+<ExactResults>
+  <WorkflowTable run={currentBenchmarkRun} workflow="secondWorktree" />
+</ExactResults>
+
+## 在新工作树中首次修改 [#first-edit-in-a-new-worktree]
+
+首次修改会改变构建输入，Subrosa 可能需要重新完整编译。
+
+<TimingSummary run={currentBenchmarkRun} workflow="firstEdit" />
+<TimingChart run={currentBenchmarkRun} workflow="firstEdit" />
+<ExactResults>
+  <WorkflowTable run={currentBenchmarkRun} workflow="firstEdit" />
+</ExactResults>
+
+## 文档重建 [#documentation-rebuilds]
+
+在 ripgrep 项目中修改一处代码，再重新构建文档。
+
+<TimingSummary run={currentBenchmarkRun} workflow="docs" />
+<TimingChart run={currentBenchmarkRun} workflow="docs" />
+<ExactResults>
+  <DocsRebuildTable run={currentBenchmarkRun} />
+</ExactResults>
+
+## 可执行文件大小 [#binary-footprint]
+
+在 {currentBenchmarkRun.subrosaSizeBuild.host} 上测量未压缩的可执行文件。Cargo 工具组合包含 Nextest 和 cargo-llvm-cov。此处只统计工具本身的可执行文件，Rust 工具链、构建缓存和压缩下载包另计。
+
+<FootprintChart run={currentBenchmarkRun} />
+<ExactResults>
+  <BinaryFootprint run={currentBenchmarkRun} />
+</ExactResults>
+
+[测试方法](/docs/benchmarks/methodology) · [报告存档](/docs/benchmarks/archive)

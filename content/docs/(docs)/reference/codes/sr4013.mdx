@@ -1,0 +1,5 @@
+---
+title: "SR4013: archive that does not build as a dependency"
+description: "archive that does not build as a dependency"
+---
+`sr package` builds its archives as a consumer gets them from a registry: in a scratch root of its own, with the default features, and with no feature, `[patch]`, or file of the workspace. A build that passes only in the workspace fails here. The errors above name the package and the path from the scratch root. Turn on each feature that the package needs on its own edges, or `--no-verify` writes the archive with no build.

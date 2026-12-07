@@ -1,0 +1,39 @@
+---
+title: 并行工作
+description: 在多个工作树和分支之间复用同一个共享存储。
+---
+
+同一台机器上的所有工作树和项目共用一个存储。`sr` 验证编译器、配置和输入后，便可以复用产物。运行 `sr store stats` 可查看存储的使用情况。
+
+## 使用第二个工作树 [#a-second-worktree]
+
+按[快速入门](/docs/quickstart)首次构建 `semver` 后，执行以下命令：
+
+```console
+$ git worktree add --quiet ../semver-review
+$ cd ../semver-review
+$ sr build
+Finished dev in 445ms · 1 compiled, 2 reused
+```
+
+构建脚本重新运行，但两项编译都复用了之前的结果。
+
+## 切换分支 [#a-branch-switch]
+
+切换分支时，各分支的产物仍会保留。以下是在 `topic` 上构建后，切回 `main` 并再次构建的示例：
+
+```console
+$ git switch main
+$ sr build
+Finished dev in 36ms · 0 compiled, 3 reused
+```
+
+## 同时运行多个命令 [#several-commands-at-once]
+
+多个命令和自动化代理可在同一个或不同的工作树中运行。它们通过同一个本机服务申请 CPU 和内存，避免资源过载。等待时会报告原因（`SR5029`）。`sr import` 等会写入工作区的命令需要等待工作区锁（`SR5048`）。可用 `SUBROSA_ADMISSION` 指定另一个资源调度目录。
+
+## 限制 [#limits]
+
+- 工作区包的构建脚本在每个工作树中各执行一次。编译过程如果读取该脚本产物中的路径，或其过程宏可以读取工作树，也会在每个工作树中各执行一次。来自注册表和 Git 的包在各工作树间共用一次构建。
+- 在新工作树中首次修改 crate 可能需要完整编译。使用受支持的 nightly 工具链时，可以复用未受影响的编译结果。
+- `sr clean` 会移除当前工作树的构建状态和 `target/`，共享存储中的产物仍会保留。

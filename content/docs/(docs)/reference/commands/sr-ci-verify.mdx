@@ -1,0 +1,32 @@
+---
+title: "sr ci verify"
+description: "Check that shard records cover a plan"
+---
+```text
+sr ci verify — Check that shard records cover a plan
+
+The records must cover each assignment of the plan.
+
+Usage: sr ci verify [options] <plan> [record]...
+
+Arguments
+  <plan>    The JSON output of `sr ci --plan`, or a bundle of `sr test --bundle`
+  <record>  The JSON output of `sr ci --partition` for a shard of the plan
+
+Options
+      --base <record>    Compare with this shard record of the base commit, and
+                         name each failure that it has too
+      --native           Require that each shard of a bundle ran on a host of
+                         its target
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

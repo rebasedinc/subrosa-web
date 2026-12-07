@@ -1,0 +1,5 @@
+---
+title: "SR4009: vendor directory not written"
+description: "vendor directory not written"
+---
+`sr vendor` writes the sources of each lock into the directory that the root `[vendor] dir` names, `vendor` by default. It replaces a vendor directory of subrosa or of Cargo, and an empty directory. A directory that holds other files stays as it is, so name another directory or remove the files. A write that fails names its path and its cause.

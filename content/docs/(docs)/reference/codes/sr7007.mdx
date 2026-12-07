@@ -1,0 +1,5 @@
+---
+title: "SR7007: not in the store, and offline"
+description: "not in the store, and offline"
+---
+subrosa runs offline, as `--offline` or the machine key `offline` says, so it sends no request, and the store does not hold what the command needs: the index file of a package, the source of a version, a component of a toolchain, a channel manifest, or a proof of a checksum log. The message names each one. Run the command once with the network, or run `sr fetch`, which acquires the sources and the toolchains of the project, then run offline.

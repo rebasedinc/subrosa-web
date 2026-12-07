@@ -1,0 +1,5 @@
+---
+title: "SR5067: a path that is not UTF-8"
+description: "a path that is not UTF-8"
+---
+A file or a directory has a name that is not valid UTF-8, and the command must give its path as text. Its lossy text names another file, so subrosa refuses the path. As Cargo does, `sr package` refuses such a file, and `sr new` refuses such a member. rustc takes no such argument, so each build skips a crate file or a `ui` case of such a name and warns, as Cargo and trybuild skip them. Rename it. In a package, you can also leave it out with `exclude`.

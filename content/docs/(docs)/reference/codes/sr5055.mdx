@@ -1,0 +1,5 @@
+---
+title: "SR5055: tests that a bundle leaves out"
+description: "tests that a bundle leaves out"
+---
+A bundle holds no test that compiles when it runs: rustdoc compiles each doctest, and each case of a `ui` crate is a compile. The host of a bundle runs no compile. The notes name each library whose doctests, and each `ui` crate whose cases, the bundle leaves out. Run them with `sr test kind:doctest kind:ui` on a host that builds them.

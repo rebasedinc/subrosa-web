@@ -1,0 +1,5 @@
+---
+title: "SR5043: a shard record of `--weights` gives no weights"
+description: "a shard record of `--weights` gives no weights"
+---
+`sr ci --plan --weights <record>` weighs each item of the plan by the work that the shard records of an earlier run recorded. The file cannot be read, or it holds no intact shard record of this version. The message gives why. The plan weighs the items of that record by the store, as with no record, so the shards can balance less well. Give `--weights` the files that `sr ci --partition --record` wrote.

@@ -1,0 +1,5 @@
+---
+title: "SR6007: a lock does not read"
+description: "a lock does not read"
+---
+A lock file is not valid TOML, has a format other than the one of this subrosa, or holds a key or value that the lock does not take. `sr import` reads a `Cargo.lock` too. The message names the place. subrosa writes nothing over the file. Fix the text there, or restore the file from version control, so each locked version stays. A resolve with no `subrosa.lock` chooses each version again, so versions can move.

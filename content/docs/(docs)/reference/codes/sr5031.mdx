@@ -1,0 +1,5 @@
+---
+title: "SR5031: subrosa writes no step summary"
+description: "subrosa writes no step summary"
+---
+In GitHub Actions, each command appends one section to the file that `GITHUB_STEP_SUMMARY` names. subrosa cannot write that file, or the section would take the file of the step past 960 KiB. GitHub shows at most 1 MiB of summary for one step, and it drops a summary near that size. The log and the annotations stay. Run a command whose summary is large in a step of its own.

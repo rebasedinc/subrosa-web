@@ -1,0 +1,15 @@
+---
+title: Linux x64
+description: 查看 Linux x64 上的并发构建、工作树复用与文档重建测试结果。
+---
+
+import { HostResults } from "../../../src/components/benchmarks/results";
+import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
+
+## 构建与文档耗时 [#build-and-documentation-timings]
+
+比较 ripgrep 的五个并发冷构建、第二个工作树复用、首次修改后构建，以及修改后的文档重建耗时。耗时越短越好。
+
+<HostResults run={currentBenchmarkRun} slug="linux-x64" />
+
+[比较所有平台](/docs/benchmarks) · [复现这些测试](/docs/benchmarks/methodology)

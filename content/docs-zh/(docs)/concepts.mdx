@@ -1,0 +1,32 @@
+---
+title: 核心概念
+description: 了解 Subrosa 的共享存储、构建缓存和并发工作方式。
+---
+
+## 共享存储 [#the-store]
+
+同一台机器上的项目和工作树共用一个存储目录，其中保存工具链、源代码和构建产物。运行 `sr store stats` 可按类别查看占用空间。
+
+## 构建缓存与复用 [#reuse]
+
+`sr` 验证编译器、配置和操作输入后，可以复用已有产物。通过的测试结果也按相同规则复用。状态行会统计各种结果，例如 `0 compiled, 72 reused`。
+
+在第二个工作树中构建同一版本时，可以直接使用共享存储中的产物。Linux x64 上，第二个工作树中的 `ripgrep` 构建耗时分别是 `sr` 55 ms、Cargo 5.922 s。这是五组配对试验的中位数。
+
+构建脚本会在每个工作树中执行一次。首次在新工作树中修改某个 crate 时，可能需要完整编译。在同一平台上，该场景下 `sr` 用时 1.409 s，Cargo 用时 0.402 s。[性能基准](/docs/benchmarks#subrosa-vs-cargo-cache)列出了工作负载和样本量。
+
+要检查某个 crate 为什么重新构建，请运行 `sr why rebuild <crate>`。
+
+## 并发命令 [#concurrent-commands]
+
+编辑器检查、构建和自动化代理的测试等 `sr` 命令可以同时运行，也可以来自不同工作树。各命令通过同一个本机服务申请 CPU 和内存。命令需要等待时，会报告原因（`SR5029`）。
+
+## 试用和导入 [#trial-and-import]
+
+在 Cargo 工作区中，`sr` 会先以试用模式运行。它读取 Cargo 文件，只在 `target/.subrosa/` 下写入数据。`sr import` 生成 `subrosa.toml` 和 `subrosa.lock`。`sr export` 可以导回 Cargo 文件。
+
+## 继续阅读 [#next]
+
+- [快速入门](/docs/quickstart)
+- [并行工作](/docs/guides/parallel-work)
+- [持续集成](/docs/guides/ci)

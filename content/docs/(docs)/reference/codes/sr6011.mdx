@@ -1,0 +1,5 @@
+---
+title: "SR6011: a checksum of a lock differs"
+description: "a checksum of a lock differs"
+---
+A resolve keeps a version of the lock, and the lock holds another checksum for it than the index. So one of them does not describe the archive: the registry changed a published archive, or the lock was edited. `sr import` writes the checksums of `Cargo.lock` into `subrosa.lock`, so they are checked too. Check the registry of the project, then remove the record of the package from the lock.

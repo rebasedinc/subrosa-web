@@ -1,0 +1,5 @@
+---
+title: "SR3002: key not imported"
+description: "key not imported"
+---
+A key of a Cargo manifest has no native home, so `sr import` does not write it: for example `badges`, `package.metadata`, or a profile value that native profiles lack. A key that Cargo does not read gives SR3002 too. So does a setting that a Cargo build inherits and subrosa does not support, such as `RUSTFLAGS`, or a configuration file of a member or outside the root. The note gives the reason and the way of subrosa. Of two forms of one configuration file, the import reads the one that Cargo or rustup reads. The report names each key, so nothing is dropped silently.

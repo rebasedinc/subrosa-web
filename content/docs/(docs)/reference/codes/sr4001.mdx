@@ -1,0 +1,5 @@
+---
+title: "SR4001: source not available"
+description: "source not available"
+---
+A plan reads the registry tree that the lock names under `src-v1/<name>-<version>-<checksum>` in the store. For the default crates.io registry, subrosa checks Cargo's sparse registry cache for the locked `.crate` file before downloading it. The registry's `config.json` names a download URL or a local archive in its `dl` field. For a local index, check that `config.json` and the archive both exist. With `[vendor] dir`, subrosa reads every registry archive from the directory that `sr vendor` populates. subrosa acquires the tree of a git revision through git.

@@ -1,0 +1,52 @@
+---
+title: The native manifest
+description: Read and edit subrosa.toml.
+---
+
+Each package has one `subrosa.toml`. This manifest is complete:
+
+```toml
+[package]
+name = "hello"
+edition = "2024"
+
+[deps]
+serde = { version = "1.0.229", features = ["derive"] }
+```
+
+An unknown key is an error (`SR1002`). [Manifest keys](/docs/reference/manifest-keys) lists each key and its values.
+
+## Workspace
+
+The root names the members and the packages that developers build.
+
+```toml
+[workspace]
+members = ["crates/editor", "tools/asset-converter"]
+default-members = ["editor"]
+```
+
+`members` gives directories. `default-members` gives package names, as `-p` takes them. At the root, `sr build`, `sr check`, `sr test`, `sr run`, `sr bench`, `sr doc`, and `sr fuzz` select the default members. Use `--workspace` to select all. A workspace with no `default-members` selects all members.
+
+Project-wide tables belong to the root: `[profile]`, `[toolchain]`, `[target]`, `[policy]`, and `[test]`. A member that holds one gets `SR1002`. A member can hold `[policy] features`.
+
+## Dependencies
+
+`[deps]` holds the dependencies of the crates, `[test-deps]` those of tests, benches, and examples, and `[build-deps]` those of the build script. An entry is a version, a table, or `true`. `true` takes the workspace member or the shared requirement of `[workspace.deps]` of that name.
+
+```toml
+[deps]
+parser = true
+serde = { version = "1.0.229", features = ["derive"] }
+
+[test-deps]
+criterion = "0.8"
+```
+
+## Target
+
+`default-target = "wasm32-unknown-unknown"`, before the first table, makes plain builds use that target. `--target` overrides it.
+
+## Environment
+
+In `[env]`, `CHECKOUT = { path = "." }` gives build code the workspace path. A build script that reads it runs again in each worktree. `REVISION = { git = "revision" }` gives compiles the commit of `HEAD`, which `option_env!("REVISION")` reads. A commit then recompiles the crates that read it, so read it in few crates or only in a release build.

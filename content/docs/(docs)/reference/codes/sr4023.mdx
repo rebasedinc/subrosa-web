@@ -1,0 +1,5 @@
+---
+title: "SR4023: an undeclared cfg"
+description: "an undeclared cfg"
+---
+A condition in a source of a package names a cfg, or a value of one, that the package does not declare, so rustc reports `unexpected_cfgs`. `sr check --all-contexts` names each such condition of each required context once for the package. The `[lints]` level of `unexpected_cfgs` sets the severity: the default `warn` reports a warning, and `allow` turns the check off. A source attribute can allow the lint, so `sr query invariants` never reports this invariant as passed. Declare the name in the `[cfg]` of the package, or remove the condition.

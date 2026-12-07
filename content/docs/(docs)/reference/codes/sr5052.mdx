@@ -1,0 +1,5 @@
+---
+title: "SR5052: a compile-fail case does not give its expected diagnostics"
+description: "a compile-fail case does not give its expected diagnostics"
+---
+A case of a crate of kind `ui` must fail to compile, and its normalized diagnostics must equal its expected file `<case>.stderr`. The message gives the reason: the diagnostics differ from the file, the file is missing or does not read, or the case compiled. The output of the case shows the diff or the diagnostics. When the diagnostics are right, `sr test --bless` writes the file. A case that compiled needs a change of its source.

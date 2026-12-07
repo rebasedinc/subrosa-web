@@ -1,0 +1,5 @@
+---
+title: "SR0020: file cannot be written"
+description: "file cannot be written"
+---
+A command cannot write a file below the directory that its command line names, such as a file of `sr query --view skeleton --out <dir>`. The message names the file and gives the reason. Name a directory that subrosa can write. In a trial, the skeleton also fails when the target directory of Cargo is outside the root, because no path below `--out` can name its native files. Keep that directory below the root.

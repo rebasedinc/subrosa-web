@@ -1,0 +1,29 @@
+---
+title: "sr init"
+description: "Create a package in an existing directory"
+---
+```text
+sr init — Create a package in an existing directory
+
+Existing source files stay.
+
+Usage: sr init [options] [path]
+
+Arguments
+  <path>  The package directory (the current directory when none)
+
+Options
+      --lib              Create a library, not a binary
+      --name <name>      The package name (the directory name when none)
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

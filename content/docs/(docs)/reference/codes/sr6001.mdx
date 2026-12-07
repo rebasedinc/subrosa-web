@@ -1,0 +1,5 @@
+---
+title: "SR6001: a registry serves no publish time"
+description: "a registry serves no publish time"
+---
+`[policy] min-publish-age` holds back each version that is newer than its span. A registry that serves no publish time cannot show that a version is old, so a fresh resolve fails. Exempt the registry with an entry of `[policy.allow] publish-age`, or set `min-publish-age = "0"`.

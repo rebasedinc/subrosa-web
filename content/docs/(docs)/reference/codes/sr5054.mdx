@@ -1,0 +1,5 @@
+---
+title: "SR5054: a bundle that is not intact"
+description: "a bundle that is not intact"
+---
+`sr test --run-bundle` and `sr ci verify` check a bundle of `sr test --bundle` before they use it. A bundle is a tar archive: a manifest with the plan of the tests, then each file of the tests, named by its digest. They refuse a bundle with a missing or damaged manifest, a plan that is not intact, a run unit that does not match the plan, a file outside the target directory, or two files at one place. `--run-bundle` also refuses a file whose bytes give another digest, and a file that the bundle lacks. The message gives the reason. A digest shows that the bundle is intact, not who wrote it. Give each host the whole file of one `sr test --bundle`.

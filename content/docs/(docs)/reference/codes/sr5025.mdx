@@ -1,0 +1,5 @@
+---
+title: "SR5025: a slow test"
+description: "a slow test"
+---
+A test process exceeded its `slow` limit. The warning gives the longest attempt and the table that sets the limit. The first matching group that sets `slow` supplies the limit. Other cases use the root `[test]`. The run keeps its outcome. The warning names each libtest case that ran in its own process and exceeded the limit. Make the test faster, or raise `slow`.

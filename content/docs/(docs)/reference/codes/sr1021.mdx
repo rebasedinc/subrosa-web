@@ -1,0 +1,5 @@
+---
+title: "SR1021: an msrv in clippy.toml"
+description: "an msrv in clippy.toml"
+---
+Clippy reads the `rust-version` of each package. An `msrv` key in the `clippy.toml` of the root would take its place for each package. Remove `msrv`, and set `rust-version` in the manifest of each package.

@@ -1,0 +1,5 @@
+---
+title: "SR1004: required manifest key missing"
+description: "required manifest key missing"
+---
+A manifest does not have something it needs. Each package needs `[package]` with a `name`. A declared crate needs `kind` and `path`, and a crate of kind `ui` needs `fail` or `pass`. A group `[test.groups.<name>]` needs `tests` and at least one setting. A publishable package needs `version`, `license`, and `description`.

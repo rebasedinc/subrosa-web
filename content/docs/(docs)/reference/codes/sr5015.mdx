@@ -1,0 +1,5 @@
+---
+title: "SR5015: a file of `tests/` that no compile reads"
+description: "a file of `tests/` that no compile reads"
+---
+A package has one test crate, `tests/main.rs`, and each other file of `tests/` is a module of it. subrosa never reads `mod` items, so it learns which files a test crate reads from the compile. No compile of the build read this file: no `mod` item names it, or a cfg excludes its `mod` item in this build. Add `mod <name>;` to `tests/main.rs`, or declare the file as a crate in `[crates]`. A file in a directory of `tests/` gets no warning.

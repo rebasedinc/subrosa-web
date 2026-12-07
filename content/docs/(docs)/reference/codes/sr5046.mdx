@@ -1,0 +1,5 @@
+---
+title: "SR5046: the cases of a ui crate are ignored"
+description: "the cases of a ui crate are ignored"
+---
+The `ignore` of a crate of kind `ui` holds in this context, so `sr test` builds and compares none of its cases, as `cargo test` ignores the trybuild test that holds them. Its condition can test a feature, the target, or the compiler: `rustversion = "nightly"` holds only on a nightly toolchain. The note gives the condition. Run the cases where it does not hold, or remove the `ignore`.

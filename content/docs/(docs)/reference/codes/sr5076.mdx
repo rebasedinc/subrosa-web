@@ -1,0 +1,5 @@
+---
+title: "SR5076: a reused pass that a fresh run did not repeat"
+description: "a reused pass that a fresh run did not repeat"
+---
+`sr test --verify-reuse` runs each test whose recorded pass would stand for its run. The fresh run takes the seed of that pass and no result from the store. Here the fresh run failed, so the test ran once more. When that run passed, the test is flaky. Otherwise the test reads an input that subrosa does not observe, and its pass was reused in error. The message names the record, the outcome of each run, and each input that both traces observed with another value. A record of a pass keeps no output. So the output of both fresh runs stays in `verify-reuse/` in the profile directory of `target/`, and the message names each file. The record grants no later reuse, and the fresh outcome is the result of the test. Make a flaky test give one outcome for one set of inputs. Report another difference to subrosa with both outputs.

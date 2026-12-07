@@ -1,0 +1,5 @@
+---
+title: "SR4019: unused private feature"
+description: "unused private feature"
+---
+No required context enables a feature of a private package: no edge of a member, no default, and no context of the feature policy enables it, and no crate requires it. Run `sr fix` to add the feature to the package policy. A publishable package keeps each feature, because its users can select one. A package that no member depends on keeps each feature, and so does a package with a binary, because the command line enables them. Each feature that those features enable stays too, and so does each feature that a conditional entry can enable. `sr query invariants` lists such a feature as unverified.

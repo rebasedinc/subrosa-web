@@ -1,0 +1,5 @@
+---
+title: "SR2008: a sanitizer that the toolchain refuses"
+description: "a sanitizer that the toolchain refuses"
+---
+`--sanitize <kind>` probes each target of the plan with `rustc --print cfg -Zsanitizer=<kind>` before any compile. The toolchain refuses the sanitizer for the target, and the note gives the line of rustc. LeakSanitizer has no support on macOS. No sanitizer works with the static libc of a musl target. Build for another target, or with another sanitizer.

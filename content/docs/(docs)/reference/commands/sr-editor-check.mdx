@@ -1,0 +1,29 @@
+---
+title: "sr editor check"
+description: "Check the packages of a file"
+---
+```text
+sr editor check — Check the packages of a file
+
+The command prints each rustc diagnostic once. A JSON request with path and
+version reads the unsaved buffer from standard input.
+
+Usage: sr editor check [options] [path]
+
+Arguments
+  <path>  A file or directory of the project, or the argument of rust-analyzer
+          (the current directory when none)
+
+Options
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

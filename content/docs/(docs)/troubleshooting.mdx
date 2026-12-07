@@ -1,0 +1,20 @@
+---
+title: Troubleshooting
+description: The first errors you can meet, and how to fix each one.
+---
+
+Each error has a code. `sr explain <code>` gives its full cause. After a fix, run the same command again.
+
+| Symptom                       | Cause                                                                                                                    | Fix                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `SR1010` on a project command | The project has a `Cargo.toml` and no `subrosa.toml`. Only `sr check`, `build`, `test`, `run`, and `doc` run as a trial. | Run `sr import`, or use a trial command.                                                           |
+| `SR1024`                      | `subrosa-version` in the root manifest names a newer release than yours.                                                 | Run `sr self update`.                                                                              |
+| `SR5014` on every action      | The toolchain runs on another host than `sr`, such as an x86_64 toolchain under Rosetta.                                 | Select a toolchain for the host of `sr`.                                                           |
+| `SR5078` warning, once        | The host has no write rule for build scripts and proc macros. The build is correct.                                      | On Linux, use kernel 5.19 or later with Landlock. In a container, allow the Landlock system calls. |
+| `SR5029` wait                 | Another command holds CPU slots or memory. The note names the reason and the holders.                                    | Wait, or stop a holder. The work continues when capacity returns.                                  |
+| `SR5030` from `sr ci`         | A required check failed, or `sr` cannot run it.                                                                          | Read the notes. Fix the failed check. Remove `supply-chain` from `[policy] required`.              |
+| `SR6008` with `--locked`      | A lock differs from its manifests.                                                                                       | Run `sr lock` and commit the lock. In a trial, update `Cargo.lock` with Cargo.                     |
+| `SR4008`                      | An archive in the Cargo cache is damaged.                                                                                | Run `sr fetch --locked` online.                                                                    |
+| `SR7016` on update            | The archive does not match its signed checksum. `sr` replaced nothing.                                                   | Run `sr self update` again, or give a version.                                                     |
+
+If the code is not here, look it up in the [diagnostic codes](/docs/reference/codes). To report a defect, give the version from `sr --version`, the host, the command, and the code.

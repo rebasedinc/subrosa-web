@@ -1,0 +1,5 @@
+---
+title: "SR1011: invalid workspace members"
+description: "invalid workspace members"
+---
+The `members` list has a problem. A pattern must be relative path segments of names or `*`. A listed member must have a `subrosa.toml`. Two members cannot share a name, and a member cannot be in two domains. A `*` cannot take a member whose path is not UTF-8, because rustc takes no such argument. Rename the directory that the help names.

@@ -1,0 +1,5 @@
+---
+title: "SR0016: variable is not valid UTF-8"
+description: "variable is not valid UTF-8"
+---
+subrosa reads a variable whose value is not valid UTF-8. The message names the variable. Set it to UTF-8 text, or unset it. A variable that subrosa does not read can hold any bytes. A build script that declares such a variable with `rerun-if-env-changed` gets its exact value, but subrosa cannot key that value, so the script runs again in each build.

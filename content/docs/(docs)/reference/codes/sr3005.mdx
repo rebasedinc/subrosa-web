@@ -1,0 +1,5 @@
+---
+title: "SR3005: import differs from Cargo"
+description: "import differs from Cargo"
+---
+After `sr import` writes the native manifests, it loads them and lowers each `Cargo.toml` as a dependency package. A package whose two lowerings differ, or a path dependency that does not lower, is a bug in the import. Please report it with the manifests.

@@ -1,0 +1,5 @@
+---
+title: "SR5020: a filesystem has no headroom"
+description: "a filesystem has no headroom"
+---
+A filesystem that a command writes has fewer free bytes than its floor, a quarter of the machine key `store-free`. Below the floor, a build waits while its command removes what it can: temporary data, unused incremental slots, and outputs that nothing holds. It fails only when nothing is left to remove. The error names the filesystem, its free bytes, and the floor. A build that stops also names the bytes that the running commands hold, and the crates that it skips. Free space on the filesystem, or lower `store-free`.

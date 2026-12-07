@@ -1,0 +1,31 @@
+---
+title: "sr publish"
+description: "Publish each package to its registry"
+---
+```text
+sr publish — Publish each package to its registry
+
+The command packages each package and sends each archive once. Then it waits for
+the index of the registry.
+
+Usage: sr publish [options]
+
+Options
+  -p, --package <name>   A package to publish (the member of this directory,
+                         else each member with `publish`)
+      --registry <name>  The registry to use when `publish` names more than one
+      --token <token>    Use this registry token, not its variable or credential
+                         provider
+      --no-verify        Do not build each archive as a consumer gets it
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

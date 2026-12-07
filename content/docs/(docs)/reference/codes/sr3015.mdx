@@ -1,0 +1,5 @@
+---
+title: "SR3015: Cargo needs a package that the lock lacks"
+description: "Cargo needs a package that the lock lacks"
+---
+Cargo locks optional dependencies named by weak feature references such as `dep?/feature`. `sr export` resolves them at the native package versions. A restricted target list can omit packages that Cargo requires on other platforms. The diagnostic names the missing package and the change that lets Cargo accept the lock.

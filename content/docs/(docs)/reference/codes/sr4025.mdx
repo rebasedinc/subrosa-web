@@ -1,0 +1,5 @@
+---
+title: "SR4025: a stale allowance of an unused dependency"
+description: "a stale allowance of an unused dependency"
+---
+An entry of `[policy.allow] unused-dependencies` in the root manifest allows each alias that it names, also an unused one. An alias is stale when it allows nothing: each entry of that name has a use, the package declares no such entry, or no such package exists. A use that a macro generates keeps the alias, because another target can leave the entry unused. A stale alias fails `sr check --all-contexts`, so the list only gets shorter. It warns when the `[lints]` level of `unused_crate_dependencies` is `warn`, or when its `reason` starts with `imported`, as `sr import` writes it. Run `sr fix` to remove each stale alias, and each entry that then allows nothing.

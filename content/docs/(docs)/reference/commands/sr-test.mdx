@@ -1,0 +1,85 @@
+---
+title: "sr test"
+description: "Build the tests and run them"
+---
+```text
+sr test — Build the tests and run them
+
+In a Cargo checkout with no `subrosa.toml`, the command is a trial. It reads the
+Cargo files as `sr import` does. It writes only below its own output directory.
+With `--locked`, `Cargo.lock` must exist and must not change, as with Cargo.
+
+Usage: sr test [options] [selector]... [-- <args>...]
+
+Arguments
+  <selector>  Terms that select the tests, such as `crate:main`, `kind:doctest`,
+              `!test:slow*`, or a part of a name
+  <args>      The arguments of each test harness, after `--`
+
+Options
+  -p, --package <name>       Select this package (when none: the member of this
+                             directory, else the default members)
+      --workspace            Select each member, and ignore `--package`
+      --target <target>      The target (the host when none)
+      --profile <name>       The profile (test when none)
+  -r, --release              Use the release profile, as `--profile release`
+  -F, --features <list>      Enable these features of the root packages,
+                             separated by commas
+      --all-features         Enable each feature of the root packages
+      --no-default-features  Disable the default features of the root packages
+      --isolated             Give third-party packages only the features that
+                             this request enables
+      --fail-fast            Start no action after the first failure
+      --locked               Fail when a lock needs a change
+      --no-capture           Give each libtest harness `--nocapture`, and print
+                             the output of each run, also when it passed
+      --no-run               Build each selected test binary, and run no test
+      --since <revision>     Run only the work that the changes since this
+                             revision can affect (`<revision>...` for the merge
+                             base)
+      --junit <file>         Write a JUnit report of each run to this file, also
+                             when a run failed
+      --failed               Run only the tests that failed last time or have no
+                             recorded outcome
+      --seed <seed>          Seed the entropy of each test with this value of 1
+                             to 16 hex digits
+      --verify-reuse         Run each test whose recorded pass would stand for
+                             its run, and compare the two outcomes
+      --edits <file>         Check a candidate: the project with the edit set of
+                             this JSON Lines file (`-` for standard input)
+      --accept               Write the edit set into the project when the
+                             candidate passes
+      --bless                Write each expected file of a compile-fail case
+                             that is missing or differs, and pass its case
+      --plan                 Print the items of the tests and their shards, and
+                             run nothing
+      --shards <count>       Give the plan at most this many shards (1 by
+                             default)
+      --weights <record>     Weigh each item of the plan by its work in this
+                             shard record of an earlier run
+      --partition <k/n>      Run shard k of n of the plan of `--plan-file`. A
+                             shard past the plan is empty
+      --plan-file <file>     The JSON output of `sr test --plan` that
+                             `--partition` runs
+      --record <file>        Also write the shard record of `--partition` to
+                             this file
+      --coverage <format>    Run the tests with the coverage profile, then write
+                             this coverage report below target/
+      --sanitize <kind>      Build each unit of the target with this sanitizer,
+                             on the nightly toolchain
+      --bundle <file>        Build the tests, then write their plan and each
+                             file that they need to this file, and run nothing
+      --run-bundle <file>    Run the tests of this bundle with no compile: the
+                             shard of `--partition`, else each test
+  -h, --help                 Show help
+  -V, --version              Show version
+      --format <format>      human or json
+      --color <when>         auto, always, or never
+      --set <key=value>      Override a configuration key for this run
+      --offline              Use no network, and name what the store lacks
+  -j, --jobs <n>             Run at most this many actions and tool threads at
+                             once (the machine key `jobs`)
+      --trace <file>         Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

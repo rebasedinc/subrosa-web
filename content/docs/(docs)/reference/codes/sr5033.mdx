@@ -1,0 +1,5 @@
+---
+title: "SR5033: a test crate did not run for its `requires`"
+description: "a test crate did not run for its `requires`"
+---
+A crate of a root package of `sr test`, `sr bench`, or `sr fuzz` names features in its `requires` that the request does not enable. The plan leaves the crate out, so none of its tests ran, or no campaign of the fuzz crate ran. `cargo test` skips such a crate with no message. Enable the features with `--features`, or remove them from `requires`.

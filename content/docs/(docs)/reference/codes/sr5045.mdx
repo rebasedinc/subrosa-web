@@ -1,0 +1,5 @@
+---
+title: "SR5045: a set of files cannot be written"
+description: "a set of files cannot be written"
+---
+`sr test --bless` writes the `<case>.stderr` file of each compile-fail case, and `sr fuzz --minimize` writes each merged corpus, as one set of files. Each writes under the lock of the workspace, and only over the bytes that the run read. A file changed after the run read it, a write failed, or the lock did not open. The error names the file and the cause, and subrosa writes no part of the set. Run the command again. When a corpus file has the SHA-1 name of other bytes, rename it first.

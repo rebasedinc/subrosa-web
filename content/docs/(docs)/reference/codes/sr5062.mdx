@@ -1,0 +1,5 @@
+---
+title: "SR5062: a fuzz process failed"
+description: "a fuzz process failed"
+---
+A campaign of `sr fuzz`, its run of one input with `--input`, or its merge with `--minimize` did not exit with 0. A merge that finds a failing input fails too, and then no corpus changes. When libFuzzer found a failing input, the store keeps it as a blob, and a note gives its kind, such as `crash` or `timeout`, and its path. A note gives the first `SUMMARY:` line of libFuzzer or the sanitizer. Another note gives the seed of the campaign, which `--runs` takes to run the same inputs. Run `sr fuzz <crate> --input <path>` to run the input alone. Fix the cause, then copy the input into `corpus/<crate>/`, so that `sr test kind:fuzz` replays it. The store keeps a blob until its garbage collection.

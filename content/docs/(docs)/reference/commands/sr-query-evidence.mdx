@@ -1,0 +1,40 @@
+---
+title: "sr query evidence"
+description: "Show known compiler facts and missing work"
+---
+```text
+sr query evidence — Show known compiler facts and missing work
+
+The command compiles nothing.
+
+Usage: sr query evidence [options]
+
+Options
+  -p, --package <name>       Select this package (each member when none)
+      --workspace            Select each member, and ignore `--package`
+      --kind <kind>          Select this kind of root crate (lib and bin when
+                             none). `sr build` builds lib in each of its kinds
+      --target <target>      The target (the host when none)
+      --profile <name>       The profile (dev when none)
+  -r, --release              Use the release profile, as `--profile release`
+  -F, --features <list>      Enable these features of the root packages,
+                             separated by commas
+      --all-features         Enable each feature of the root packages
+      --no-default-features  Disable the default features of the root packages
+      --isolated             Give third-party packages only the features that
+                             this request enables
+      --mode <mode>          The producer mode (check when none)
+      --fact <kind>          A requested fact kind (native-output facts when
+                             none)
+  -h, --help                 Show help
+  -V, --version              Show version
+      --format <format>      human or json
+      --color <when>         auto, always, or never
+      --set <key=value>      Override a configuration key for this run
+      --offline              Use no network, and name what the store lacks
+  -j, --jobs <n>             Run at most this many actions and tool threads at
+                             once (the machine key `jobs`)
+      --trace <file>         Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

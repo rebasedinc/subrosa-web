@@ -1,0 +1,5 @@
+---
+title: "SR4021: an edition above the minimum compiler"
+description: "an edition above the minimum compiler"
+---
+A package states a `rust-version` below the first release of its edition: 1.31 for 2018, 1.56 for 2021, and 1.85 for 2024. A manifest with no `edition` takes 2024. That compiler cannot read the edition, so `sr check --msrv` fails before each context and starts no compiler. Cargo refuses such a manifest when it loads it, so `sr package` and `sr publish` refuse the package and build nothing. Raise `rust-version`, or set an older `edition`.

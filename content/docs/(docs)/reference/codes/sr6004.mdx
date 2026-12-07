@@ -1,0 +1,5 @@
+---
+title: "SR6004: a duplicate package"
+description: "a duplicate package"
+---
+The solution holds two or more packages of one name, and the duplicate policy allows them. The packages differ in their bucket, their source, or both. `deny-public` warns on a duplicate behind no public edge, and `warn` on each one. The message names the version and the source of each package, and each manifest that writes a requirement on the name. Move each requirement to one bucket and one source, or allow the duplicate with an entry of `[policy.allow] duplicates` that names its buckets and a reason.

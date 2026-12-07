@@ -1,0 +1,5 @@
+---
+title: "SR4004: RUSTFLAGS is ignored"
+description: "RUSTFLAGS is ignored"
+---
+A native project does not read the `RUSTFLAGS` environment variable, because a flag of the shell would change builds that the project does not declare. The warning names the typed home of each flag that has one: a profile key, `[lints]`, `[cfg]`, or the `cfg` list of a dependency. Put each other flag in the `rustflags` of a profile.

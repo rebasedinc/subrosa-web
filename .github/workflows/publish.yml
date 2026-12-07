@@ -1,0 +1,55 @@
+name: Publish site
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: subrosa-web-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.PAGES_PUBLISH_TOKEN || github.token }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - name: Take the latest English source and previous published translations
+        run: |
+          git config user.name 'subrosa-web publish'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git show-ref --verify --quiet refs/remotes/origin/publish; then
+            git switch -c publish origin/publish
+            git merge --no-edit origin/main
+          else
+            git switch -c publish
+          fi
+      - run: bun install --frozen-lockfile
+      - name: Sync Simplified Chinese docs
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_TRANSLATION_MODEL: ${{ vars.OPENAI_TRANSLATION_MODEL }}
+        run: bun run translations:sync
+      - run: bun run format content/docs-zh content/translation-manifest.json
+      - run: bun run check
+      - run: bun run build
+      - run: bun run check:links
+      - name: Advance the Cloudflare Pages production branch
+        run: |
+          git add content/docs-zh content/translation-manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Sync Simplified Chinese documentation'
+          fi
+          git push origin HEAD:refs/heads/publish

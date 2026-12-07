@@ -1,0 +1,5 @@
+---
+title: "SR3010: the import writes a legacy form"
+description: "the import writes a legacy form"
+---
+subrosa takes a form of Cargo for 12 months as a legacy form, and `sr import` writes it: the test layout of Cargo (`test-layout = "cargo"`), and a `--cfg` of the flags of rustc of `.cargo/config.toml`, which stays in its `[target]` entry. Each build then warns with the code of the form. The note names the way of subrosa and its gain, and the release that removes the form.

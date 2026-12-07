@@ -1,0 +1,39 @@
+---
+title: Cargo 命令对照
+description: 查找与 Cargo 命令对应的 sr 命令和行为差异。
+---
+
+| Cargo                                 | `sr`                                                              | 说明                                                 |
+| ------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------- |
+| `cargo new`                           | [`sr new`](/docs/reference/commands/sr-new)                       |                                                      |
+| `cargo init`                          | [`sr init`](/docs/reference/commands/sr-init)                     | 如果是 Cargo 项目，请使用 `sr import --check`。      |
+| `cargo check`                         | [`sr check`](/docs/reference/commands/sr-check)                   |                                                      |
+| `cargo clippy`                        | [`sr check`](/docs/reference/commands/sr-check)                   | 根清单的 `[lints]` 中有 `clippy` 表时会运行 Clippy。 |
+| `cargo build`                         | [`sr build`](/docs/reference/commands/sr-build)                   |                                                      |
+| `cargo run`                           | [`sr run`](/docs/reference/commands/sr-run)                       |                                                      |
+| `cargo test`, `cargo nextest run`     | [`sr test`](/docs/reference/commands/sr-test)                     | 与 Nextest 一样，每项测试都在独立进程中运行。        |
+| `cargo llvm-cov`                      | [`sr test --coverage <format>`](/docs/reference/commands/sr-test) |                                                      |
+| `cargo bench`                         | [`sr bench`](/docs/reference/commands/sr-bench)                   |                                                      |
+| `cargo fuzz`                          | [`sr fuzz`](/docs/reference/commands/sr-fuzz)                     |                                                      |
+| `cargo doc`                           | [`sr doc`](/docs/reference/commands/sr-doc)                       |                                                      |
+| `cargo fmt`                           | [`sr fmt`](/docs/reference/commands/sr-fmt)                       |                                                      |
+| `cargo fix`                           | [`sr fix`](/docs/reference/commands/sr-fix)                       | 也会移除未使用的依赖和私有特性。                     |
+| `cargo add`                           | [`sr add`](/docs/reference/commands/sr-add)                       |                                                      |
+| `cargo remove`                        | [`sr remove`](/docs/reference/commands/sr-remove)                 |                                                      |
+| `cargo generate-lockfile`             | [`sr lock`](/docs/reference/commands/sr-lock)                     |                                                      |
+| `cargo update`                        | [`sr update`](/docs/reference/commands/sr-update)                 |                                                      |
+| `cargo tree -i <package>`             | [`sr why package`](/docs/reference/commands/sr-why-package)       |                                                      |
+| `cargo tree -e features -i <package>` | [`sr why feature`](/docs/reference/commands/sr-why-feature)       |                                                      |
+| `cargo tree`                          | [`sr query --view resolved`](/docs/reference/commands/sr-query)   | 每个锁文件对应一份列表。                             |
+| `cargo metadata`                      | [`sr query`](/docs/reference/commands/sr-query)                   |                                                      |
+| `cargo config get`                    | [`sr query config`](/docs/reference/commands/sr-query-config)     |                                                      |
+| `cargo fetch`                         | [`sr fetch`](/docs/reference/commands/sr-fetch)                   |                                                      |
+| `cargo vendor`                        | [`sr vendor`](/docs/reference/commands/sr-vendor)                 |                                                      |
+| `cargo package`                       | [`sr package`](/docs/reference/commands/sr-package)               |                                                      |
+| `cargo publish`                       | [`sr publish`](/docs/reference/commands/sr-publish)               |                                                      |
+| `cargo yank`                          | [`sr yank`](/docs/reference/commands/sr-yank)                     |                                                      |
+| `cargo clean`                         | [`sr clean`](/docs/reference/commands/sr-clean)                   | 共享存储中的产物会保留。                             |
+
+Subrosa v0.1 没有对应 `cargo rustc`、`cargo rustdoc` 和 `cargo locate-project` 的命令。可在配置档的 `rustflags` 中设置编译器选项。`sr doc` 支持 `--no-deps`、`--document-private-items` 和 `--open`。`sr query --field dir` 可查询每个包的目录。
+
+`sr` 还提供额外的命令。`sr why rebuild <crate>` 解释 crate 中每项操作的执行原因。`sr ci` 运行必需检查。通过 `sr import` 和 `sr export` 可以在 Cargo 与 Subrosa 之间迁移项目。

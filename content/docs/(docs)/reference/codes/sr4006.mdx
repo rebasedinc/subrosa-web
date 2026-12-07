@@ -1,0 +1,5 @@
+---
+title: "SR4006: no single crate to run"
+description: "no single crate to run"
+---
+`sr run` runs one binary or example of the root packages: the one that `--bin` or `--example` names, or else the `default-run` of the root package that sets it, or else the one binary of the root packages. The root packages have no such crate, or more than one, or its package does not enable each feature that its `requires` names. The note lists the crates that can run. `sr fuzz` gives it for a fuzz crate that the plan leaves out, because its package does not enable each feature that its `requires` names.

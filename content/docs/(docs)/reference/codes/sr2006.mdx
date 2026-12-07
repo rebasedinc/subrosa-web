@@ -1,0 +1,5 @@
+---
+title: "SR2006: a minimum compiler of another release"
+description: "a minimum compiler of another release"
+---
+An MSRV context checks with the exact stable rustc of its `rust-version`. A newer compiler cannot prove that users build the package with the older release. The machine key `toolchains.<release>` names a toolchain of another release. Name a sysroot of that release, or remove the key, so that subrosa installs the toolchain that `subrosa.lock` records.

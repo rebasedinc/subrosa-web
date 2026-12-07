@@ -1,0 +1,5 @@
+---
+title: "SR2005: a toolchain without a tool"
+description: "a toolchain without a tool"
+---
+`sr fmt` runs the `rustfmt` of the toolchain of the project, and `sr check` runs its `clippy-driver` where the lints name Clippy. subrosa installs each with a toolchain that it installs, unless the channel manifest of the lock lacks it. A local toolchain, which a machine key names, can lack it: install its `rustfmt` or `clippy` component. So can the sysroot of rustup, whose minimal profile installs neither: run the `rustup component add` command of the help.

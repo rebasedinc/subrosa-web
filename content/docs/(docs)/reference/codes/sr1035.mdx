@@ -1,0 +1,5 @@
+---
+title: "SR1035: replaced test in two crates"
+description: "replaced test in two crates"
+---
+`replaces` names the crate of a test by its name. The library, the binary, and the test crate `tests/main.rs` of a package can share one name. When the root files of two such crates each hold a test of the replaced name, `replaces` cannot name one of them. Then `sr test` fails, and nothing builds. The note names each file. Rename the test in each file but one, or remove `replaces` so that `sr test` runs each test.

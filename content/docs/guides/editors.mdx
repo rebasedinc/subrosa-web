@@ -1,0 +1,43 @@
+---
+title: Editors
+description: Connect rust-analyzer to Subrosa, and format on save.
+---
+
+Put `sr` on the path of the editor process. In VS Code, add this to `.vscode/settings.json`:
+
+```json
+{
+  "rust-analyzer.workspace.discoverConfig": {
+    "command": ["sr", "editor", "project", "{arg}"],
+    "filesToWatch": ["subrosa.toml", "subrosa.lock"],
+    "progressLabel": "subrosa"
+  },
+  "rust-analyzer.check.overrideCommand": ["sr", "editor", "check", "{saved_file}"],
+  "rust-analyzer.rustfmt.overrideCommand": ["sr", "fmt", "--stdin", "."]
+}
+```
+
+Turn on `editor.formatOnSave`. To check the setup, open a member file, use **Go to Definition** on a function from another member, then save a type error. The editor marks the line with the compiler diagnostic.
+
+`sr editor project` gives rust-analyzer the crate roots, dependency names, and build-script settings. On save, `sr editor check` checks the package that owns the file. `sr fmt --stdin .` formats text from standard input:
+
+```console
+$ printf 'fn main(){println!("hi");}\n' | sr fmt --stdin .
+fn main() {
+    println!("hi");
+}
+```
+
+A type error in generated code points to the generated file. Change the generator or its input.
+
+## Check an unsaved buffer
+
+Pass the path and the signed 32-bit document version as JSON. Write the buffer bytes to standard input.
+
+```sh
+sr editor check '{"path":"src/main.rs","version":7}' < buffer.rs
+```
+
+Each output line is one JSON record with the absolute path, the version, and the BLAKE3 digest of the buffer (prefix `b3:`). Show a reply only when all three match the current buffer. A `rustc` record holds a compiler message and its suggestions. Apply the edits of one `suggestions` group together. A range counts bytes from zero and excludes its end. A `diagnostic` record holds a Subrosa diagnostic. The last record, `editor-check`, gives `passed`.
+
+The check runs in a private copy. When it cannot keep the saved workspace intact, it gives `SR5038` and no diagnostic. Write generated sources under `OUT_DIR`. After `SR5038`, save the document and run `sr check`.

@@ -1,0 +1,5 @@
+---
+title: "SR5041: the shard records do not cover a plan of `sr ci`"
+description: "the shard records do not cover a plan of `sr ci`"
+---
+`sr ci verify` checks that the shard records cover each assignment of the plan. An assignment verifies when one record of its shard binds the plan, its source, and its toolchain, ends, and covers the assignment with work that ran or reused its result. A note names each assignment that did not verify, and why: no record, a record of another plan, two records, a record that did not end, or work that failed. A test count or an exit code proves nothing. A required check that the plan does not mark `planned` never verifies. With `--base`, a note also names each failure that the records of the base commit have too. Run each shard that did not verify again, and give the record of its last run.

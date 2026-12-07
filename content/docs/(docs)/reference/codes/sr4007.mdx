@@ -1,0 +1,5 @@
+---
+title: "SR4007: manifest disagrees with the index"
+description: "manifest disagrees with the index"
+---
+A plan checks each edge that it reads in the lock against the manifests in the store. A broken lock resolves again against the index. The lock came back with the same records, so the manifest of a package and the index record of its version state another requirement, `links` value, or `rust-version`. The notes name each one. Report the package to its registry.

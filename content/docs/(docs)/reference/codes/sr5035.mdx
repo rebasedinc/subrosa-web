@@ -1,0 +1,5 @@
+---
+title: "SR5035: a plan file is not intact"
+description: "a plan file is not intact"
+---
+`sr ci --partition` and `sr ci verify` read a plan file, and check the ID of each item and the digest of the plan, which covers each item and the status of each obligation. The file holds no plan, another version of it, a record of another shape, or a record that changed after `sr ci --plan` wrote it. The message names the first fault. Give each shard the file of one `sr ci --plan --format json`.

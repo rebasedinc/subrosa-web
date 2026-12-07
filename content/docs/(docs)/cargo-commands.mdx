@@ -1,0 +1,39 @@
+---
+title: Cargo commands
+description: The sr command for each Cargo command.
+---
+
+| Cargo                                 | `sr`                                                              | Note                                                      |
+| ------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------- |
+| `cargo new`                           | [`sr new`](/docs/reference/commands/sr-new)                       |                                                           |
+| `cargo init`                          | [`sr init`](/docs/reference/commands/sr-init)                     | For a Cargo project, use `sr import --check`.             |
+| `cargo check`                         | [`sr check`](/docs/reference/commands/sr-check)                   |                                                           |
+| `cargo clippy`                        | [`sr check`](/docs/reference/commands/sr-check)                   | Runs Clippy when the root `[lints]` has a `clippy` table. |
+| `cargo build`                         | [`sr build`](/docs/reference/commands/sr-build)                   |                                                           |
+| `cargo run`                           | [`sr run`](/docs/reference/commands/sr-run)                       |                                                           |
+| `cargo test`, `cargo nextest run`     | [`sr test`](/docs/reference/commands/sr-test)                     | Each test runs in its own process, as under nextest.      |
+| `cargo llvm-cov`                      | [`sr test --coverage <format>`](/docs/reference/commands/sr-test) |                                                           |
+| `cargo bench`                         | [`sr bench`](/docs/reference/commands/sr-bench)                   |                                                           |
+| `cargo fuzz`                          | [`sr fuzz`](/docs/reference/commands/sr-fuzz)                     |                                                           |
+| `cargo doc`                           | [`sr doc`](/docs/reference/commands/sr-doc)                       |                                                           |
+| `cargo fmt`                           | [`sr fmt`](/docs/reference/commands/sr-fmt)                       |                                                           |
+| `cargo fix`                           | [`sr fix`](/docs/reference/commands/sr-fix)                       | Also removes unused dependencies and private features.    |
+| `cargo add`                           | [`sr add`](/docs/reference/commands/sr-add)                       |                                                           |
+| `cargo remove`                        | [`sr remove`](/docs/reference/commands/sr-remove)                 |                                                           |
+| `cargo generate-lockfile`             | [`sr lock`](/docs/reference/commands/sr-lock)                     |                                                           |
+| `cargo update`                        | [`sr update`](/docs/reference/commands/sr-update)                 |                                                           |
+| `cargo tree -i <package>`             | [`sr why package`](/docs/reference/commands/sr-why-package)       |                                                           |
+| `cargo tree -e features -i <package>` | [`sr why feature`](/docs/reference/commands/sr-why-feature)       |                                                           |
+| `cargo tree`                          | [`sr query --view resolved`](/docs/reference/commands/sr-query)   | A list for each lock, not a tree.                         |
+| `cargo metadata`                      | [`sr query`](/docs/reference/commands/sr-query)                   |                                                           |
+| `cargo config get`                    | [`sr query config`](/docs/reference/commands/sr-query-config)     |                                                           |
+| `cargo fetch`                         | [`sr fetch`](/docs/reference/commands/sr-fetch)                   |                                                           |
+| `cargo vendor`                        | [`sr vendor`](/docs/reference/commands/sr-vendor)                 |                                                           |
+| `cargo package`                       | [`sr package`](/docs/reference/commands/sr-package)               |                                                           |
+| `cargo publish`                       | [`sr publish`](/docs/reference/commands/sr-publish)               |                                                           |
+| `cargo yank`                          | [`sr yank`](/docs/reference/commands/sr-yank)                     |                                                           |
+| `cargo clean`                         | [`sr clean`](/docs/reference/commands/sr-clean)                   | Keeps each output that the store shares.                  |
+
+Subrosa v0.1 has no `cargo rustc`, `cargo rustdoc`, or `cargo locate-project`. Set compiler flags in `rustflags` of a profile. `sr doc` takes `--no-deps`, `--document-private-items`, and `--open`. `sr query --field dir` gives the directory of each package.
+
+`sr` also has commands that Cargo lacks. `sr why rebuild <crate>` shows why each action of a crate ran. `sr ci` runs the required checks. `sr import` and `sr export` move a project between Cargo and Subrosa.

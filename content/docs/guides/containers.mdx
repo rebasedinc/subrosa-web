@@ -1,0 +1,61 @@
+---
+title: Container images
+description: Keep the dependency layer after a code edit.
+---
+
+`sr build --deps` builds only the third-party units. `sr query --view skeleton --out <dir>` writes the files that it reads. A source edit gives the same skeleton, so Docker keeps the dependency layer. A change of a dependency, a feature, a profile, or a lock gives another skeleton and a new layer.
+
+## Requirements
+
+- A Cargo checkout with `Cargo.lock`, or an imported project.
+- Docker with BuildKit.
+- A base image with glibc 2.39 or later, a C linker, and the project's Rust release. The `rust` images of Debian 13 (`trixie`) have all three.
+- The archive of `sr` for the image, and its SHA-256 from the signed checksum ([Install](/docs/install)). Keep it outside the project, such as in `../dist`.
+
+## Dockerfile
+
+```dockerfile
+# syntax=docker/dockerfile:1
+FROM rust:1.100.1-trixie AS sr
+ARG SR_TARGET=x86_64-unknown-linux-gnu
+ARG SR_SHA256
+COPY --from=dist subrosa-${SR_TARGET}.tar.gz /tmp/
+RUN cd /tmp && echo "${SR_SHA256}  subrosa-${SR_TARGET}.tar.gz" | sha256sum -c - && \
+    tar -xzf subrosa-${SR_TARGET}.tar.gz -C /usr/local/bin --strip-components=1 subrosa-${SR_TARGET}/sr && \
+    rm subrosa-${SR_TARGET}.tar.gz
+
+FROM sr AS planner
+WORKDIR /app
+COPY . .
+RUN sr query --view skeleton --out /skeleton
+
+FROM sr AS deps
+WORKDIR /app
+COPY --from=planner /skeleton .
+RUN sr build --deps --release --locked
+
+FROM deps AS build
+WORKDIR /app
+COPY . .
+RUN sr build --release --locked && \
+    ln "$(find target -path '*/release/app' -type f | head -n 1)" /usr/local/bin/app
+
+FROM debian:trixie-slim AS runtime
+COPY --from=build /usr/local/bin/app /usr/local/bin/app
+ENTRYPOINT ["/usr/local/bin/app"]
+```
+
+Replace `app` with your binary name and `1.100.1` with your Rust release. Add `target/` to `.dockerignore`. Keep `WORKDIR /app` in every stage that runs `sr`: a trial's output directory name holds a digest of the checkout path.
+
+```sh
+docker build --build-context dist=../dist --build-arg SR_SHA256=<digest> -t app .
+```
+
+For AArch64, add `--build-arg SR_TARGET=aarch64-unknown-linux-gnu` and use that archive.
+
+After a source edit, Docker takes the dependency stage from its cache and `sr` compiles only your units. Give `sr build --deps` the same profile, target, features, and packages as the final build. Other options plan other units, and the final build compiles them.
+
+## Limits
+
+- A path package that is not a member keeps its crates in its sources, so `--deps` does not build its dependencies.
+- A member with `[build-deps]` and no build script makes the dependency stage compile units that the final build does not use.

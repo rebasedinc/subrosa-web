@@ -1,0 +1,5 @@
+---
+title: "SR5032: an input changed while subrosa used it"
+description: "an input changed while subrosa used it"
+---
+Another writer changed a file while the command used it, so the result could mix two states of the inputs. The command fails and publishes no part of its result. A file that the command wrote does not count, and neither does a file in the store or in `target/`. The store keeps each result record, so the next run reuses each one that still holds. The message names the file. Run the command again.

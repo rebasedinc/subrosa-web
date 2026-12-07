@@ -1,0 +1,30 @@
+---
+title: "sr query inventory"
+description: "Print the packages of the locks"
+---
+```text
+sr query inventory — Print the packages of the locks
+
+The output is one document that dependency tools read.
+
+Usage: sr query inventory [options] <format>
+
+Arguments
+  <format>  The document to print: github, cyclonedx, spdx
+
+Options
+      --locked           Fail when a lock needs a change
+      --lock <file>      Print the packages of this lock alone, such as
+                         subrosa.lock
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

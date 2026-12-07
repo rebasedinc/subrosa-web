@@ -1,0 +1,5 @@
+---
+title: "SR1025: edit outside the workspace"
+description: "edit outside the workspace"
+---
+An edit names a file below the root of the workspace. subrosa refuses a path with `..`, an absolute path outside the root, and a path through a symbolic link or a junction below the root. A write there could leave the workspace, or replace a link with a file. Replace the link with the file or the directory that it names. subrosa checks and writes nothing.

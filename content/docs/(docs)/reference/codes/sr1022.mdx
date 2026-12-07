@@ -1,0 +1,5 @@
+---
+title: "SR1022: manifest not edited"
+description: "manifest not edited"
+---
+`sr add`, `sr remove`, `sr new`, and `sr init` edit each manifest in place and keep each other byte. A command refuses an entry that one edit cannot change, such as a `[deps.<name>]` table that takes an entry of a new condition: edit it by hand. `sr new` refuses a directory that exists. In a Cargo project, `sr init` directs you to `sr import`. The command writes nothing when another process changed the file after its plan read it, or when a write fails. A load or a lock that fails after the write restores each manifest. The message names the file and the cause. `sr preinstantiate` refuses an unsupported selection or a helper name that is in use: select a direct, unconditional library dependency of a private package.

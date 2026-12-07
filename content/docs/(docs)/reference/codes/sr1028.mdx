@@ -1,0 +1,5 @@
+---
+title: "SR1028: rollback stopped by a later edit"
+description: "rollback stopped by a later edit"
+---
+subrosa rolls an edit set back when the check of the workspace fails after the write. Another writer changed a file of the set after subrosa wrote it, so subrosa keeps that change, and the workspace holds the whole edit set with it. The message names the file. Check the workspace, and edit it by hand.

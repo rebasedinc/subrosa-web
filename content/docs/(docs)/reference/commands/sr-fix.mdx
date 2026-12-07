@@ -1,0 +1,32 @@
+---
+title: "sr fix"
+description: "Write each confirmed fix, then check again"
+---
+```text
+sr fix — Write each confirmed fix, then check again
+
+Every required context must confirm a fix. The command then checks each context
+again.
+
+Usage: sr fix [options]
+
+Options
+  -p, --package <name>   Select this package (each member when none)
+      --workspace        Select each member, and ignore `--package`
+      --target <target>  The target (the host when none)
+      --profile <name>   The profile (dev when none)
+  -r, --release          Use the release profile, as `--profile release`
+      --baseline         Allow each unused dependency in the root manifest, and
+                         write no other fix
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

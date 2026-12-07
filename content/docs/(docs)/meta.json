@@ -1,0 +1,13 @@
+{
+  "title": "Docs",
+  "root": true,
+  "pages": [
+    "index",
+    "install",
+    "quickstart",
+    "cargo-commands",
+    "concepts",
+    "troubleshooting",
+    "reference"
+  ]
+}

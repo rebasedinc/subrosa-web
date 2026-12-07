@@ -1,0 +1,5 @@
+---
+title: "SR2001: no toolchain found"
+description: "no toolchain found"
+---
+subrosa has no toolchain for the project. It uses the sysroot that the machine key `toolchains.<name>` names. Else it uses the sysroot that rustup installed for the release that `subrosa.lock` records, when that sysroot holds `rustc`, the standard library of each target of the build, and each component of the root `[toolchain] components`, with no need of `rustfmt` or `clippy`. Else it installs that toolchain from the dist. It runs no rustup proxy and reads no `rustc` on `PATH`. Only `sr import` reads `rust-toolchain.toml`. The lock records no toolchain when the key `dist` names no dist, or when the channel has no channel manifest. The channel manifest can also lack a `rustc` for this host, or no dist serves this host. With no channel, a `rust-version` above the stable release gives this error. So does a key `toolchains.<name>` that names a directory with no `lib/rustlib`, and an MSRV context with no toolchain of its `rust-version`. Set the key `dist`, or name a sysroot with `toolchains.<channel>`.

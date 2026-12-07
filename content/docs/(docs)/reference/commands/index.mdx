@@ -1,0 +1,60 @@
+---
+title: "Commands"
+description: "Each command and option of `sr`."
+---
+Each command and option of `sr`.
+
+| Commands | What it is |
+| --- | --- |
+| [`sr`](/docs/reference/commands/sr) | build and manage Rust projects |
+| [`sr init`](/docs/reference/commands/sr-init) | Create a package in an existing directory |
+| [`sr new`](/docs/reference/commands/sr-new) | Create a package in a new directory |
+| [`sr import`](/docs/reference/commands/sr-import) | Write native manifests for a Cargo workspace |
+| [`sr export`](/docs/reference/commands/sr-export) | Write the Cargo files of the project |
+| [`sr build`](/docs/reference/commands/sr-build) | Build the project |
+| [`sr check`](/docs/reference/commands/sr-check) | Check the project |
+| [`sr run`](/docs/reference/commands/sr-run) | Build a binary and run it |
+| [`sr test`](/docs/reference/commands/sr-test) | Build the tests and run them |
+| [`sr bench`](/docs/reference/commands/sr-bench) | Build the benches and run each one alone |
+| [`sr fuzz`](/docs/reference/commands/sr-fuzz) | Fuzz each fuzz crate |
+| [`sr doc`](/docs/reference/commands/sr-doc) | Document the project with rustdoc |
+| [`sr fmt`](/docs/reference/commands/sr-fmt) | Format each crate of the project with rustfmt |
+| [`sr fix`](/docs/reference/commands/sr-fix) | Write each confirmed fix, then check again |
+| [`sr ci`](/docs/reference/commands/sr-ci) | Run each required check |
+| [`sr ci verify`](/docs/reference/commands/sr-ci-verify) | Check that shard records cover a plan |
+| [`sr preinstantiate`](/docs/reference/commands/sr-preinstantiate) | Preview a helper that compiles selected async methods |
+| [`sr self`](/docs/reference/commands/sr-self) | Manage the installed sr executable |
+| [`sr self update`](/docs/reference/commands/sr-self-update) | Install a verified release |
+| [`sr self rollback`](/docs/reference/commands/sr-self-rollback) | Restore the previous release |
+| [`sr query`](/docs/reference/commands/sr-query) | Show the facts of the project |
+| [`sr query evidence`](/docs/reference/commands/sr-query-evidence) | Show known compiler facts and missing work |
+| [`sr query invariants`](/docs/reference/commands/sr-query-invariants) | Check the invariants of each package |
+| [`sr query config`](/docs/reference/commands/sr-query-config) | Show the effective configuration |
+| [`sr query toolchain`](/docs/reference/commands/sr-query-toolchain) | Show the selected Rust toolchain |
+| [`sr query inventory`](/docs/reference/commands/sr-query-inventory) | Print the packages of the locks |
+| [`sr query timings`](/docs/reference/commands/sr-query-timings) | Show the timings of the last build |
+| [`sr why`](/docs/reference/commands/sr-why) | Explain a plan or a build |
+| [`sr why feature`](/docs/reference/commands/sr-why-feature) | Show why each unit has a feature |
+| [`sr why lock`](/docs/reference/commands/sr-why-lock) | Show what a resolve would change, and why |
+| [`sr why package`](/docs/reference/commands/sr-why-package) | Show why the lock has a package |
+| [`sr why rebuild`](/docs/reference/commands/sr-why-rebuild) | Show why the last build ran a crate |
+| [`sr editor`](/docs/reference/commands/sr-editor) | Give an editor what a file needs |
+| [`sr editor project`](/docs/reference/commands/sr-editor-project) | Print the rust-analyzer project of a file |
+| [`sr editor check`](/docs/reference/commands/sr-editor-check) | Check the packages of a file |
+| [`sr lock`](/docs/reference/commands/sr-lock) | Resolve each domain and write its lock |
+| [`sr update`](/docs/reference/commands/sr-update) | Take newer versions of locked packages |
+| [`sr add`](/docs/reference/commands/sr-add) | Add dependencies to a manifest, then lock |
+| [`sr remove`](/docs/reference/commands/sr-remove) | Remove dependencies from a manifest, then lock |
+| [`sr fetch`](/docs/reference/commands/sr-fetch) | Fetch each source and toolchain into the store |
+| [`sr vendor`](/docs/reference/commands/sr-vendor) | Write locked sources into the vendor directory |
+| [`sr package`](/docs/reference/commands/sr-package) | Write the archive of each package |
+| [`sr publish`](/docs/reference/commands/sr-publish) | Publish each package to its registry |
+| [`sr yank`](/docs/reference/commands/sr-yank) | Yank a version of a package |
+| [`sr help`](/docs/reference/commands/sr-help) | Show help for subrosa or a command |
+| [`sr explain`](/docs/reference/commands/sr-explain) | Explain a diagnostic code |
+| [`sr completions`](/docs/reference/commands/sr-completions) | Print a shell completion script |
+| [`sr clean`](/docs/reference/commands/sr-clean) | Remove the build state of this workspace |
+| [`sr store`](/docs/reference/commands/sr-store) | Manage the store of this machine |
+| [`sr store gc`](/docs/reference/commands/sr-store-gc) | Remove what no workspace holds |
+| [`sr store stats`](/docs/reference/commands/sr-store-stats) | Count the bytes of each store class |
+| [`sr store verify`](/docs/reference/commands/sr-store-verify) | Verify each record, tree, and file |

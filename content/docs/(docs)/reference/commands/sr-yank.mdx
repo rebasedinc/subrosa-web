@@ -1,0 +1,31 @@
+---
+title: "sr yank"
+description: "Yank a version of a package"
+---
+```text
+sr yank — Yank a version of a package
+
+`--undo` takes the yank back. The command waits for the index of the registry.
+
+Usage: sr yank [options] <name@version>
+
+Arguments
+  <name@version>  The version to yank
+
+Options
+      --undo             Take the yank of the version back
+      --registry <name>  The registry to use when `publish` names more than one
+      --token <token>    Use this registry token, not its variable or credential
+                         provider
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

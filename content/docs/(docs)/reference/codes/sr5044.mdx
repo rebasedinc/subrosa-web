@@ -1,0 +1,5 @@
+---
+title: "SR5044: a bundle cannot be written"
+description: "a bundle cannot be written"
+---
+`sr test --bundle <file>` writes the plan of the tests and each file that they need to the file. The file cannot be written: its directory is missing or cannot be written, or the disk is full. Give `--bundle` a file in a directory that subrosa can write. Write it outside the worktree, or below an ignored path: an untracked file changes the source that the plan binds.

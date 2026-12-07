@@ -1,0 +1,5 @@
+---
+title: "SR4005: target not declared"
+description: "target not declared"
+---
+`[toolchain] targets` in the root `subrosa.toml` closes the target set of the project, and the lock holds the requirements of those targets alone. A build for another target, also the target of an artifact dependency, could need a requirement that the lock lacks. Add the target to `[toolchain] targets`, or build for a declared one. A build script and a proc macro build for the host, whose set stays open.

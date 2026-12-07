@@ -1,0 +1,5 @@
+---
+title: "SR2009: a target with no profile runtime"
+description: "a target with no profile runtime"
+---
+A coverage run instruments each unit of a member with `-C instrument-coverage`, which links `profiler_builtins` from the standard library of the target. The toolchain ships it for the hosts and the musl targets. A target with no standard library, such as `wasm32-unknown-unknown` or a `*-none` target, has none. Measure coverage on a target whose standard library holds it.

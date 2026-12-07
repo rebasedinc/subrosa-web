@@ -1,0 +1,29 @@
+---
+title: "sr query invariants"
+description: "Check the invariants of each package"
+---
+```text
+sr query invariants — Check the invariants of each package
+
+The command reads the retained facts and compiles nothing.
+
+Usage: sr query invariants [options]
+
+Options
+  -p, --package <name>   Select this package (each member when none)
+      --workspace        Select each member, and ignore `--package`
+      --target <target>  The target (the host when none)
+      --profile <name>   The profile (dev when none)
+  -r, --release          Use the release profile, as `--profile release`
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

@@ -1,0 +1,5 @@
+---
+title: "SR5064: a corpus input whose name is no UTF-8"
+description: "a corpus input whose name is no UTF-8"
+---
+Each input of the corpus `corpus/<crate>/` of a fuzz crate is a case of `sr test kind:fuzz`, named by its file. The name of a case is UTF-8, and the file that the message names has a name that is not. So the replay of that fuzz crate starts no process, and neither does its merge of `sr fuzz --minimize`. Rename the file: libFuzzer names each input that it finds by the hex digits of its SHA-1.

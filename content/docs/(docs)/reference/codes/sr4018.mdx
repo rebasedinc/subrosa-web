@@ -1,0 +1,5 @@
+---
+title: "SR4018: attribute of an owned lint"
+description: "attribute of an owned lint"
+---
+`sr import` found a crate attribute that names `unused_crate_dependencies`. subrosa checks that lint once for each package, across each crate and context (SR4017). A crate with the attribute leaves the lint to rustc, as under stable Cargo, so the check of its package stays unverified (SR4016). Remove the attribute, then set the level of the lint in the `[lints]` table of the package.

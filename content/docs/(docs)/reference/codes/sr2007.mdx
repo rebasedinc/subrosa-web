@@ -1,0 +1,5 @@
+---
+title: "SR2007: a nightly role with no nightly"
+description: "a nightly role with no nightly"
+---
+`--sanitize` builds with the toolchain of the `nightly` role, because only a nightly compiler accepts `-Zsanitizer`. A machine key `toolchains.<name>` names a local toolchain for the role, and that toolchain is a stable or beta release. Name the sysroot of a nightly, or remove the key, so that subrosa installs the nightly that `subrosa.lock` records.

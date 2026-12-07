@@ -1,0 +1,5 @@
+---
+title: "SR1017: inherited field outside a workspace"
+description: "inherited field outside a workspace"
+---
+A `Cargo.toml` writes `x.workspace = true`, but no workspace holds it. subrosa finds the workspace as Cargo does: the `[workspace]` of the package, else the nearest `Cargo.toml` above it with a `[workspace]` that does not exclude it. A package of a git tree finds no workspace above the top of its tree. A dependency package from a registry is normalized, so it never inherits a field.

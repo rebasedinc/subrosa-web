@@ -1,0 +1,5 @@
+---
+title: "SR6016: a lock whose records do not solve together"
+description: "a lock whose records do not solve together"
+---
+git can merge two locks cleanly into records that no resolve chose together, while the inputs of the lock still equal the manifests. Each store checks each lock once, by its bytes: a resolve with its versions first must give it back. This one does not, and `--locked` forbids the change. A note names an edge of a record that the version of its target in the lock does not meet. Another note names two records of one name that the duplicate policy forbids. Run `sr lock` and commit the lock.

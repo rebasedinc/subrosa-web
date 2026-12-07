@@ -1,0 +1,16 @@
+{
+  "title": "Guides",
+  "root": true,
+  "pages": [
+    "index",
+    "migrate",
+    "export",
+    "manifest",
+    "parallel-work",
+    "agents",
+    "editors",
+    "ci",
+    "containers",
+    "async-builds"
+  ]
+}

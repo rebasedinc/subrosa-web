@@ -1,0 +1,5 @@
+---
+title: "SR5077: a test failed"
+description: "a test failed"
+---
+A case of a run of `sr test` or `sr bench` failed, or a run failed with no failed case. The output of the run is above. When the output names where the thread of the case panicked last, in a file below the root, the diagnostic shows that line. The output names the thread of a panic and no process. So a crate with `harness = false` shows the last panic of its run, and a test that runs its own binary again shows the last panic of its name. Each can be the panic of a process that the test started. The help gives the command that runs the case again: its package, the options that build its binary, its whole name, its seed when it ran with one, and the words after `--`. SR5017 then counts the cases.

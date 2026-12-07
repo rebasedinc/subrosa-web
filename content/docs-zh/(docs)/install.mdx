@@ -1,0 +1,94 @@
+---
+title: 安装
+description: 在 macOS、Linux 和 Windows 上安装、更新或卸载 sr。
+---
+
+下方命令需要从 Subrosa 的公开发行版下载安装包。首个公开发行版发布后，即可使用这些命令。
+
+安装无需登录，也无需预装 Rust。macOS 和 Linux 需要 `curl`、`tar` 和 OpenSSH。构建项目时，macOS 需要 Xcode Command Line Tools，Linux 需要 C 链接器，Windows 需要 Visual Studio Build Tools。支持的平台见[支持与限制](/docs/reference/support#hosts)。
+
+## 安装 [#install]
+
+在 macOS 或 Linux 上运行：
+
+```sh
+curl -fsSL https://github.com/rebasedinc/subrosa/releases/latest/download/install.sh | sh
+```
+
+在 Windows x86_64 上，请使用 PowerShell：
+
+```powershell
+irm https://github.com/rebasedinc/subrosa/releases/latest/download/install.ps1 | iex
+```
+
+`sr` 默认安装到 `~/.local/bin`。若该目录未加入 `PATH`，安装程序会提示如何添加。运行以下命令确认安装结果：
+
+```console
+$ sr --version
+subrosa 0.1.0 (51e683d8a6c1f0b7e2d94c35a8f6b1d07e3c9a42)
+```
+
+安装程序验证压缩包签名、版本和修订号后才会写入 `sr`。验证失败时不会写入文件。
+
+如需安装指定版本，可以传入版本号，例如 `sh -s -- 0.1.0`。如需更改安装目录，请设置 `SUBROSA_INSTALL`。
+
+## 更新 [#update]
+
+```sh
+sr self update
+```
+
+更新时也会执行上述验证，并将旧的可执行文件保留为 `sr-previous`。要恢复旧版，请运行：
+
+```sh
+sr self rollback
+```
+
+## 卸载 [#remove]
+
+请先关闭正在运行的 `sr`，再删除可执行文件。
+
+```sh
+rm -f ~/.local/bin/sr ~/.local/bin/sr-previous ~/.local/bin/.sr-install.lock
+```
+
+在 Windows 上：
+
+```powershell
+$bin = Join-Path $env:USERPROFILE '.local\bin'
+'sr.exe','sr-previous.exe','.sr-install.lock' | ForEach-Object { [IO.File]::Delete((Join-Path $bin $_)) }
+```
+
+这些命令会保留共享存储和本机配置。可在卸载前通过 `sr query config` 查看存储位置。
+
+## 手动验证压缩包 [#check-an-archive-by-hand]
+
+每个[发行版本](https://github.com/rebasedinc/subrosa/releases)都列出了压缩包以及对应的 `.sha256` 和 `.sha256.sig` 文件。发行签名采用 Ed25519 密钥，其指纹如下：
+
+```text
+SHA256:tJ8Cd3aEWFm3WQuXiLyqhyb9VSo1W2c5AzXv+ZvXOXA
+```
+
+1. 将压缩包及其两个验证文件下载到空目录。
+2. 验证压缩包的校验和。在 macOS 上，请使用 `shasum -a 256 --check`。
+
+   ```sh
+   sha256sum --check subrosa-aarch64-apple-darwin.tar.gz.sha256
+   ```
+
+3. 验证校验和文件的签名。
+
+   ```sh
+   printf '%s\n' 'loadingalias ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBTKsMmaEC5lI60gBO1YhukiNOVX1DSBS3F6ryas5qhf' > signers
+   ssh-keygen -Y verify -f signers -I loadingalias \
+     -n loadingalias/subrosa:cargo-xtask-dist-build \
+     -s subrosa-aarch64-apple-darwin.tar.gz.sha256.sig < subrosa-aarch64-apple-darwin.tar.gz.sha256
+   ```
+
+   输出的末尾应显示上面的指纹。
+
+4. 将压缩包中的 `sr` 解压到 `PATH` 中的一个目录。
+
+## 继续阅读 [#next]
+
+[快速入门](/docs/quickstart)

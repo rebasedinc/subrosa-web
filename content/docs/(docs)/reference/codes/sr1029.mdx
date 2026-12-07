@@ -1,0 +1,5 @@
+---
+title: "SR1029: edit set that did not settle rolled back"
+description: "edit set that did not settle rolled back"
+---
+A command that writes an edit set first keeps a journal of the old bytes of each file. The journal stays when the set does not settle: the command ends before its answer, as on a kill, or the host fails before the end of the set reaches the disk. So a host failure soon after an answer can roll back a set that its command kept. The next command in the workspace rolls that set back whole: each file takes its old bytes again. Run the command of the edit set again.

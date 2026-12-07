@@ -1,0 +1,39 @@
+---
+title: "sr query"
+description: "Show the facts of the project"
+---
+```text
+sr query — Show the facts of the project
+
+Usage: sr query <command> [options]
+
+Commands
+  evidence    Show known compiler facts and missing work
+  invariants  Check the invariants of each package
+  config      Show the effective configuration
+  toolchain   Show the selected Rust toolchain
+  inventory   Print the packages of the locks
+  timings     Show the timings of the last build
+
+Options
+  -p, --package <name>   Only this package
+      --crate <name>     Only crates with this name
+      --field <field>    Only this field of each package
+      --target <target>  Only dependencies that can apply on this target
+      --view <view>      Declared facts, resolved locks, required feature
+                         contexts, or the files of `sr build --deps`
+      --out <dir>        The directory that `--view skeleton` writes its files
+                         to
+      --explain          Show what was recomputed and read, and why
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Run `sr query <command> --help` for details.
+```

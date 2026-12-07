@@ -1,0 +1,53 @@
+---
+title: "sr fuzz"
+description: "Fuzz each fuzz crate"
+---
+```text
+sr fuzz — Fuzz each fuzz crate
+
+The build uses the coverage of libFuzzer and a sanitizer. A run fuzzes each
+crate, runs one input, or minimizes each corpus.
+
+Usage: sr fuzz [options] [crate]...
+
+Arguments
+  <crate>  A fuzz crate to fuzz (each fuzz crate of the root packages when
+           none), or the one fuzz crate of `--input`
+
+Options
+  -p, --package <name>       Select this package (when none: the member of this
+                             directory, else the default members)
+      --target <target>      The target (the host when none)
+      --profile <name>       The profile (fuzz when none)
+  -F, --features <list>      Enable these features of the root packages,
+                             separated by commas
+      --all-features         Enable each feature of the root packages
+      --no-default-features  Disable the default features of the root packages
+      --fail-fast            Start no action after the first failure
+      --locked               Fail when a lock needs a change
+      --sanitize <kind>      The sanitizer of each unit of the target (address
+                             when none)
+      --runs <count>         Run each campaign for this many inputs, from an
+                             empty scratch corpus, with the seed 1 when none
+      --seconds <count>      Run each campaign for this many seconds, from the
+                             scratch corpus of the last one
+      --seed <seed>          The seed of libFuzzer for each campaign
+      --input <file>         Run the fuzz crate once on this file, in place of a
+                             campaign, and print its output
+      --minimize             Write the smallest corpus of equal coverage into
+                             the corpus of each fuzz crate, in place of a
+                             campaign
+      --no-capture           Print the kept output of each campaign, also when
+                             it passed: the head and the tail of each stream
+  -h, --help                 Show help
+  -V, --version              Show version
+      --format <format>      human or json
+      --color <when>         auto, always, or never
+      --set <key=value>      Override a configuration key for this run
+      --offline              Use no network, and name what the store lacks
+  -j, --jobs <n>             Run at most this many actions and tool threads at
+                             once (the machine key `jobs`)
+      --trace <file>         Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

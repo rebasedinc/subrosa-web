@@ -1,0 +1,30 @@
+---
+title: "sr why"
+description: "Explain a plan or a build"
+---
+```text
+sr why — Explain a plan or a build
+
+The answer tells why a plan has something, or why a build ran it.
+
+Usage: sr why <command> [options]
+
+Commands
+  feature  Show why each unit has a feature
+  lock     Show what a resolve would change, and why
+  package  Show why the lock has a package
+  rebuild  Show why the last build ran a crate
+
+Options
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Run `sr why <command> --help` for details.
+```

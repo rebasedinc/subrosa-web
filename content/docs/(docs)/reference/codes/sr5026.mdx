@@ -1,0 +1,5 @@
+---
+title: "SR5026: a flaky test"
+description: "a flaky test"
+---
+A case of a run of `sr test` failed, then passed when its `retries` ran it again. The first group of the root `[test]` that takes the case and sets `retries` sets them, else `[test]` itself. subrosa counts the case as passed and names it here. A case that fails on each attempt stays failed. Make the test give one outcome on each run.

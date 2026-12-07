@@ -1,0 +1,50 @@
+---
+title: Agents
+description: Run sr from an agent and read its results.
+---
+
+Use `--format json`. Each command writes one JSON object per line to standard output. Check the exit code too: a build failure can stop a command before any record of its results.
+
+## Import a project
+
+1. Run `sr import --check` in the Cargo workspace. Check each unsupported setting against how the project uses it.
+2. Run `sr import` in a clean worktree. Review the manifest and lock changes.
+
+[Migrate from Cargo](/docs/guides/migrate) explains the report.
+
+## Test
+
+```sh
+sr --format json test
+```
+
+- A `case` record gives the package, crate, target kind, and name of one test.
+- The `tests` record gives the counts of passed, failed, ignored, filtered, and unstarted tests.
+- The `build` record gives the counts of compiled and reused actions.
+
+`sr --format json test --verify-reuse` runs each reused pass again. `tests` counts them in `verified` and `differed`. A `diagnostic` record with `SR5076` names each pass that differed.
+
+`sr why rebuild <crate>` shows which input caused an action to run. `sr explain <code>` explains a diagnostic.
+
+## Run a program
+
+```sh
+sr --format json run
+```
+
+Build records come first. A failed build starts no program. Each `stdout` and `stderr` record holds up to 16 KiB of its stream, as UTF-8 in `text` or as `base64`. Join the chunks of each stream in order. The last record, `exit`, gives the exit `code` or the Unix `signal`.
+
+```jsonl
+{"type":"stdout","text":"Hello, world!\n"}
+{"type":"exit","code":0}
+```
+
+## Check a candidate edit
+
+```sh
+sr --format json check --edits edits.jsonl
+```
+
+The command checks a private copy of the workspace. The `candidate` record gives the base and content digest of each edit and the compiler verdict. A compile or build script that reads the saved workspace outside the copy gives `SR5038`. Give that input a path relative to the project.
+
+`sr test --edits edits.jsonl` also tests the draft, on macOS only. On Linux and Windows it gives `SR5038`. To apply an edit set, run `sr check --edits edits.jsonl --accept` in a separate worktree, then run `sr test` there.

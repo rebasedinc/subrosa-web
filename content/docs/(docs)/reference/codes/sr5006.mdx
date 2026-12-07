@@ -1,0 +1,5 @@
+---
+title: "SR5006: event log not written"
+description: "event log not written"
+---
+A build ran, but subrosa could not write its event log into the state directory of the workspace in the store, or the mark that names the build there until it writes its log. The build and its results are correct, and the next build that runs writes a new log. With no mark, a kill of the build goes unseen by `sr query timings` and `sr why rebuild`.

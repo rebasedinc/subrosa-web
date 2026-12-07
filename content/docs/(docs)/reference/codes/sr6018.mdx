@@ -1,0 +1,5 @@
+---
+title: "SR6018: a locked version left the index"
+description: "a locked version left the index"
+---
+A resolve keeps the versions of the lock, and the index of the registry no longer lists this one. A yanked version stays in the index, so the registry removed it, as a registry removes malware or a publish by mistake. subrosa moves a locked version only when you ask. Check why the registry removed it. Then run `sr update <package>`, which locks another version.

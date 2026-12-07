@@ -1,0 +1,5 @@
+---
+title: "SR5022: cleanup left a file"
+description: "cleanup left a file"
+---
+A sweep of the store, or the end of `sr import --check`, could not remove a file or a directory, for example because a program that runs on Windows holds it. The warning names its path in the store. The next sweep tries it again.

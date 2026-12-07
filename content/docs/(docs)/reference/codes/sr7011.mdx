@@ -1,0 +1,5 @@
+---
+title: "SR7011: outcome of a publish unknown"
+description: "outcome of a publish unknown"
+---
+The send of the archive ended with no answer that proves its outcome, such as a lost connection, a stall, or a status of 5xx or 429, and the index did not list the version within the machine key `publish-wait`. subrosa sends an archive once. Run `sr publish` again: it reads the index first, so it never publishes twice.

@@ -1,0 +1,5 @@
+---
+title: "SR8004: git transport refused"
+description: "git transport refused"
+---
+subrosa never runs a transport of git that can run a program or read the machine for a repository: `ext::`, `fd::`, each other `<transport>::` form, a scheme other than `https`, `ssh`, and `file`, a host or a user that starts with `-`, and a `file` URL or a path that a repository writes in its `.gitmodules`. subrosa checks each URL before git runs, and each git process allows only the protocols of its origin, also after a rewrite of `insteadOf`.

@@ -1,0 +1,39 @@
+---
+title: Parallel work
+description: Several worktrees and branches, one store.
+---
+
+Every worktree and project on a machine uses one store. `sr` reuses an output when it verifies the compiler, the configuration, and the inputs. `sr store stats` shows the store.
+
+## A second worktree
+
+After the first build of `semver` ([Quickstart](/docs/quickstart)):
+
+```console
+$ git worktree add --quiet ../semver-review
+$ cd ../semver-review
+$ sr build
+Finished dev in 445ms · 1 compiled, 2 reused
+```
+
+The build script ran again. Both compiles were reused.
+
+## A branch switch
+
+Switching branches keeps the outputs of each branch. After a build on `topic`, a switch to `main` and a build:
+
+```console
+$ git switch main
+$ sr build
+Finished dev in 36ms · 0 compiled, 3 reused
+```
+
+## Several commands at once
+
+Several commands and agents can run in one worktree or in many. Each one asks one service of the machine for CPU slots and memory, so none overloads it. A wait names its cause (`SR5029`). A command that writes the workspace, such as `sr import`, waits for the workspace lock (`SR5048`). `SUBROSA_ADMISSION` names another admission directory.
+
+## Limits
+
+- A workspace package's build script runs once in each worktree. So does a compile that takes a path from its result, or whose proc macro can read the worktree. Registry and git packages build once for all worktrees.
+- The first edit of a crate in a new worktree can need a full compile. A supported nightly toolchain can reuse unchanged compiler work.
+- `sr clean` removes the build state and `target/` of this worktree. The store keeps the shared outputs.

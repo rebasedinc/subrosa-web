@@ -1,0 +1,42 @@
+import { globSync } from "node:fs";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import react from "@vitejs/plugin-react";
+import { getSlugs } from "fumadocs-core/source";
+import mdx from "fumadocs-mdx/vite";
+import { defineConfig } from "vite";
+import { site } from "./src/lib/site.ts";
+
+const docsPages = [
+  ["content/docs", "/docs"],
+  ["content/docs-zh", "/zh/docs"],
+].flatMap(([cwd, base]) =>
+  globSync("**/*.{md,mdx}", { cwd }).map((file) => ({ path: [base, ...getSlugs(file)].join("/") })),
+);
+
+export default defineConfig({
+  preview: { host: "127.0.0.1" },
+  resolve: { tsconfigPaths: true },
+  plugins: [
+    mdx(),
+    tailwindcss(),
+    tanstackStart({
+      router: { codeSplittingOptions: { defaultBehavior: [["loader", "component"]] } },
+      pages: [
+        { path: "/" },
+        { path: "/zh" },
+        { path: "/zh/install", sitemap: { exclude: true } },
+        { path: "/install", sitemap: { exclude: true } },
+        { path: "/terms", sitemap: { exclude: true } },
+        { path: "/privacy", sitemap: { exclude: true } },
+        { path: "/llms.txt" },
+        { path: "/search-index.json", sitemap: { exclude: true } },
+        { path: "/zh/search-index.json", sitemap: { exclude: true } },
+        ...docsPages,
+      ],
+      prerender: { enabled: true, crawlLinks: false, autoSubfolderIndex: false, failOnError: true },
+      sitemap: { host: site.url },
+    }),
+    react(),
+  ],
+});

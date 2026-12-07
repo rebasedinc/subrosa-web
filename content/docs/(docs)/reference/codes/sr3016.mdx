@@ -1,0 +1,5 @@
+---
+title: "SR3016: the private copy cannot hold the directories of the build"
+description: "the private copy cannot hold the directories of the build"
+---
+`sr import --check` imports into a private copy, so no build-time code writes a saved file. The copy holds the workspace, and each directory outside it that holds a path package, each with its checkout. The workspace has no bound. The levels above it and the directories outside it can hold 1048576 files and 4 GiB together. The note names the directory where the copy passes that bound, such as a home directory. The preview relocates absolute package paths into the copy. The message names any path package that the copy cannot contain. The preview removes its copy. Run `sr import` in a clean worktree, which makes no copy, and review the changes in git.

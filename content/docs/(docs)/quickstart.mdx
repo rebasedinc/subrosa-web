@@ -1,0 +1,43 @@
+---
+title: Quickstart
+description: Run a trial build in a Cargo checkout and inspect what Subrosa reuses.
+---
+
+[Install `sr`](/docs/install) first. You can use an existing Cargo checkout or follow the `semver` 1.0.28 example below.
+
+## Try
+
+1. Open your Cargo workspace. To follow the `semver` example, clone the project at this revision.
+
+   ```sh
+   git clone --quiet https://github.com/dtolnay/semver.git
+   cd semver
+   git checkout --quiet --detach 7625c7aa3f0e8ba21e099d1765bcebcb72aa8816
+   ```
+
+2. Build it twice.
+
+   ```sh
+   sr build
+   sr build
+   ```
+
+A trial changes no file of the checkout. `sr check`, `sr test`, `sr run`, and `sr doc` also run as a trial. Run `sr clean` to stop here.
+
+## Reuse
+
+Compare the `compiled` and `reused` counts in the two summaries. The counts describe build actions. On the second run, `sr` can reuse an output when it verifies that the action's inputs still match. If an action runs again, [see why it rebuilt](/docs/reference/commands/sr-why-rebuild).
+
+## Import
+
+When you are ready to keep the project in Subrosa, [preview and review the import](/docs/guides/migrate#preview) before writing `subrosa.toml` and `subrosa.lock`.
+
+## Return to Cargo
+
+If you imported the project, [export its Cargo files and check them with Cargo](/docs/guides/export).
+
+## Next
+
+- [Cargo commands](/docs/cargo-commands)
+- [Concepts](/docs/concepts)
+- [Guides](/docs/guides)

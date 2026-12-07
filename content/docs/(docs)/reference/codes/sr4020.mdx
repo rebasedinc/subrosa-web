@@ -1,0 +1,5 @@
+---
+title: "SR4020: a package above the minimum compiler"
+description: "a package above the minimum compiler"
+---
+An MSRV context reaches a member or a path package whose `rust-version` is above the compiler of the context. The users of the root package build that package with that compiler too, so the root package breaks its promise. Raise the `rust-version` of the root package, or lower that of the package.

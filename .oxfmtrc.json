@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    "src/routeTree.gen.ts",
+    ".source/",
+    ".tanstack/",
+    ".wrangler/",
+    "dist/",
+    ".claude/",
+    ".impeccable/",
+    "content/docs/(docs)/reference/codes/",
+    "content/docs/(docs)/reference/commands/",
+    "content/docs/(docs)/reference/configuration.mdx",
+    "content/docs/(docs)/reference/environment.mdx",
+    "content/docs/(docs)/reference/manifest-keys.mdx"
+  ]
+}

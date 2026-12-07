@@ -1,0 +1,5 @@
+---
+title: "SR4022: a crate for a nightly compiler"
+description: "a crate for a nightly compiler"
+---
+The crate prelude of a crate holds `#![feature(..)]`, which only a nightly compiler reads, and the toolchain of the project is not nightly. rustc refuses the attribute, also under Cargo, so no required context checks the crate, and `sr check --all-contexts` passes without it. A test or a bench with `#![feature(test)]` is the usual case. An entry that only such crates can use stays unverified (SR4016). Check the crate with a nightly toolchain, or remove the attribute.

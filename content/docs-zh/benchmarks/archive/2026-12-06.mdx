@@ -1,0 +1,55 @@
+---
+title: 2026 年 12 月 6 日候选版
+description: 12 月 6 日的性能基准快照，包含所测版本和原始样本。
+---
+
+import {
+  BinaryFootprint,
+  DocsRebuildTable,
+  HostResults,
+  ReportSource,
+} from "../../../../src/components/benchmarks/results";
+import { run } from "../../../../src/lib/benchmark-runs/2026-12-06";
+
+<ReportSource run={run} />
+
+这期候选版快照纳入了先前保留的日常测量，以及 12 月 6 日报告中的新样本。
+
+## macOS Arm64
+
+<HostResults run={run} slug="macos-arm64" />
+
+## Linux x64
+
+<HostResults run={run} slug="linux-x64" />
+
+## Linux Arm64
+
+<HostResults run={run} slug="linux-arm64" />
+
+## Windows x64
+
+<HostResults run={run} slug="windows-x64" />
+
+## 文档重建 [#documentation-rebuilds]
+
+<DocsRebuildTable run={run} />
+
+## 可执行文件大小 [#binary-footprint]
+
+<BinaryFootprint run={run} />
+
+Subrosa 可执行文件在 {run.subrosaSizeBuild.host} 上从版本 <code>{run.subrosaSizeBuild.revision.slice(0, 12)}</code> 构建。
+
+<pre>
+  <code>{run.subrosaSizeBuild.command}</code>
+</pre>
+
+Subrosa 可执行文件的 SHA-256
+
+<pre>
+  <code>{run.subrosaSizeBuild.sha256}</code>
+</pre>
+
+<a href={run.docsRebuildMethod}>存档的文档重建方法（英文）</a> ·
+[当前测试方法](/docs/benchmarks/methodology)

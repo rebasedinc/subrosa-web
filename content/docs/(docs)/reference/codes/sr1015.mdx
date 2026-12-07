@@ -1,0 +1,5 @@
+---
+title: "SR1015: rustflags option with another home"
+description: "rustflags option with another home"
+---
+The `rustflags` of a profile or of a `[target]` entry hold an option that subrosa sets for every invocation, or an option that has a typed home. A typed home is a profile key, `[lints]`, `edition`, `[cfg]`, the `cfg` list of a dependency, the built-in profile `coverage`, or `--sanitize`. Use the typed home, which scopes the flag and its rebuilds exactly, or remove the option.

@@ -1,0 +1,94 @@
+---
+title: Install
+description: Install, update, and remove sr.
+---
+
+The install commands below use the public Subrosa release. They become usable when the first public release is available.
+
+The install needs no login and no Rust tool. macOS and Linux need `curl`, `tar`, and OpenSSH. A build needs a linker: Xcode Command Line Tools on macOS, a C linker on Linux, or Visual Studio Build Tools on Windows. [Support and limits](/docs/reference/support#hosts) lists the hosts.
+
+## Install
+
+On macOS or Linux:
+
+```sh
+curl -fsSL https://github.com/rebasedinc/subrosa/releases/latest/download/install.sh | sh
+```
+
+On Windows x86_64, in PowerShell:
+
+```powershell
+irm https://github.com/rebasedinc/subrosa/releases/latest/download/install.ps1 | iex
+```
+
+`sr` installs in `~/.local/bin`. If that directory is not in `PATH`, the installer prints the line that adds it. Check the result:
+
+```console
+$ sr --version
+subrosa 0.1.0 (51e683d8a6c1f0b7e2d94c35a8f6b1d07e3c9a42)
+```
+
+The installer writes `sr` only after it checks the signature of the archive, its version, and its revision. A failed check writes no file.
+
+To install one version, add it after the script: `sh -s -- 0.1.0`. To change the directory, set `SUBROSA_INSTALL`.
+
+## Update
+
+```sh
+sr self update
+```
+
+The update makes the same checks. It keeps the old executable as `sr-previous`. To go back:
+
+```sh
+sr self rollback
+```
+
+## Remove
+
+Remove the executable while no `sr` runs.
+
+```sh
+rm -f ~/.local/bin/sr ~/.local/bin/sr-previous ~/.local/bin/.sr-install.lock
+```
+
+On Windows:
+
+```powershell
+$bin = Join-Path $env:USERPROFILE '.local\bin'
+'sr.exe','sr-previous.exe','.sr-install.lock' | ForEach-Object { [IO.File]::Delete((Join-Path $bin $_)) }
+```
+
+The store and the machine configuration stay. `sr query config` shows where the store is.
+
+## Check an archive by hand
+
+Each [release](https://github.com/rebasedinc/subrosa/releases) lists each archive, its `.sha256` file, and its `.sha256.sig` file. The release key is an Ed25519 key with this fingerprint:
+
+```text
+SHA256:tJ8Cd3aEWFm3WQuXiLyqhyb9VSo1W2c5AzXv+ZvXOXA
+```
+
+1. Download the archive and its two files into an empty directory.
+2. Check the archive. On macOS, use `shasum -a 256 --check`.
+
+   ```sh
+   sha256sum --check subrosa-aarch64-apple-darwin.tar.gz.sha256
+   ```
+
+3. Check the signature of the checksum.
+
+   ```sh
+   printf '%s\n' 'loadingalias ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBTKsMmaEC5lI60gBO1YhukiNOVX1DSBS3F6ryas5qhf' > signers
+   ssh-keygen -Y verify -f signers -I loadingalias \
+     -n loadingalias/subrosa:cargo-xtask-dist-build \
+     -s subrosa-aarch64-apple-darwin.tar.gz.sha256.sig < subrosa-aarch64-apple-darwin.tar.gz.sha256
+   ```
+
+   The output ends with the fingerprint above.
+
+4. Extract `sr` from the archive into a directory in `PATH`.
+
+## Next
+
+[Quickstart](/docs/quickstart)

@@ -1,0 +1,41 @@
+---
+title: "sr bench"
+description: "Build the benches and run each one alone"
+---
+```text
+sr bench — Build the benches and run each one alone
+
+Usage: sr bench [options] [-- <args>...]
+
+Arguments
+  <args>  The arguments of each bench, after `--`
+
+Options
+  -p, --package <name>       Select this package (when none: the member of this
+                             directory, else the default members)
+      --workspace            Select each member, and ignore `--package`
+      --target <target>      The target (the host when none)
+      --profile <name>       The profile (bench when none)
+  -r, --release              Use the release profile, as `--profile release`
+  -F, --features <list>      Enable these features of the root packages,
+                             separated by commas
+      --all-features         Enable each feature of the root packages
+      --no-default-features  Disable the default features of the root packages
+      --isolated             Give third-party packages only the features that
+                             this request enables
+      --fail-fast            Start no action after the first failure
+      --locked               Fail when a lock needs a change
+      --sanitize <kind>      Build each unit of the target with this sanitizer,
+                             on the nightly toolchain
+  -h, --help                 Show help
+  -V, --version              Show version
+      --format <format>      human or json
+      --color <when>         auto, always, or never
+      --set <key=value>      Override a configuration key for this run
+      --offline              Use no network, and name what the store lacks
+  -j, --jobs <n>             Run at most this many actions and tool threads at
+                             once (the machine key `jobs`)
+      --trace <file>         Write a Chrome trace of the command to this file
+
+Everything is experimental in 0.x.
+```

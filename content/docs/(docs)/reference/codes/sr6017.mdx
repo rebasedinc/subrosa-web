@@ -1,0 +1,5 @@
+---
+title: "SR6017: checksum differs from the log"
+description: "checksum differs from the log"
+---
+The checksum log of a registry records the checksum of each version once. The index gives another checksum for this version than the log, and a proof shows that the log holds its entry. So the index, a CDN, or a mirror serves other bytes than the registry published. The notes name both sources. subrosa uses neither version: report it to the registry.

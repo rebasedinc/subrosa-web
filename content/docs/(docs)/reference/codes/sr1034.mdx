@@ -1,0 +1,5 @@
+---
+title: "SR1034: ui crate that cannot replace its test"
+description: "ui crate that cannot replace its test"
+---
+A crate of kind `ui` names with `replaces` the libtest test that it replaces. That test is a `#[test] fn` at the top level, or in an inline module, of a root file of a crate of that name. Its attributes and its body must convert to the set of the `ui` crate, as `sr import` converts them. Each entry of `fail` and `pass` must match, with its `when`, and so must the `when`, the `ignore`, and the `requires`. Else `sr test` fails, and nothing builds. The message names the test and its crate, and the note gives the first difference. Change the `ui` crate to match, run `sr import` again, or remove `replaces` so that `sr test` runs the test.
