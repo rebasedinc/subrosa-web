@@ -34,5 +34,3 @@ Open `/zh/docs` to preview Simplified Chinese. The localized search asset is `/z
 ## Analytics
 
 Cloudflare Web Analytics uses automatic setup for the `subrosa.sh` hostname. Cloudflare injects the beacon at the edge.
-
-For Google Analytics 4, set `VITE_GA_MEASUREMENT_ID` in the production Pages build environment to the measurement ID of the `subrosa.sh` web stream. The Google tag loads on the production hostname after a visitor allows analytics. The site sends its own page views for client-side navigation. In the GA4 stream, turn off page views based on browser history events to avoid duplicate counts. The Privacy page provides the same preference controls.

@@ -1,7 +1,6 @@
 import { createRootRoute, HeadContent, Scripts, useLocation } from "@tanstack/react-router";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import { Fragment, lazy, type ReactNode } from "react";
-import { GoogleAnalytics } from "@/components/site/analytics";
 import { SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { socialImages } from "@/lib/metadata";
 import { chineseUi, languageTags, localeForPath } from "@/lib/locales";
@@ -64,7 +63,6 @@ function SiteDocument({ children }: { children: ReactNode }) {
         >
           <SiteHeader locale={locale} />
           {children}
-          <GoogleAnalytics locale={locale} />
           <SiteFooter locale={locale} />
         </RootProvider>
         <Scripts />
