@@ -71,6 +71,7 @@ export function SiteHeader({ locale }: { locale: SiteLocale }) {
               to={docsRoute}
               params={{ _splat: slug }}
               activeOptions={{ exact: slug !== "benchmarks" }}
+              reloadDocument
               className={navLink}
             >
               {labels[locale]}

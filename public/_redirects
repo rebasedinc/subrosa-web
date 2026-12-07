@@ -1,1 +1,6 @@
+/guides /docs/guides 301
+/guides/ /docs/guides 301
+/guides/* /docs/guides/:splat 301
 /benchmarks /docs/benchmarks 301
+/benchmarks/ /docs/benchmarks 301
+/benchmarks/* /docs/benchmarks/:splat 301
