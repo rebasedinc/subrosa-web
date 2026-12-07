@@ -1,0 +1,50 @@
+---
+title: 智能体
+description: 从智能体运行 sr 并读取结果。
+---
+
+使用 `--format json`。每条命令向标准输出逐行写入 JSON 对象。同时检查退出码。如果构建失败，命令可能在写入结果前退出。
+
+## 导入项目 [#import-a-project]
+
+1. 在 Cargo 工作区运行 `sr import --check`。根据项目的实际用法检查每项不受支持的设置。
+2. 在干净的工作树中运行 `sr import`。审查清单和锁文件的变更。
+
+[从 Cargo 迁移](/docs/guides/migrate)介绍如何阅读报告。
+
+## 测试 [#test]
+
+```sh
+sr --format json test
+```
+
+- `case` 记录给出单个测试的包、crate、目标类型和名称。
+- `tests` 记录给出通过、失败、忽略、已过滤和未启动的测试数。
+- `build` 记录给出编译和复用的操作数。
+
+`sr --format json test --verify-reuse` 会重新运行每项复用的通过结果。`tests` 在 `verified` 和 `differed` 中计数。当结果不一致时，带有 `SR5076` 的 `diagnostic` 记录会指出对应测试。
+
+`sr why rebuild <crate>` 会显示触发操作的输入。`sr explain <code>` 用于解释诊断。
+
+## 运行程序 [#run-a-program]
+
+```sh
+sr --format json run
+```
+
+构建记录最先输出。构建失败时不会启动程序。每条 `stdout` 或 `stderr` 记录最多包含对应流的 16 KiB 数据。UTF-8 数据放在 `text` 中，其余数据以 `base64` 表示。按顺序拼接各流的数据块。最后一条 `exit` 记录给出退出 `code` 或 Unix `signal`。
+
+```jsonl
+{"type":"stdout","text":"Hello, world!\n"}
+{"type":"exit","code":0}
+```
+
+## 检查候选修改 [#check-a-candidate-edit]
+
+```sh
+sr --format json check --edits edits.jsonl
+```
+
+命令在工作区的私有副本中执行检查。`candidate` 记录给出每项修改的基准摘要、内容摘要和编译结果。如果编译器或构建脚本从副本外读取已保存的工作区，会返回 `SR5038`。将该输入改为项目相对路径。
+
+在 macOS 上，`sr test --edits edits.jsonl` 也可以测试草稿。在 Linux 和 Windows 上，该命令返回 `SR5038`。要应用修改集，请在单独的工作树中运行 `sr check --edits edits.jsonl --accept`，然后在该工作树运行 `sr test`。

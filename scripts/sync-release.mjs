@@ -1,0 +1,81 @@
+import { benchmarkReport, save } from "./release-data.mjs";
+
+const repository = "rebasedinc/subrosa";
+const api = `https://api.github.com/repos/${repository}`;
+const targets = [
+  "aarch64-apple-darwin.tar.gz",
+  "aarch64-unknown-linux-gnu.tar.gz",
+  "x86_64-unknown-linux-gnu.tar.gz",
+  "x86_64-pc-windows-msvc.zip",
+];
+const reports = [
+  "README.md",
+  "compatibility/README.md",
+  "resolution/README.md",
+  "bun/README.md",
+  "release/README.md",
+];
+const empty = { tag: "", revision: "", guides: [] };
+
+export async function publishedRelease(request = fetch) {
+  // Anonymous requests give the website the same view as a first-time user.
+  const get = (url) => request(url, { signal: AbortSignal.timeout(20000) });
+  const latest = await get(`${api}/releases/latest`);
+  if (latest.status === 404) return { release: empty };
+  if (!latest.ok) throw new Error(`GitHub latest release returned ${latest.status}`);
+  const { tag_name: tag, draft, prerelease, assets, published_at: published } = await latest.json();
+  if (draft || prerelease || !published || !/^subrosa-v\d+\.\d+\.\d+$/.test(tag))
+    throw new Error("Expected a published, stable Subrosa version");
+  const files = new Set(
+    assets
+      .filter((asset) => asset.state === "uploaded" && asset.size > 0)
+      .map((asset) => asset.name),
+  );
+  const required = [
+    "install.sh",
+    "install.ps1",
+    "sha256.sum",
+    ...targets.flatMap((target) => {
+      const archive = `subrosa-${target}`;
+      return [archive, archive + ".sha256", archive + ".sha256.sig"];
+    }),
+  ];
+  for (const file of required)
+    if (!files.has(file)) throw new Error(`Missing release asset: ${file}`);
+
+  async function read(url) {
+    const response = await get(url);
+    if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+    return response;
+  }
+  const commit = await (await read(`${api}/commits/${tag}`)).json();
+  const revision = commit.sha;
+  if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error("Missing release commit");
+  const [tree, markdown] = await Promise.all([
+    read(`${api}/git/trees/${revision}?recursive=1`).then((result) => result.json()),
+    read(`https://raw.githubusercontent.com/${repository}/${revision}/benchmarks/README.md`).then(
+      (result) => result.text(),
+    ),
+  ]);
+  if (tree.truncated) throw new Error("Incomplete release source tree");
+  const paths = new Set(
+    tree.tree.filter((entry) => entry.type === "blob").map((entry) => entry.path),
+  );
+  for (const path of [
+    "docs/guides/README.md",
+    "docs/guides/install.md",
+    ...reports.map((name) => "benchmarks/" + name),
+  ])
+    if (!paths.has(path)) throw new Error(`Missing release source: ${path}`);
+  const guides = [...paths]
+    .filter((path) => /^docs\/guides\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.md$/.test(path))
+    .sort();
+  return { release: { tag, revision, guides }, benchmarks: benchmarkReport(markdown) };
+}
+
+if (import.meta.main) {
+  const { release, benchmarks } = await publishedRelease();
+  if (benchmarks) await save("content/benchmark-report.json", benchmarks);
+  await save("content/release.json", release);
+  console.log(release.tag || "Waiting for the first public Subrosa release");
+}

@@ -11,7 +11,7 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "typecheck": "fumadocs-mdx && tsc --noEmit",
-    "check": "bun run lint && bun run format:check && bun run typecheck",
+    "check": "bun test scripts/release.test.mjs && bun run lint && bun run format:check && bun run typecheck",
     "check:links": "bun scripts/check-site-links.mjs",
     "translations:sync": "bun scripts/translate-docs.mjs"
   },

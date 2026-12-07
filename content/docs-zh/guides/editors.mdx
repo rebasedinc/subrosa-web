@@ -1,0 +1,43 @@
+---
+title: 编辑器
+description: 将 rust-analyzer 连接到 Subrosa，并在保存时格式化。
+---
+
+确保编辑器进程可以通过搜索路径找到 `sr`。在 VS Code 中，将以下配置加入 `.vscode/settings.json`。
+
+```json
+{
+  "rust-analyzer.workspace.discoverConfig": {
+    "command": ["sr", "editor", "project", "{arg}"],
+    "filesToWatch": ["subrosa.toml", "subrosa.lock"],
+    "progressLabel": "subrosa"
+  },
+  "rust-analyzer.check.overrideCommand": ["sr", "editor", "check", "{saved_file}"],
+  "rust-analyzer.rustfmt.overrideCommand": ["sr", "fmt", "--stdin", "."]
+}
+```
+
+启用 `editor.formatOnSave`。要验证配置，请打开一个成员的文件，用**转到定义**跳转到另一成员中的函数，然后保存一个类型错误。编辑器会在相应行显示编译器诊断。
+
+`sr editor project` 向 rust-analyzer 提供 crate 根、依赖名称和构建脚本设置。保存时，`sr editor check` 检查该文件所属的包。`sr fmt --stdin .` 格式化从标准输入读取的文本。
+
+```console
+$ printf 'fn main(){println!("hi");}\n' | sr fmt --stdin .
+fn main() {
+    println!("hi");
+}
+```
+
+生成代码中的类型错误会指向生成的文件。请修改生成器或它的输入。
+
+## 检查尚未保存的缓冲区 [#check-an-unsaved-buffer]
+
+以 JSON 传入路径和有符号 32 位文档版本号。将缓冲区的字节写入标准输入。
+
+```sh
+sr editor check '{"path":"src/main.rs","version":7}' < buffer.rs
+```
+
+输出的每一行都是一条 JSON 记录，包含绝对路径、版本号和缓冲区的 BLAKE3 摘要（前缀为 `b3:`）。只有三者都与当前缓冲区一致时才显示结果。`rustc` 记录包含编译器消息和建议。同一 `suggestions` 组内的修改必须一起应用。范围按字节从零计数，不包含终点。`diagnostic` 记录包含 Subrosa 诊断。最后一条 `editor-check` 记录给出 `passed`。
+
+检查在私有副本中运行。如果无法确保已保存的工作区保持原样，检查返回 `SR5038`，不产生诊断。请将生成的源码写入 `OUT_DIR`。遇到 `SR5038` 后，保存文档并运行 `sr check`。

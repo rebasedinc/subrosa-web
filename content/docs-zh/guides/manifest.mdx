@@ -1,0 +1,52 @@
+---
+title: 原生清单
+description: 阅读和编辑 subrosa.toml。
+---
+
+每个包都有一个 `subrosa.toml`。下面是一份完整清单。
+
+```toml
+[package]
+name = "hello"
+edition = "2024"
+
+[deps]
+serde = { version = "1.0.229", features = ["derive"] }
+```
+
+未知键会引发错误（`SR1002`）。[清单键](/docs/reference/manifest-keys)列出了每个键及其可用值。
+
+## 工作区 [#workspace]
+
+根清单列出成员以及开发者默认构建的包。
+
+```toml
+[workspace]
+members = ["crates/editor", "tools/asset-converter"]
+default-members = ["editor"]
+```
+
+`members` 使用目录。`default-members` 使用包名，与 `-p` 相同。在根目录运行 `sr build`、`sr check`、`sr test`、`sr run`、`sr bench`、`sr doc` 或 `sr fuzz` 会选择默认成员。用 `--workspace` 选择所有成员。如果没有设置 `default-members`，工作区会选择所有成员。
+
+项目级别的 `[profile]`、`[toolchain]`、`[target]`、`[policy]` 和 `[test]` 表属于根清单。成员包含这些项目级设置会收到 `SR1002`。成员可以设置 `[policy] features`。
+
+## 依赖 [#dependencies]
+
+`[deps]` 指定 crate 的依赖。`[test-deps]` 指定测试、基准测试和示例的依赖。`[build-deps]` 指定构建脚本的依赖。每个条目可以是版本号、表或 `true`。`true` 选择同名的工作区成员或 `[workspace.deps]` 中的共享版本要求。
+
+```toml
+[deps]
+parser = true
+serde = { version = "1.0.229", features = ["derive"] }
+
+[test-deps]
+criterion = "0.8"
+```
+
+## 目标 [#target]
+
+在第一个表之前设置 `default-target = "wasm32-unknown-unknown"`，常规构建就会使用该目标。`--target` 可以覆盖此值。
+
+## 环境 [#environment]
+
+在 `[env]` 中，`CHECKOUT = { path = "." }` 向构建代码提供工作区路径。读取此值的构建脚本会在每个工作树中再次运行。`REVISION = { git = "revision" }` 提供 `HEAD` 的提交号，编译时可用 `option_env!("REVISION")` 读取。每次提交都会重新编译读取该值的 crate。请只在少数 crate 中或仅在发行构建时读取该值。

@@ -15,15 +15,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
           fetch-depth: 0
           token: ${{ secrets.PAGES_PUBLISH_TOKEN || github.token }}
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .node-version
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: package.json
       - name: Take the latest English source and previous published translations
@@ -37,19 +37,21 @@ jobs:
             git switch -c publish
           fi
       - run: bun install --frozen-lockfile
+      - name: Read the public Subrosa release and its benchmark report
+        run: bun scripts/sync-release.mjs
       - name: Sync Simplified Chinese docs
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_TRANSLATION_MODEL: ${{ vars.OPENAI_TRANSLATION_MODEL }}
         run: bun run translations:sync
-      - run: bun run format content/docs-zh content/translation-manifest.json
+      - run: bun run format content/docs-zh content/translation-manifest.json content/release.json content/benchmark-report.json
       - run: bun run check
       - run: bun run build
       - run: bun run check:links
       - name: Advance the Cloudflare Pages production branch
         run: |
-          git add content/docs-zh content/translation-manifest.json
+          git add content/release.json content/benchmark-report.json content/docs-zh content/translation-manifest.json
           if ! git diff --cached --quiet; then
-            git commit -m 'Sync Simplified Chinese documentation'
+            git commit -m 'Sync public release data and Simplified Chinese documentation'
           fi
           git push origin HEAD:refs/heads/publish

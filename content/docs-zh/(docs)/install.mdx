@@ -3,34 +3,19 @@ title: 安装
 description: 在 macOS、Linux 和 Windows 上安装、更新或卸载 sr。
 ---
 
-下方命令需要从 Subrosa 的公开发行版下载安装包。首个公开发行版发布后，即可使用这些命令。
+[安装页面](/zh/install)显示可供下载的发行版。
 
 安装无需登录，也无需预装 Rust。macOS 和 Linux 需要 `curl`、`tar` 和 OpenSSH。构建项目时，macOS 需要 Xcode Command Line Tools，Linux 需要 C 链接器，Windows 需要 Visual Studio Build Tools。支持的平台见[支持与限制](/docs/reference/support#hosts)。
 
 ## 安装 [#install]
 
-在 macOS 或 Linux 上运行：
+打开[安装页面](/zh/install)，选择适用于当前系统的命令。安装程序将 `sr` 写入 `~/.local/bin`。如果此目录不在 `PATH` 中，安装程序会显示将其加入路径的命令。用以下命令确认版本号和提交号与安装页面一致。
 
 ```sh
-curl -fsSL https://github.com/rebasedinc/subrosa/releases/latest/download/install.sh | sh
+sr --version
 ```
 
-在 Windows x86_64 上，请使用 PowerShell：
-
-```powershell
-irm https://github.com/rebasedinc/subrosa/releases/latest/download/install.ps1 | iex
-```
-
-`sr` 默认安装到 `~/.local/bin`。若该目录未加入 `PATH`，安装程序会提示如何添加。运行以下命令确认安装结果：
-
-```console
-$ sr --version
-subrosa 0.1.0 (51e683d8a6c1f0b7e2d94c35a8f6b1d07e3c9a42)
-```
-
-安装程序验证压缩包签名、版本和修订号后才会写入 `sr`。验证失败时不会写入文件。
-
-如需安装指定版本，可以传入版本号，例如 `sh -s -- 0.1.0`。如需更改安装目录，请设置 `SUBROSA_INSTALL`。
+安装程序在写入文件前会验证压缩包签名、版本号和提交号。要更改安装目录，请设置 `SUBROSA_INSTALL`。
 
 ## 更新 [#update]
 

@@ -1,0 +1,41 @@
+---
+title: 异步方法的增量构建
+description: 将选定的异步方法移入辅助 crate，缩短重新构建的时间。
+---
+
+如果依赖中的异步方法导致当前 crate 修改后的构建缓慢，可以试用此方法。私有辅助 crate 编译选定的方法体。当你的 crate 发生变更时，`rustc` 可复用已编译的方法体。请在变更前后测量同一项修改。定义这些方法的库发生变化时，辅助 crate 也会重新构建。
+
+## 选择方法 [#choose-the-methods]
+
+需要原生工作区和 Rust 1.88 或更高版本。辅助 crate 使用 `preinstantiate` 0.1.2。每个目标都必须支持标准库。
+
+从直接且无条件的库依赖中选择具体类型的公开异步方法。请选择 crate 实际使用而且无需显式泛型参数的方法。用 Rust 路径和参数个数指定方法，计入 `self`。例如，`api::Store::read/1` 表示 `async fn read(&self)`。
+
+## 应用修改 [#apply]
+
+1. 保存修改集并阅读预览。
+
+   ```console
+   $ sr preinstantiate app/src/main.rs api::Store::read/1 --output ../async-edits.jsonl
+   app/src/main.rs (line 16)
+   +
+   +extern crate app_preinstantiate as _;
+   ```
+
+2. 在同一提交的单独工作树中应用修改集。
+
+   ```console
+   $ sr check -p app --edits ../async-edits.jsonl --accept
+   Candidate passed · 6 edits, written
+   ```
+
+3. 在那里运行 `sr build` 和 `sr test`。用 Git 审查辅助 crate、源码、清单和锁文件。
+4. 如果团队也使用 Cargo 构建，请运行 `sr export` 并提交结果。
+
+省略 `--accept` 即可在私有副本中检查。如果预览后文件发生变化，`SR1026` 会指出该文件。此时请重新生成修改集。`sr --format json preinstantiate` 将修改集写入标准输出。
+
+## 限制 [#limits]
+
+- 优化级别为 `0`、`1`、`s` 或 `z` 时辅助 crate 才能起作用。在 `2` 或 `3` 下，辅助 crate 为空。
+- `SR1022` 会说明选择遭拒、辅助 crate 名称被占用或文件无法写入的原因。该命令拒绝可选依赖、限定平台的依赖、发布到注册表的包，以及支持 Rust 1.88 之前版本的包。
+- 要改变选择，请编辑辅助 crate 的源码，并将其纳入版本控制。

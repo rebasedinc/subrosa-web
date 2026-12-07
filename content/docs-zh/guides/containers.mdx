@@ -1,0 +1,61 @@
+---
+title: 容器镜像
+description: 在修改源码后复用依赖镜像层。
+---
+
+`sr build --deps` 只构建第三方单元。`sr query --view skeleton --out <dir>` 写出它需要读取的文件。修改源码后，这组文件保持不变，因此 Docker 可以复用依赖层。变更依赖、特性、构建配置或锁文件会生成新的依赖层。
+
+## 要求 [#requirements]
+
+- 包含 `Cargo.lock` 的 Cargo 工作区，或已导入的项目。
+- 启用了 BuildKit 的 Docker。
+- 包含 glibc 2.39 或更高版本、C 链接器和项目所用 Rust 版本的基础镜像。Debian 13（`trixie`）的 `rust` 镜像提供这三项。
+- 对应目标镜像的 `sr` 压缩包，以及从已签名的校验和获得的 SHA-256。参阅[安装](/docs/install)。将压缩包保存在项目外，例如 `../dist`。
+
+## Dockerfile [#dockerfile]
+
+```dockerfile
+# syntax=docker/dockerfile:1
+FROM rust:1.100.1-trixie AS sr
+ARG SR_TARGET=x86_64-unknown-linux-gnu
+ARG SR_SHA256
+COPY --from=dist subrosa-${SR_TARGET}.tar.gz /tmp/
+RUN cd /tmp && echo "${SR_SHA256}  subrosa-${SR_TARGET}.tar.gz" | sha256sum -c - && \
+    tar -xzf subrosa-${SR_TARGET}.tar.gz -C /usr/local/bin --strip-components=1 subrosa-${SR_TARGET}/sr && \
+    rm subrosa-${SR_TARGET}.tar.gz
+
+FROM sr AS planner
+WORKDIR /app
+COPY . .
+RUN sr query --view skeleton --out /skeleton
+
+FROM sr AS deps
+WORKDIR /app
+COPY --from=planner /skeleton .
+RUN sr build --deps --release --locked
+
+FROM deps AS build
+WORKDIR /app
+COPY . .
+RUN sr build --release --locked && \
+    ln "$(find target -path '*/release/app' -type f | head -n 1)" /usr/local/bin/app
+
+FROM debian:trixie-slim AS runtime
+COPY --from=build /usr/local/bin/app /usr/local/bin/app
+ENTRYPOINT ["/usr/local/bin/app"]
+```
+
+将 `app` 换成你的可执行文件名，将 `1.100.1` 换成所用的 Rust 版本。在 `.dockerignore` 中加入 `target/`。在运行 `sr` 的每个阶段保留 `WORKDIR /app`，因为试运行输出目录的名称包含检出路径的摘要。
+
+```sh
+docker build --build-context dist=../dist --build-arg SR_SHA256=<digest> -t app .
+```
+
+对于 AArch64，请添加 `--build-arg SR_TARGET=aarch64-unknown-linux-gnu` 并使用相应压缩包。
+
+修改源码后，Docker 从缓存复用依赖阶段，`sr` 只编译项目自己的单元。为 `sr build --deps` 和最终构建指定相同的构建配置、目标、特性和包。其他选项会选择其他单元，使最终构建重新编译它们。
+
+## 限制 [#limits]
+
+- 不属于工作区成员的路径包将 crate 保存在自己的源目录中。`--deps` 不会构建它的依赖。
+- 如果一个成员声明了 `[build-deps]` 却没有构建脚本，依赖阶段会编译最终构建用不到的单元。

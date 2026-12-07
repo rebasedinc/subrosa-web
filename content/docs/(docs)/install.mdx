@@ -3,34 +3,19 @@ title: Install
 description: Install, update, and remove sr.
 ---
 
-The install commands below use the public Subrosa release. They become usable when the first public release is available.
+The [install page](/install) shows the release available for download.
 
 The install needs no login and no Rust tool. macOS and Linux need `curl`, `tar`, and OpenSSH. A build needs a linker: Xcode Command Line Tools on macOS, a C linker on Linux, or Visual Studio Build Tools on Windows. [Support and limits](/docs/reference/support#hosts) lists the hosts.
 
 ## Install
 
-On macOS or Linux:
+Open the [install page](/install) and run the command for your system. The installer places `sr` in `~/.local/bin`. If that directory is missing from `PATH`, the installer prints the command to add it. Check that the version and commit match the install page.
 
 ```sh
-curl -fsSL https://github.com/rebasedinc/subrosa/releases/latest/download/install.sh | sh
+sr --version
 ```
 
-On Windows x86_64, in PowerShell:
-
-```powershell
-irm https://github.com/rebasedinc/subrosa/releases/latest/download/install.ps1 | iex
-```
-
-`sr` installs in `~/.local/bin`. If that directory is not in `PATH`, the installer prints the line that adds it. Check the result:
-
-```console
-$ sr --version
-subrosa 0.1.0 (51e683d8a6c1f0b7e2d94c35a8f6b1d07e3c9a42)
-```
-
-The installer writes `sr` only after it checks the signature of the archive, its version, and its revision. A failed check writes no file.
-
-To install one version, add it after the script: `sh -s -- 0.1.0`. To change the directory, set `SUBROSA_INSTALL`.
+The installer verifies the archive signature, version, and commit before writing the executable. Set `SUBROSA_INSTALL` to select a different directory.
 
 ## Update
 

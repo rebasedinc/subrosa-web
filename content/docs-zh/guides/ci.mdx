@@ -1,0 +1,113 @@
+---
+title: CI
+description: 设置必需检查、缓存、分片和 GitHub Actions。
+---
+
+## 必需检查 [#required-checks]
+
+`sr ci` 执行根清单中 `[policy] required` 列出的每项检查。如果未设置 `required`，则运行 `check` 和 `test`。
+
+```toml
+[policy]
+required = ["check", "test", "fmt"]
+```
+
+| 值             | `sr ci` 执行的检查                                                              |
+| -------------- | ------------------------------------------------------------------------------- |
+| `check`        | 对每个成员运行 `sr check`。                                                     |
+| `test`         | 对每个成员运行 `sr test`。                                                      |
+| `fuzz`         | 运行 `sr test kind:fuzz`，回放每个模糊测试 crate 的语料库。                     |
+| `features`     | 运行 `sr check --all-contexts`，检查 `[policy] features` 列出的特性组合。       |
+| `msrv`         | 运行 `sr check --msrv`，使用每个包在 `rust-version` 中指定的确切 `rustc` 版本。 |
+| `fmt`          | 运行 `sr fmt --check`。                                                         |
+| `supply-chain` | v0.1 尚未提供此检查。移除此项，或对 `sr export` 写出的文件运行 cargo-deny。     |
+
+如果必需检查没有可检查的对象，`sr ci` 会以 `SR5030` 失败。如果 Git 跟踪 `sr export` 生成的文件，`sr ci` 还会确认文件与当前导出结果一致。
+
+当 `CI` 为 `true` 时，构建不会写入增量状态。
+
+## GitHub Actions [#github-actions]
+
+```yaml
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: "rebasedinc/subrosa@FULL_COMMIT_OF_A_RELEASE"
+```
+
+请将操作固定到发行版的完整提交号。标签 `subrosa-v<version>` 指向该提交，安装程序也会显示它。该操作无需令牌即可安装发行版。它恢复共享存储并运行 `sr`。推送到默认分支时，操作会清理并保存存储。拉取请求不会保存存储。
+
+| 输入                  | 默认值                 | 用途                                                                                   |
+| --------------------- | ---------------------- | -------------------------------------------------------------------------------------- |
+| `run`                 | `ci`                   | 传给 `sr` 的参数，以空格分隔。不要使用通配符或引号。                                   |
+| `version`             | 操作提交所对应的发行版 | 发行版本号，例如 `0.1.0`。                                                             |
+| `submit-dependencies` | `false`                | 设为 `true` 时，向默认分支推送会将依赖快照提交给 GitHub。需要 `contents: write` 权限。 |
+
+该操作支持 Linux x86_64 和 AArch64（glibc 2.39 或更高版本）、Apple 芯片 macOS 和 Windows x86_64。每条诊断都会在对应位置生成注释。测试失败时会给出 `SR5077` 和重新运行的命令。
+
+## 其他 CI 系统 [#another-ci]
+
+在不同运行之间保留存储：
+
+1. 将 `SUBROSA_STORE` 指向检出目录所在卷上的目录。
+2. 恢复相同操作系统和架构的最新存储。
+3. 运行 `sr ci`。
+4. 仅在推送到默认分支时运行 `sr store gc --ci`，然后用新键保存存储。
+
+## 分片 [#shards]
+
+1. 写出计划。
+
+   ```sh
+   sr --format json ci --plan --shards 2 > plan.json
+   ```
+
+2. 运行每个分片。每个分片都会写出一份记录。
+
+   ```sh
+   sr ci --partition 1/2 --plan-file plan.json --record record-1.json
+   sr ci --partition 2/2 --plan-file plan.json --record record-2.json
+   ```
+
+3. 检查记录是否覆盖整个计划。
+
+   ```console
+   $ sr ci verify plan.json record-1.json record-2.json
+   8 of 8 assignments verified
+   ```
+
+4. 用之前的记录为下一次计划提供权重：`sr ci --plan --shards 2 --weights record-1.json`。
+
+每个测试二进制文件只能分配给一个分片。所有任务必须使用同一发行版，否则 `SR5036` 会中止运行。即使分片失败，也要上传记录。
+
+## 受变更影响的工作 [#affected-work]
+
+`sr build`、`sr check` 和 `sr test` 支持 `--since <revision>`，只选择该提交以来的变更可能影响的单元。`main...` 以其与 `HEAD` 的合并基点为起点。添加 `--plan` 可预览选择结果。
+
+```console
+$ sr check --since main...
+Selected 1 of 2 units since `main...` (sha1:8ae36fd0a2edd3731d982d71a60cb7bb51892ec6)
+Finished dev in 456ms · 1 compiled, 0 reused
+```
+
+## 验证复用 [#verify-reuse]
+
+测试可能读取跟踪器未观察到的输入。在这种情况下，复用通过结果可能掩盖失败。`sr test --verify-reuse` 在新进程中重新运行每个复用的通过结果。
+
+```console
+$ sr test --verify-reuse
+Verified 38 reused passes · 0 differed
+```
+
+如果结果不一致，命令会以 `SR5076` 失败。请定期在恢复存储后运行此检查，与每次推送的检查分开。
