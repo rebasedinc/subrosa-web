@@ -1,0 +1,18 @@
+{
+  "report_snapshot": "2026-12-06",
+  "source_snapshot": "df72a7c05ae0ea106bef9d2433dfc27df69a82a0",
+  "source_record": {
+    "path": "bench/baselines/beta-doc-20261206/macos-final/lab.jsonl",
+    "line": 3
+  },
+  "subrosa_revision": "f1532abab5409610a41edfc24f1b6b5f21e51c87",
+  "workload": "ripgrep edit, doc, defaults",
+  "command": "cargo xtask lab quick doc",
+  "comparison": "cargo",
+  "samples": [
+    {
+      "cargo_wall_ns": 776942416,
+      "subrosa_wall_ns": 750311291
+    }
+  ]
+}

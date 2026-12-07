@@ -2,9 +2,7 @@ import type { BenchmarkRun } from "@/lib/benchmark-runs/types";
 import { site } from "@/lib/site";
 
 const evidenceRevision = "df72a7c05ae0ea106bef9d2433dfc27df69a82a0";
-const evidence = `${site.repo}/blob/${evidenceRevision}/bench/baselines`;
-const workflowEvidence = `${evidence}/benching-stage-20261206`;
-const docsEvidence = `${evidence}/beta-doc-20261206`;
+const archivedEvidence = "/benchmark-evidence/2026-12-06";
 
 // The December 6 report includes retained samples and new candidate runs.
 const workflowHosts: BenchmarkRun["workflowHosts"] = [
@@ -18,7 +16,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
       ratio: 3.23,
       revision: "3105a1514d5fd9afb15c5b4f0cf5f82b114fe0d2",
       command: "cargo xtask lab agents --runs 3 --clients 5 ripgrep",
-      evidence: `${workflowEvidence}/daily/raw/macos/lab.jsonl#L216`,
+      evidence: `${archivedEvidence}/macos-arm64-concurrent.json`,
       ratioRange: [2.82, 3.72],
     },
     secondWorktree: {
@@ -28,7 +26,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
       ratio: 56.12,
       revision: "3105a1514d5fd9afb15c5b4f0cf5f82b114fe0d2",
       command: "cargo xtask lab worktree --runs 5",
-      evidence: `${workflowEvidence}/daily/raw/macos/lab.jsonl#L102`,
+      evidence: `${archivedEvidence}/macos-arm64-second-worktree.json`,
       ratioRange: [50.76, 67.19],
     },
     firstEdit: {
@@ -38,7 +36,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
       ratio: 0.53,
       revision: "3105a1514d5fd9afb15c5b4f0cf5f82b114fe0d2",
       command: "cargo xtask lab worktree --runs 5",
-      evidence: `${workflowEvidence}/daily/raw/macos/lab.jsonl#L110`,
+      evidence: `${archivedEvidence}/macos-arm64-first-edit.json`,
       ratioRange: [0.47, 0.53],
     },
   },
@@ -52,7 +50,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
       ratio: 4.0,
       revision: "7ebe0391ee4cdfd623be69e9ae77f80d0302060b",
       command: "cargo xtask lab quick agents",
-      evidence: `${workflowEvidence}/quick/raw/linux-x64/lab.jsonl#L2`,
+      evidence: `${archivedEvidence}/linux-x64-concurrent.json`,
     },
     secondWorktree: {
       cargoMs: 5922,
@@ -61,7 +59,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
       ratio: 106.35,
       revision: "f495f6a55e816ab62921d1acd643713a40a36dd0",
       command: "cargo xtask lab worktree --runs 5",
-      evidence: `${workflowEvidence}/daily/raw/linux-x64/lab.jsonl#L97`,
+      evidence: `${archivedEvidence}/linux-x64-second-worktree.json`,
       ratioRange: [95.52, 122.48],
     },
     firstEdit: {
@@ -71,7 +69,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
       ratio: 0.29,
       revision: "f495f6a55e816ab62921d1acd643713a40a36dd0",
       command: "cargo xtask lab worktree --runs 5",
-      evidence: `${workflowEvidence}/daily/raw/linux-x64/lab.jsonl#L105`,
+      evidence: `${archivedEvidence}/linux-x64-first-edit.json`,
       ratioRange: [0.28, 0.29],
     },
   },
@@ -85,7 +83,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
       ratio: 3.88,
       revision: "7ebe0391ee4cdfd623be69e9ae77f80d0302060b",
       command: "cargo xtask lab quick agents",
-      evidence: `${workflowEvidence}/quick/raw/linux-arm64/lab.jsonl#L8`,
+      evidence: `${archivedEvidence}/linux-arm64-concurrent.json`,
     },
     secondWorktree: {
       cargoMs: 6434,
@@ -94,7 +92,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
       ratio: 119.89,
       revision: "7ebe0391ee4cdfd623be69e9ae77f80d0302060b",
       command: "cargo xtask lab quick worktree",
-      evidence: `${workflowEvidence}/quick/worktree-fix/raw/linux-arm64/lab.jsonl#L2`,
+      evidence: `${archivedEvidence}/linux-arm64-second-worktree.json`,
     },
     firstEdit: {
       cargoMs: 1010,
@@ -103,7 +101,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
       ratio: 0.62,
       revision: "7ebe0391ee4cdfd623be69e9ae77f80d0302060b",
       command: "cargo xtask lab quick worktree",
-      evidence: `${workflowEvidence}/quick/worktree-fix/raw/linux-arm64/lab.jsonl#L3`,
+      evidence: `${archivedEvidence}/linux-arm64-first-edit.json`,
     },
   },
   {
@@ -116,7 +114,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
       ratio: 4.16,
       revision: "7ebe0391ee4cdfd623be69e9ae77f80d0302060b",
       command: "cargo xtask lab quick agents",
-      evidence: `${workflowEvidence}/quick/raw/windows/lab.jsonl#L25`,
+      evidence: `${archivedEvidence}/windows-x64-concurrent.json`,
     },
     secondWorktree: {
       cargoMs: 18574,
@@ -125,7 +123,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
       ratio: 20.17,
       revision: "7ebe0391ee4cdfd623be69e9ae77f80d0302060b",
       command: "cargo xtask lab quick worktree",
-      evidence: `${workflowEvidence}/quick/raw/windows/lab.jsonl#L18`,
+      evidence: `${archivedEvidence}/windows-x64-second-worktree.json`,
     },
     firstEdit: {
       cargoMs: 1377,
@@ -134,7 +132,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
       ratio: 0.46,
       revision: "7ebe0391ee4cdfd623be69e9ae77f80d0302060b",
       command: "cargo xtask lab quick worktree",
-      evidence: `${workflowEvidence}/quick/raw/windows/lab.jsonl#L19`,
+      evidence: `${archivedEvidence}/windows-x64-first-edit.json`,
     },
   },
 ];
@@ -146,7 +144,7 @@ const docsRebuildRuns = [
     subrosaMs: 750,
     revision: "f1532abab5409610a41edfc24f1b6b5f21e51c87",
     pairs: 1,
-    evidence: `${docsEvidence}/macos-final/lab.jsonl#L3`,
+    evidence: `${archivedEvidence}/macos-arm64-docs-rebuild.json`,
   },
   {
     host: "Linux x64",
@@ -154,7 +152,7 @@ const docsRebuildRuns = [
     subrosaMs: 670,
     revision: "7471c24182a47aa6d9f490266cfe40e2b4418217-dirty",
     pairs: 1,
-    evidence: `${docsEvidence}/linux-x64/lab.jsonl#L3`,
+    evidence: `${archivedEvidence}/linux-x64-docs-rebuild.json`,
   },
   {
     host: "Linux Arm64",
@@ -162,7 +160,7 @@ const docsRebuildRuns = [
     subrosaMs: 685,
     revision: "f1532abab5409610a41edfc24f1b6b5f21e51c87-dirty",
     pairs: 1,
-    evidence: `${docsEvidence}/linux-arm64/lab.jsonl#L3`,
+    evidence: `${archivedEvidence}/linux-arm64-docs-rebuild.json`,
   },
   {
     host: "Windows x64",
@@ -170,7 +168,7 @@ const docsRebuildRuns = [
     subrosaMs: 6005,
     revision: "74e99954e1ee4c900238a5ab2591adff615844f1-dirty",
     pairs: 1,
-    evidence: `${docsEvidence}/windows-final/lab.jsonl#L3`,
+    evidence: `${archivedEvidence}/windows-x64-docs-rebuild.json`,
   },
 ];
 
@@ -182,7 +180,7 @@ export const run: BenchmarkRun = {
   label: "December 6, 2026 candidate",
   labelZh: "2026 年 12 月 6 日候选版",
   revision: evidenceRevision,
-  workflowResults: `${workflowEvidence}/quick/results.md`,
+  workflowResults: `${site.repo}/blob/ba27fda6ad1478e3b4aca5b95e0a1c93092f9a77/benchmarks/README.md`,
   notes: {
     concurrent: "macOS contributes three pairs. The other hosts contribute one pair each.",
     reuse:
@@ -195,7 +193,7 @@ export const run: BenchmarkRun = {
       "The December 6 suite used ripgrep at e89fff89 and Rust nightly-2026-11-25. Each host provides one Cargo/Subrosa pair.",
   },
   workflowHosts,
-  docsRebuildMethod: `${docsEvidence}/README.md`,
+  docsRebuildMethod: `${archivedEvidence}/docs-rebuild-setup.json`,
   docsRebuildRuns,
   subrosaSizeBuild: {
     host: "Apple M1 Pro",

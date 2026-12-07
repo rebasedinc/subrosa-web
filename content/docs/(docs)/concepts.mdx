@@ -13,7 +13,7 @@ The store is one directory for the machine. It holds toolchains, sources, and bu
 
 A second worktree of the same revision builds from the store. On Linux x64, `ripgrep` in a second worktree took 55 ms with `sr` and 5.922 s with Cargo. These are medians of five paired trials.
 
-Reuse has limits. A build script runs once in each worktree. The first edit of a crate in a new worktree can need a full compile. On the same host, that edit took 1.409 s with `sr` and 0.402 s with Cargo. [Run results](https://github.com/rebasedinc/subrosa/blob/df72a7c05ae0ea106bef9d2433dfc27df69a82a0/bench/baselines/benching-stage-20261206/quick/results.md) lists the workloads and sample counts.
+Reuse has limits. A build script runs once in each worktree. The first edit of a crate in a new worktree can need a full compile. On the same host, that edit took 1.409 s with `sr` and 0.402 s with Cargo. [Run results](/docs/benchmarks#subrosa-vs-cargo-cache) lists the workloads and sample counts.
 
 To see why a crate rebuilt, run `sr why rebuild <crate>`.
 

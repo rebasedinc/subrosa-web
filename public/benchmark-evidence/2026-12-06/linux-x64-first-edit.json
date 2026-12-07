@@ -1,0 +1,34 @@
+{
+  "report_snapshot": "2026-12-06",
+  "source_snapshot": "df72a7c05ae0ea106bef9d2433dfc27df69a82a0",
+  "source_record": {
+    "path": "bench/baselines/benching-stage-20261206/daily/raw/linux-x64/lab.jsonl",
+    "line": 105
+  },
+  "subrosa_revision": "f495f6a55e816ab62921d1acd643713a40a36dd0",
+  "workload": "ripgrep worktree 2, first edit in a new worktree",
+  "command": "cargo xtask lab worktree --runs 5",
+  "comparison": "cargo",
+  "samples": [
+    {
+      "cargo_wall_ns": 403673969,
+      "subrosa_wall_ns": 1399261451
+    },
+    {
+      "cargo_wall_ns": 403526565,
+      "subrosa_wall_ns": 1425842149
+    },
+    {
+      "cargo_wall_ns": 402292690,
+      "subrosa_wall_ns": 1410111668
+    },
+    {
+      "cargo_wall_ns": 398189522,
+      "subrosa_wall_ns": 1385213101
+    },
+    {
+      "cargo_wall_ns": 394230297,
+      "subrosa_wall_ns": 1408591796
+    }
+  ]
+}

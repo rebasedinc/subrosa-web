@@ -1,0 +1,13 @@
+{
+  "report_snapshot": "2026-12-06",
+  "workload": "Documentation rebuild after one ripgrep edit",
+  "fixture_revision": "e89fff89",
+  "rust_toolchain": "nightly-2026-11-25",
+  "pairs_per_host": 1,
+  "samples": [
+    "linux-arm64-docs-rebuild.json",
+    "linux-x64-docs-rebuild.json",
+    "macos-arm64-docs-rebuild.json",
+    "windows-x64-docs-rebuild.json"
+  ]
+}

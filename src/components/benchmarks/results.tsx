@@ -186,7 +186,9 @@ export function ReportSource({ run }: { run: BenchmarkRun }) {
     <p className="text-sm text-muted-foreground">
       {chinese ? run.labelZh : run.label} · {chinese ? "数据版本" : "Evidence revision"}{" "}
       <code>{run.revision.slice(0, 12)}</code> ·{" "}
-      <a href={run.workflowResults}>{chinese ? "上游报告（英文）" : "Upstream report"}</a>
+      <a href={run.workflowResults}>
+        {chinese ? "上游基准套件（英文）" : "Upstream benchmark suite"}
+      </a>
     </p>
   );
 }

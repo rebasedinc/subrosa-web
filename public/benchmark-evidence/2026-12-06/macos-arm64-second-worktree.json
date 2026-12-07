@@ -1,0 +1,34 @@
+{
+  "report_snapshot": "2026-12-06",
+  "source_snapshot": "df72a7c05ae0ea106bef9d2433dfc27df69a82a0",
+  "source_record": {
+    "path": "bench/baselines/benching-stage-20261206/daily/raw/macos/lab.jsonl",
+    "line": 102
+  },
+  "subrosa_revision": "3105a1514d5fd9afb15c5b4f0cf5f82b114fe0d2",
+  "workload": "ripgrep worktree 2 build",
+  "command": "cargo xtask lab worktree --runs 5",
+  "comparison": "cargo",
+  "samples": [
+    {
+      "cargo_wall_ns": 4625471000,
+      "subrosa_wall_ns": 82423583
+    },
+    {
+      "cargo_wall_ns": 4734817333,
+      "subrosa_wall_ns": 80672459
+    },
+    {
+      "cargo_wall_ns": 5621884625,
+      "subrosa_wall_ns": 83670750
+    },
+    {
+      "cargo_wall_ns": 5101008084,
+      "subrosa_wall_ns": 100501750
+    },
+    {
+      "cargo_wall_ns": 4849768708,
+      "subrosa_wall_ns": 91526000
+    }
+  ]
+}

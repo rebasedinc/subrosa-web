@@ -1,0 +1,18 @@
+{
+  "report_snapshot": "2026-12-06",
+  "source_snapshot": "df72a7c05ae0ea106bef9d2433dfc27df69a82a0",
+  "source_record": {
+    "path": "bench/baselines/benching-stage-20261206/quick/raw/windows/lab.jsonl",
+    "line": 19
+  },
+  "subrosa_revision": "7ebe0391ee4cdfd623be69e9ae77f80d0302060b",
+  "workload": "ripgrep worktree 2, first edit in a new worktree",
+  "command": "cargo xtask lab quick worktree",
+  "comparison": "cargo",
+  "samples": [
+    {
+      "cargo_wall_ns": 1376766300,
+      "subrosa_wall_ns": 2977970000
+    }
+  ]
+}
