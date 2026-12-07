@@ -39,6 +39,6 @@ Cloudflare Web Analytics uses automatic setup for the `subrosa.sh` hostname. Clo
 
 The publish workflow reads the public GitHub release without credentials. Both install pages stay pending until GitHub serves a stable release with four archives, their checksums and signatures, and both installers. The commands select that release and its exact commit. Each installer verifies its archive.
 
-The same run reads the guide index and benchmark tables from the release commit. The English and Chinese pages share the measurements. Each table retains its measured revision. To preview a reviewed candidate report locally, run `bun scripts/release-data.mjs ../subrosa/benchmarks/README.md`.
+The same run reads the guide index and benchmark tables from the release commit. It installs the signed Linux executable and runs `sr debug reference --site` for commands, diagnostics, configuration, environment variables, and manifest keys. It replaces the generated files and removes entries that the release retired. The English and Chinese pages share the measurements. Each table retains its measured revision. To preview a reviewed candidate report locally, run `bun scripts/release-data.mjs ../subrosa/benchmarks/README.md`.
 
 After publishing Subrosa, run `gh workflow run publish.yml --repo rebasedinc/subrosa-web --ref main` for an immediate refresh. The daily scheduled run also picks up public releases. The product repository needs no write credential for the website.

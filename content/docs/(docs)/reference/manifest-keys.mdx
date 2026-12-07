@@ -42,7 +42,7 @@ subrosa writes this page from the key tables of `subrosa.toml` (`sr debug refere
 | `discover` | The crate kinds that the directory conventions find: `lib`, `bin`, `test`, `bench`, `example`, and `build`. The default finds each kind. |
 | `test-layout` | `cargo` keeps one test crate for each file of `tests/`, as Cargo builds them. A legacy form (SR1018). Values: `cargo`. |
 | `version` | The version of the package. A package that publishes needs one. |
-| `publish` | The registries that the package publishes to. The default is an empty list: a private package. |
+| `publish` | Use true for any registry or a list for selected registries. The default is private. |
 | `edition` | The Rust edition of each crate of the package. The default is 2024. Values: `2015`, `2018`, `2021`, `2024`. |
 | `rust-version` | The oldest Rust release that the package supports. |
 | `license` | The SPDX license expression of the package. |

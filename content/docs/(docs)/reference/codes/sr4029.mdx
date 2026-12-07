@@ -2,4 +2,4 @@
 title: "SR4029: two packages under one dependency name"
 description: "two packages under one dependency name"
 ---
-A crate links one package under each dependency name. Two entries of one name apply on the target of the crate, and no one version satisfies both requirements. Cargo compiles both packages, and rustc then stops with E0464. subrosa stops before a compile. The message names the crate, the name, and both packages. Its note names the target, and the requirement and the condition of each entry. Entries of a member that apply together on a declared target, or everywhere under one condition, share a version, so `sr lock` reports them first. Give the entries one requirement, or conditions that never hold together.
+Two entries link different packages under one local name on the target of a crate. The diagnostic names both packages, the target, and the requirements. Give different packages different local names. For two versions of the same package, use a common requirement or conditions that cannot apply together. `sr lock` checks versions that must agree on a declared target or everywhere under one condition.

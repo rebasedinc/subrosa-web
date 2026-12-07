@@ -19,7 +19,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-          token: ${{ secrets.PAGES_PUBLISH_TOKEN || github.token }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .node-version
@@ -38,7 +38,30 @@ jobs:
           fi
       - run: bun install --frozen-lockfile
       - name: Read the public Subrosa release and its benchmark report
-        run: bun scripts/sync-release.mjs
+        id: release
+        run: |
+          bun scripts/sync-release.mjs
+          echo "tag=$(jq -r .tag content/release.json)" >> "$GITHUB_OUTPUT"
+      - name: Generate the CLI reference from the signed public release
+        if: steps.release.outputs.tag != ''
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          revision=$(jq -r .revision content/release.json)
+          product=https://github.com/rebasedinc/subrosa
+          source=https://raw.githubusercontent.com/rebasedinc/subrosa
+          directory=$(mktemp -d)
+          trap 'rm -rf -- "$directory"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 60 \
+            "$product/releases/download/$TAG/install.sh" --output "$directory/install.sh"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 60 \
+            "$source/$revision/installer/install.sh" --output "$directory/source.sh"
+          cmp "$directory/source.sh" "$directory/install.sh"
+          version=${TAG#subrosa-v}
+          SUBROSA_INSTALL="$directory/bin" sh "$directory/install.sh" "$version" "$revision"
+          sr="$directory/bin/sr"
+          test "$("$sr" --version)" = "subrosa $version ($revision)"
+          scripts/sync-reference.sh "$sr"
       - name: Sync Simplified Chinese docs
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -49,9 +72,13 @@ jobs:
       - run: bun run build
       - run: bun run check:links
       - name: Advance the Cloudflare Pages production branch
+        env:
+          GH_TOKEN: ${{ secrets.PAGES_PUBLISH_TOKEN || github.token }}
         run: |
           git add content/release.json content/benchmark-report.json content/docs-zh content/translation-manifest.json
+          reference='content/docs/(docs)/reference'
+          git add -A -- "$reference/commands" "$reference/codes" "$reference/configuration.mdx" "$reference/environment.mdx" "$reference/manifest-keys.mdx"
           if ! git diff --cached --quiet; then
             git commit -m 'Sync public release data and Simplified Chinese documentation'
           fi
-          git push origin HEAD:refs/heads/publish
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/publish
