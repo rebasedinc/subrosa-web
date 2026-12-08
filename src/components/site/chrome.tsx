@@ -9,7 +9,7 @@ import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const navLink =
-  "type-label inline-flex min-h-10.5 items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground";
+  "inline-flex min-h-10.5 items-center rounded-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground";
 
 const sections = [
   { slug: "", en: "Docs", zh: "文档" },
@@ -26,7 +26,7 @@ function SectionLinks({ locale, className }: { locale: SiteLocale; className?: s
       params={{ _splat: slug }}
       activeOptions={{ exact: slug !== "benchmarks" }}
       reloadDocument
-      className={cn(navLink, className)}
+      className={cn(navLink, "text-navigation", className)}
     >
       {labels[locale]}
     </Link>
@@ -59,7 +59,7 @@ function LanguageLink({ locale }: { locale: SiteLocale }) {
       href={href}
       lang={language}
       hrefLang={language}
-      className={cn(navLink, "min-h-11 whitespace-nowrap sm:mr-1")}
+      className={cn(navLink, "min-h-11 text-navigation whitespace-nowrap sm:mr-1")}
     >
       {next === "zh" ? "简体中文" : "English"}
     </a>
@@ -72,7 +72,7 @@ function InstallLink({ locale, className }: { locale: SiteLocale; className?: st
     <Link
       to={chinese ? "/zh/install" : "/install"}
       reloadDocument
-      className={buttonVariants({ size: "lg", className })}
+      className={cn(buttonVariants({ size: "lg" }), className)}
     >
       {chinese ? "安装" : "Install"}
     </Link>
@@ -104,7 +104,7 @@ function MobileNavigation({ locale }: { locale: SiteLocale }) {
 export function SiteHeader({ locale }: { locale: SiteLocale }) {
   const isChinese = locale === "zh";
   return (
-    <header className="page-gutter shrink-0 [--label-font-size:0.9375rem]">
+    <header className="page-gutter shrink-0">
       <nav
         aria-label={isChinese ? "主导航" : "Primary"}
         className="grid min-h-14 grid-cols-[1fr_auto] items-center gap-x-4 sm:grid-cols-[auto_1fr_auto] sm:gap-x-6"
@@ -142,7 +142,7 @@ export function SiteHeader({ locale }: { locale: SiteLocale }) {
 export function SiteFooter({ locale }: { locale: SiteLocale }) {
   const isChinese = locale === "zh";
   return (
-    <footer className="page-gutter flex min-h-14 shrink-0 flex-col items-center justify-between gap-x-6 border-t border-border pt-1.5 pb-3 [--label-font-size:0.75rem] sm:flex-row-reverse sm:flex-wrap sm:pb-1.5 sm:[--label-font-size:0.8125rem]">
+    <footer className="page-gutter flex min-h-14 shrink-0 flex-col items-center justify-between gap-x-6 border-t border-border pt-1.5 pb-3 text-xs sm:flex-row-reverse sm:flex-wrap sm:pb-1.5 sm:text-label">
       <nav
         aria-label={isChinese ? "法律信息" : "Legal"}
         className="flex items-center gap-3 sm:gap-5"
@@ -159,7 +159,7 @@ export function SiteFooter({ locale }: { locale: SiteLocale }) {
           {isChinese ? "隐私（英文）" : "Privacy"}
         </Link>
       </nav>
-      <p className="text-center text-xs text-muted-foreground sm:text-[0.8125rem]">
+      <p className="text-center text-muted-foreground">
         © 2026 {site.publisher} {isChinese ? "保留所有权利。" : "All Rights Reserved."}
       </p>
     </footer>
