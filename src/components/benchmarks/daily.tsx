@@ -80,7 +80,10 @@ export function DailyBenchmarks() {
     <section>
       <p>
         {report.date} UTC · {zh ? "测量版本" : "Measured revision"}{" "}
-        <code>{report.revision.slice(0, 12)}</code>
+        <code>{report.revision.slice(0, 12)}</code> ·{" "}
+        <a href="/benchmark-data.json" download>
+          {zh ? "下载图表数据（JSON）" : "Download chart data (JSON)"}
+        </a>
       </p>
       <p>
         {zh

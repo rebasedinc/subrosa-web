@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BenchmarkDataDotjsonRouteImport } from './routes/benchmark-data[.]json'
 import { Route as BenchmarksRouteImport } from './routes/benchmarks'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
@@ -28,6 +29,11 @@ import { Route as ZhDocsSplatRouteImport } from './routes/zh/docs/$'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BenchmarkDataDotjsonRoute = BenchmarkDataDotjsonRouteImport.update({
+  id: '/benchmark-data.json',
+  path: '/benchmark-data.json',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BenchmarksRoute = BenchmarksRouteImport.update({
@@ -103,6 +109,7 @@ const ZhDocsSplatRoute = ZhDocsSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/benchmark-data.json': typeof BenchmarkDataDotjsonRoute
   '/benchmarks': typeof BenchmarksRoute
   '/install': typeof InstallRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/benchmark-data.json': typeof BenchmarkDataDotjsonRoute
   '/benchmarks': typeof BenchmarksRoute
   '/install': typeof InstallRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -138,6 +146,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/benchmark-data.json': typeof BenchmarkDataDotjsonRoute
   '/benchmarks': typeof BenchmarksRoute
   '/install': typeof InstallRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/benchmark-data.json'
     | '/benchmarks'
     | '/install'
     | '/llms.txt'
@@ -174,6 +184,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/benchmark-data.json'
     | '/benchmarks'
     | '/install'
     | '/llms.txt'
@@ -191,6 +202,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/benchmark-data.json'
     | '/benchmarks'
     | '/install'
     | '/llms.txt'
@@ -209,6 +221,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BenchmarkDataDotjsonRoute: typeof BenchmarkDataDotjsonRoute
   BenchmarksRoute: typeof BenchmarksRoute
   InstallRoute: typeof InstallRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
@@ -232,6 +245,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/benchmark-data.json': {
+      id: '/benchmark-data.json'
+      path: '/benchmark-data.json'
+      fullPath: '/benchmark-data.json'
+      preLoaderRoute: typeof BenchmarkDataDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/benchmarks': {
@@ -337,6 +357,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BenchmarkDataDotjsonRoute: BenchmarkDataDotjsonRoute,
   BenchmarksRoute: BenchmarksRoute,
   InstallRoute: InstallRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,

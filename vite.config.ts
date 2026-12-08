@@ -33,6 +33,7 @@ export default defineConfig({
         { path: "/terms", sitemap: { exclude: true } },
         { path: "/privacy", sitemap: { exclude: true } },
         { path: "/llms.txt" },
+        { path: "/benchmark-data.json", sitemap: { exclude: true } },
         ...markdownPages.map((path) => ({
           path: `/docs-text/${path}.md`,
           sitemap: { exclude: true },
