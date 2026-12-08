@@ -1817,5 +1817,34 @@
         "download": 13.35
       }
     ]
-  }
+  },
+  "hero": [],
+  "retainedWorktrees": [
+    {
+      "host": "macOS Arm64",
+      "pairs": 5,
+      "mediansMs": {
+        "subrosa": 81,
+        "cargo": 4697,
+        "sccache": 3553
+      },
+      "firstEdit": {
+        "cargo": 606,
+        "subrosa": 1310
+      }
+    },
+    {
+      "host": "Linux Arm64",
+      "pairs": 5,
+      "mediansMs": {
+        "subrosa": 59,
+        "cargo": 7859,
+        "sccache": 5525
+      },
+      "firstEdit": {
+        "cargo": 1175,
+        "subrosa": 2031
+      }
+    }
+  ]
 }

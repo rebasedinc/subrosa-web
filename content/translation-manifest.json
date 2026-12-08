@@ -15,7 +15,7 @@
     "benchmarks/linux-arm64.mdx": "d76e33e4a48a6522685c5b88115994658b233eb31b6bbc00b42838c9339bd9fd",
     "benchmarks/linux-x64.mdx": "a3bcf71263fe51908a8c043884ed6f044f9b7334992f574658dfade4c7427332",
     "benchmarks/macos-arm64.mdx": "1433887142fd3397ccd4fdaf20a769a416a773aeca7a58bfae56f9579b982905",
-    "benchmarks/methodology.mdx": "ec66ca0d2cdc00fd8480f258a1ecf89ca3a730306f94ee3257fd1fbbcf8f29a2",
+    "benchmarks/methodology.mdx": "d537f2e366b1510e2b5cd27fd2a304aafd20f994525fac7bd97a22fe2bbc7b30",
     "benchmarks/windows-x64.mdx": "24da2697f3410a572e4f2147b159431e38063e163f050560d4f1955e80430427",
     "guides/agents.mdx": "2e43dda6b09c66ea634b8c017110cbb51c535f5b655355cbc3a16793834327ba",
     "guides/async-builds.mdx": "059d8f14c190ced055b5d53a32a6b15c6260973a0910d9c364130f856550e1d0",

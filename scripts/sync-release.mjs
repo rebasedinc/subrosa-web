@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { qualifiedHeroBenchmarks } from "../src/lib/hero-benchmark-results.ts";
 import { benchmarkReport, save } from "./release-data.mjs";
 
 const repository = "rebasedinc/subrosa";
@@ -72,9 +73,22 @@ export async function publishedRelease(request = fetch) {
   const guides = [...paths]
     .filter((path) => /^docs\/guides\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.md$/.test(path))
     .sort();
+  const [supplemental, hero] = await Promise.all([
+    paths.has("benchmarks/additional/README.md")
+      ? read(`${base}/additional/README.md`).then((result) => result.text())
+      : "",
+    paths.has("benchmarks/hero.json")
+      ? read(`${base}/hero.json`).then((result) => result.json())
+      : [],
+  ]);
+  const qualified = qualifiedHeroBenchmarks(hero, revision);
+  for (const { reproduce } of qualified) {
+    if (!paths.has(reproduce.split("#")[0]))
+      throw new Error(`Missing benchmark instructions: ${reproduce}`);
+  }
   return {
     release: { tag, revision, guides },
-    benchmarks: benchmarkReport(markdown, resolution, distribution),
+    benchmarks: benchmarkReport(markdown, resolution, distribution, supplemental, qualified),
   };
 }
 

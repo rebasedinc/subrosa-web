@@ -101,7 +101,47 @@ function distributionReport(markdown) {
   return { revision: revision[1], sizes };
 }
 
-export function benchmarkReport(markdown, resolution, distribution) {
+function retainedWorktrees(markdown) {
+  const results = [];
+  let host;
+  for (const node of parser.parse(markdown).children) {
+    if (node.type === "heading" && node.depth === 2) {
+      const title = toString(node);
+      host = title === "macOS Arm64" || title === "Linux Arm64" ? title : undefined;
+    }
+    if (!host || node.type !== "table") continue;
+    const rows = node.children.map((row) => row.children.map((cell) => toString(cell)));
+    const timings = (measurement, tool) => {
+      const row = rows.find(([name, against]) => name === measurement && against === tool);
+      if (!row) return;
+      const ms = row[3]?.split(" / ").map((value) => Math.round(Number(value) * 1000));
+      const pairs = Number(row[2]);
+      if (
+        ms?.length !== 2 ||
+        ms.some((value) => !Number.isFinite(value) || value <= 0) ||
+        !Number.isSafeInteger(pairs) ||
+        pairs < 5
+      )
+        return;
+      return { pairs, baseline: ms[0], subrosa: ms[1] };
+    };
+    const cargo = timings("ripgrep worktree 2 build", "cargo");
+    const sccache = timings("ripgrep worktree 2 build", "cargo+sccache");
+    const firstEdit = timings("ripgrep worktree 2, first edit in a new worktree", "cargo");
+    if (cargo && sccache && cargo.pairs === sccache.pairs && cargo.subrosa === sccache.subrosa) {
+      results.push({
+        host,
+        pairs: cargo.pairs,
+        mediansMs: { subrosa: cargo.subrosa, cargo: cargo.baseline, sccache: sccache.baseline },
+        firstEdit: firstEdit ? { cargo: firstEdit.baseline, subrosa: firstEdit.subrosa } : null,
+      });
+      host = undefined;
+    }
+  }
+  return results;
+}
+
+export function benchmarkReport(markdown, resolution, distribution, supplemental = "", hero = []) {
   const revision = /Daily workflow revision `([a-f0-9]{40})` on ([^\n]+?) UTC\./.exec(markdown);
   if (!revision) throw new Error("Missing daily benchmark revision or date");
   const platforms = [];
@@ -146,6 +186,8 @@ export function benchmarkReport(markdown, resolution, distribution) {
     platforms,
     resolution: resolutionReport(resolution),
     distribution: distributionReport(distribution),
+    hero,
+    retainedWorktrees: retainedWorktrees(supplemental),
   };
 }
 
@@ -159,6 +201,12 @@ if (import.meta.main) {
       await readFile(process.argv[2], "utf8"),
       await readFile(join(dirname(process.argv[2]), "resolution/README.md"), "utf8"),
       await readFile(join(dirname(process.argv[2]), "release/README.md"), "utf8"),
+      await readFile(join(dirname(process.argv[2]), "additional/README.md"), "utf8").catch(
+        (error) => {
+          if (error.code === "ENOENT") return "";
+          throw error;
+        },
+      ),
     ),
   );
 }

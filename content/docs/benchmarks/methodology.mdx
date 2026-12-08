@@ -5,6 +5,26 @@ description: Reproduce the Subrosa vs Cargo benchmarks and read the results.
 
 import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
+## Homepage benchmark protocols
+
+Each comparison uses one host, pinned project sources and toolchains, and the same build profile, features, job budget, and correctness checks for every tool. Pin compiler-cache settings and record the filesystem and runner image. Alternate or randomize the tool order. Collect at least five paired trials per host, with ten preferred, and publish the individual samples and variation. The card reports retained evidence until a four-way comparison qualifies. Report failures and unsupported configurations with the raw results.
+
+### New worktree [#hero-worktrees]
+
+**ripgrep 15.2.0**. Build one checkout, then time the same revision in a second worktree with an empty target directory. Warm eligible storage for each configuration using the first checkout. Compare Subrosa with stock Cargo, Cargo + sccache, and Cargo + Kache. Include the cost of materializing reusable outputs. Record [Kache’s executable caching setting](https://ninja.kunobi.com/docs/kache/getting-started/quick-start) explicitly on Windows. Run a first-edit control separately. The retained measurements can be reproduced with `cargo xtask lab worktree --runs 5`; use the [daily workflow method](#daily-workflows) for single-pair results.
+
+### Parallel builds [#hero-parallel]
+
+**Tokio 1.53.1**. Apply five distinct source edits to five worktrees from the same revision. Start all five builds together and verify the output for each edit. Compare Subrosa with Cargo using separate targets, Cargo using a shared target, and Mitts. Tune global scheduling within the same CPU and memory budget. Record makespan, aggregate CPU time, peak memory, and allocated disk. The existing [ripgrep concurrency results](#five-concurrent-builds) measure an earlier workload.
+
+### Test reuse [#hero-tests]
+
+**rustls 0.23.48**. Pin the crypto provider and an equivalent test inventory across Subrosa, Cargo test, Nextest, and Cargo + Kache + Nextest. Run the suite, make a representative edit, then time validation. Record fresh executions, reused passes, and compiler invocations. Independently execute the selected inventory fresh and compare its outcomes. Deliberately change a test input and check that its earlier pass is invalidated. Measure forced fresh execution separately and report doctest coverage explicitly.
+
+### CI [#hero-ci]
+
+**Nushell 0.117.0**. Execute a fixed inventory of required checks and tests across eight shards on fresh runners per platform. Compare Subrosa bundles and verified assignments with a Cargo matrix, a Cargo matrix with Rust Cache, and [one Nextest archive distributed across shards](https://www.nexte.st/docs/ci-features/archiving/). Record total runner-minutes including setup, artifact transfer, and verification. Publish end-to-end latency and transferred bytes alongside runner-minutes. Run every required test and use the same cache-preparation policy.
+
 ## Reproduce a daily workflow [#daily-workflows]
 
 Use the [host measurements](/docs/benchmarks#exact-measurements) and [chart data](/benchmark-data.json) to match the measured revision, operating system, CPU allocation, workload, and comparison tool. Use the corresponding Subrosa source and match the benchmark conditions. Use Git Bash on Windows. Run workflows in sequence on each host.

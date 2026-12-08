@@ -1,6 +1,10 @@
 import { guideBody } from "./sync-guides.mjs";
 import { expect, test } from "bun:test";
 import { publishedRelease } from "./sync-release.mjs";
+import {
+  benchmarkProjectRevisions,
+  qualifiedHeroBenchmarks,
+} from "../src/lib/hero-benchmark-results.ts";
 
 const tag = "subrosa-v0.1.0";
 const revision = "1".repeat(40);
@@ -152,4 +156,26 @@ test("released guides preserve command examples and link to the reviewed source 
   expect(body).toContain("](/docs/install)");
   expect(body).toContain(`https://github.com/rebasedinc/subrosa/blob/${revision}/Cargo.toml`);
   expect(body).toContain("```sh\nsr import --check\n```");
+});
+
+test("hero results require the pinned project, signed release, and four qualified comparisons", () => {
+  const run = {
+    workflow: "worktrees",
+    platform: "linux-arm64",
+    projectRevision: benchmarkProjectRevisions.worktrees,
+    subrosaRevision: revision,
+    trials: 5,
+    verified: true,
+    reproduce: "benches/README.md#quick-daily-benchmarks",
+    mediansMs: { subrosa: 60, cargo: 5480, sccache: 3900, kache: 3000 },
+  };
+  expect(qualifiedHeroBenchmarks([run], revision)).toEqual([run]);
+  expect(() => qualifiedHeroBenchmarks([run, run], revision)).toThrow("Invalid hero benchmark");
+  expect(() => qualifiedHeroBenchmarks([run], "2".repeat(40))).toThrow("Invalid hero benchmark");
+  expect(() => qualifiedHeroBenchmarks([{ ...run, verified: false }], revision)).toThrow(
+    "Invalid hero benchmark",
+  );
+  expect(() =>
+    qualifiedHeroBenchmarks([{ ...run, mediansMs: { ...run.mediansMs, kache: 0 } }], revision),
+  ).toThrow("Expected four positive medians");
 });

@@ -6,9 +6,38 @@ import { buttonVariants } from "@/components/ui/button";
 import release from "../../../content/release.json";
 import { site } from "@/lib/site";
 
-export function Installer({ chinese = false }: { chinese?: boolean }) {
+export function InstallCommands({ chinese = false }: { chinese?: boolean }) {
+  if (!release.tag) return null;
   const version = release.tag.replace(/^subrosa-v/, "");
   const download = `${site.repo}/releases/download/${release.tag}`;
+  return (
+    <Tabs className="w-full min-w-0" defaultValue="unix">
+      <TabsList aria-label={chinese ? "选择操作系统" : "Choose an operating system"}>
+        <TabsTrigger className="px-3" value="unix">
+          macOS / Linux
+        </TabsTrigger>
+        <TabsTrigger className="px-3" value="windows">
+          Windows PowerShell
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="unix">
+        <CommandBlock
+          chinese={chinese}
+          command={`curl -fsSL ${download}/install.sh | sh -s -- ${version} ${release.revision}`}
+        />
+      </TabsContent>
+      <TabsContent value="windows">
+        <CommandBlock
+          chinese={chinese}
+          command={`& ([scriptblock]::Create((irm ${download}/install.ps1))) ${version} ${release.revision}`}
+        />
+      </TabsContent>
+    </Tabs>
+  );
+}
+
+export function Installer({ chinese = false }: { chinese?: boolean }) {
+  const version = release.tag.replace(/^subrosa-v/, "");
   const guide = chinese ? "/zh/docs/install" : "/docs/install";
   return (
     <SitePage title={chinese ? "安装 Subrosa" : "Install Subrosa"}>
@@ -22,28 +51,7 @@ export function Installer({ chinese = false }: { chinese?: boolean }) {
           <a className="underline" href={`${site.repo}/releases/tag/${release.tag}`}>
             {chinese ? "发行版本" : "Release"} {version}
           </a>
-          <Tabs className="w-full min-w-0" defaultValue="unix">
-            <TabsList aria-label={chinese ? "选择操作系统" : "Choose an operating system"}>
-              <TabsTrigger className="px-3" value="unix">
-                macOS / Linux
-              </TabsTrigger>
-              <TabsTrigger className="px-3" value="windows">
-                Windows PowerShell
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="unix">
-              <CommandBlock
-                chinese={chinese}
-                command={`curl -fsSL ${download}/install.sh | sh -s -- ${version} ${release.revision}`}
-              />
-            </TabsContent>
-            <TabsContent value="windows">
-              <CommandBlock
-                chinese={chinese}
-                command={`& ([scriptblock]::Create((irm ${download}/install.ps1))) ${version} ${release.revision}`}
-              />
-            </TabsContent>
-          </Tabs>
+          <InstallCommands chinese={chinese} />
           <p>
             {chinese
               ? "安装程序会校验签名和校验和。运行 "
