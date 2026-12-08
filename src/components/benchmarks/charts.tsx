@@ -8,11 +8,11 @@ import type { BenchmarkRun } from "@/lib/benchmark-runs/types";
 const pairedSeries = {
   subrosa: {
     label: "Subrosa",
-    colors: { light: ["var(--brand-blue)"], dark: ["var(--brand-blue)"] },
+    colors: { light: ["var(--chart-1)"], dark: ["var(--chart-1)"] },
   },
   cargo: {
     label: "Cargo",
-    colors: { light: ["var(--brand-deep)"], dark: ["var(--brand-ice)"] },
+    colors: { light: ["var(--chart-cargo)"], dark: ["var(--chart-cargo)"] },
   },
 } satisfies ChartConfig;
 
@@ -186,7 +186,7 @@ function ComparisonChart({
                 <span
                   aria-hidden="true"
                   className="size-2.5 rounded-xs"
-                  style={{ backgroundColor: entry.colors.dark[0] }}
+                  style={{ backgroundColor: entry.colors.light[0] }}
                 />
                 {entry.label}
               </span>
