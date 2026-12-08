@@ -54,15 +54,17 @@ function SiteDocument({ children }: { children: ReactNode }) {
           </Fragment>
         ))}
       </head>
-      <body className="flex min-h-svh flex-col">
+      <body>
         {/* Dark only: the theme is fixed on <html>, so next-themes and the toggle stay off. */}
         <RootProvider
           theme={{ enabled: false }}
           i18n={{ locale, translations: locale === "zh" ? chineseUi : undefined }}
           search={{ SearchDialog: DocsSearchDialog, preload: false }}
         >
-          <SiteHeader locale={locale} />
-          {children}
+          <div className="flex min-h-svh flex-col">
+            <SiteHeader locale={locale} />
+            {children}
+          </div>
           <SiteFooter locale={locale} />
         </RootProvider>
         <Scripts />

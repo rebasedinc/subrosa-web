@@ -39,15 +39,7 @@ function SectionLinks({ locale, className }: { locale: SiteLocale; className: st
 
 const languageNames = { en: "English", zh: "简体中文" } as const;
 
-function LanguageLinks({
-  locale,
-  className,
-  showCheck = false,
-}: {
-  locale: SiteLocale;
-  className: string;
-  showCheck?: boolean;
-}) {
+function LanguageLinks({ locale }: { locale: SiteLocale }) {
   const next = locale === "zh" ? "en" : "zh";
   const { currentHref, alternateHref } = useRouterState({
     select: ({ location, matches }) => {
@@ -78,10 +70,10 @@ function LanguageLinks({
         lang={languageTags[language]}
         hrefLang={languageTags[language]}
         aria-current={current ? "true" : undefined}
-        className={className}
+        className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "justify-between")}
       >
         {languageNames[language]}
-        {showCheck && current && <Check data-icon="inline-end" aria-hidden />}
+        {current && <Check data-icon="inline-end" aria-hidden />}
       </a>
     );
   });
@@ -98,11 +90,7 @@ function LanguageSwitcher({ locale }: { locale: SiteLocale }) {
         <Globe aria-hidden />
       </PopoverTrigger>
       <PopoverContent align="end" aria-label={chinese ? "语言" : "Language"} className="w-40 gap-1">
-        <LanguageLinks
-          locale={locale}
-          showCheck
-          className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "justify-between")}
-        />
+        <LanguageLinks locale={locale} />
       </PopoverContent>
     </Popover>
   );
@@ -161,7 +149,7 @@ export function SiteHeader({ locale }: { locale: SiteLocale }) {
     <header className="page-gutter shrink-0">
       <nav
         aria-label={isChinese ? "主导航" : "Primary"}
-        className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 lg:min-h-18"
+        className="mx-auto flex min-h-16 max-w-(--breakpoint-2xl) items-center justify-between gap-4 lg:min-h-18"
       >
         <HomeLink locale={locale} className="h-6.5 lg:h-8" />
         <div className="flex items-center gap-1 md:gap-5 lg:gap-7">
@@ -207,50 +195,39 @@ function FooterGroup({ title, children }: { title: string; children: ReactNode }
 export function SiteFooter({ locale }: { locale: SiteLocale }) {
   const isChinese = locale === "zh";
   return (
-    <footer className="shrink-0">
+    <footer>
       <Separator aria-hidden />
       <div className="page-gutter">
-        <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 pt-8 pb-6 md:flex-row md:items-end md:justify-between md:gap-12 md:pt-12 md:pb-8">
+        <div className="mx-auto grid max-w-(--breakpoint-2xl) items-start justify-items-start gap-y-8 pt-8 pb-6 md:grid-cols-[1fr_auto] md:gap-x-12 md:pt-12 md:pb-8">
           <HomeLink locale={locale} className="h-8 md:h-10" />
-          <div className="flex w-full flex-col gap-6 md:w-auto md:gap-10">
-            <nav
-              aria-label={isChinese ? "页脚导航" : "Footer navigation"}
-              className="grid grid-cols-3 gap-3 text-sm sm:gap-10 md:text-base lg:gap-16"
-            >
-              <FooterGroup title={isChinese ? "浏览" : "Explore"}>
-                <SectionLinks locale={locale} className={footerLink} />
-              </FooterGroup>
-              <FooterGroup title={isChinese ? "项目" : "Project"}>
-                <a href={site.repo} className={footerLink}>
-                  GitHub
-                </a>
-                <InstallLink locale={locale} className={footerLink} />
-              </FooterGroup>
-              <FooterGroup title={isChinese ? "公司" : "Company"}>
-                <Link to="/privacy" hrefLang="en" className={footerLink}>
-                  {isChinese ? "隐私（英文）" : "Privacy"}
-                </Link>
-                <Link to="/terms" hrefLang="en" className={footerLink}>
-                  {isChinese ? "条款（英文）" : "Terms"}
-                </Link>
-                <a href="https://www.rebasedinc.com/contact" className={footerLink}>
-                  {isChinese ? "联系" : "Contact"}
-                </a>
-              </FooterGroup>
-            </nav>
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-xs text-muted-foreground sm:text-sm md:justify-start">
-              <nav
-                aria-label={isChinese ? "页脚语言" : "Footer languages"}
-                className="flex items-center gap-3"
-              >
-                <Globe aria-hidden className="size-4" />
-                <LanguageLinks locale={locale} className={footerLink} />
-              </nav>
-              <p className="text-center md:text-left">
-                © 2026 {site.publisher} {isChinese ? "保留所有权利。" : "All Rights Reserved."}
-              </p>
-            </div>
-          </div>
+          <nav
+            aria-label={isChinese ? "页脚导航" : "Footer navigation"}
+            className="grid w-full grid-cols-3 gap-3 text-sm sm:gap-10 md:w-auto md:text-base lg:gap-16"
+          >
+            <FooterGroup title={isChinese ? "浏览" : "Explore"}>
+              <SectionLinks locale={locale} className={footerLink} />
+            </FooterGroup>
+            <FooterGroup title={isChinese ? "项目" : "Project"}>
+              <a href={site.repo} className={footerLink}>
+                GitHub
+              </a>
+              <InstallLink locale={locale} className={footerLink} />
+            </FooterGroup>
+            <FooterGroup title={isChinese ? "公司" : "Company"}>
+              <Link to="/privacy" hrefLang="en" className={footerLink}>
+                {isChinese ? "隐私（英文）" : "Privacy"}
+              </Link>
+              <Link to="/terms" hrefLang="en" className={footerLink}>
+                {isChinese ? "条款（英文）" : "Terms"}
+              </Link>
+              <a href="https://www.rebasedinc.com/contact" className={footerLink}>
+                {isChinese ? "联系" : "Contact"}
+              </a>
+            </FooterGroup>
+          </nav>
+          <p className="text-xs text-muted-foreground sm:text-sm">
+            © 2026 {site.publisher} {isChinese ? "保留所有权利。" : "All Rights Reserved."}
+          </p>
         </div>
       </div>
     </footer>
