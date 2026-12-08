@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import { getSlugs } from "fumadocs-core/source";
 import mdx from "fumadocs-mdx/vite";
 import { defineConfig } from "vite";
+import { markdownPages } from "./src/lib/markdown-pages.ts";
 import { site } from "./src/lib/site.ts";
 
 const docsPages = [
@@ -25,11 +26,17 @@ export default defineConfig({
       pages: [
         { path: "/" },
         { path: "/zh" },
+        { path: "/why" },
+        { path: "/zh/why" },
         { path: "/zh/install", sitemap: { exclude: true } },
         { path: "/install", sitemap: { exclude: true } },
         { path: "/terms", sitemap: { exclude: true } },
         { path: "/privacy", sitemap: { exclude: true } },
         { path: "/llms.txt" },
+        ...markdownPages.map((path) => ({
+          path: `/docs-text/${path}.md`,
+          sitemap: { exclude: true },
+        })),
         { path: "/search-index.json", sitemap: { exclude: true } },
         { path: "/zh/search-index.json", sitemap: { exclude: true } },
         ...docsPages,

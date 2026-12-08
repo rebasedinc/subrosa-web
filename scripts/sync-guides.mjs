@@ -26,6 +26,17 @@ const pages = {
   ),
 };
 
+// These pages are maintained around website entry points and translated alongside them.
+const websiteGuides = new Set([
+  "first-steps.md",
+  "agent-workflows.md",
+  "ci.md",
+  "containers.md",
+  "editors.md",
+  "migrate.md",
+  "parallel-work.md",
+]);
+
 const parse = unified().use(remarkParse).use(remarkGfm);
 const mdx = unified().use(remarkStringify).use(remarkGfm).use(remarkMdx);
 
@@ -61,6 +72,7 @@ export function guideBody(markdown, name, revision) {
 export async function syncGuides(revision, readGuide) {
   if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error("Expected the full release revision");
   for (const [name, page] of Object.entries(pages)) {
+    if (websiteGuides.has(name)) continue;
     const target = join("content/docs", page + ".mdx");
     const current = await readFile(target, "utf8");
     const header = current.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/);

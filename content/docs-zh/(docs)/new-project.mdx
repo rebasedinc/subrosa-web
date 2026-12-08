@@ -1,0 +1,15 @@
+---
+title: 创建新项目
+description: 使用原生 Subrosa 清单创建并构建 Rust 包。
+---
+
+[安装 Subrosa](/docs/install)，然后在新目录中创建一个包。
+
+```sh
+sr new hello
+cd hello
+sr build
+sr test
+```
+
+打开 `subrosa.toml` 查看包的设置。参考[清单指南](/docs/guides/manifest)添加工作区成员、功能和项目策略。如果你已有 Cargo 项目，请先阅读[快速入门](/docs/quickstart)。

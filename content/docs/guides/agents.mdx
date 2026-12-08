@@ -3,6 +3,25 @@ title: Agents
 description: Run sr from an agent and read its results.
 ---
 
+## Add this to your AGENTS.md [#project-instructions]
+
+Copy these instructions into your repository and adapt them to your project. A [Markdown copy](/docs-text/guides/agents.md) is available for tools.
+
+```markdown
+## Rust development
+
+- Use sr check for compiler feedback, sr build for artifacts, and sr test for tests.
+- Use sr --format json test for structured test results. Check the exit code.
+- Use sr why rebuild <crate> to investigate rebuilds and sr explain <code> for diagnostics.
+- Run independent commands concurrently. Share the store across terminals and worktrees.
+- In a Cargo workspace, get approval before importing or rewriting manifests.
+- Preserve the project's CI checks and use Cargo for unsupported operations.
+- Follow the project's test-reuse policy. For correctness-sensitive checks, disable reuse
+  or verify reused passes when required.
+```
+
+Read [Parallel work](/docs/guides/parallel-work) for resource waits and workspace write locks.
+
 Use `--format json`. Each command writes one JSON object per line to standard output. Check the exit code too: a build failure can stop a command before any record of its results.
 
 ## Import a project

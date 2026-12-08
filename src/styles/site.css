@@ -190,6 +190,12 @@
   --color-fd-ring: var(--sidebar-ring);
 }
 
+#nd-docs-layout {
+  width: 100%;
+  max-width: calc(var(--breakpoint-2xl) + 2 * var(--page-gutter));
+  margin-inline: auto;
+}
+
 #nd-page .prose > :where(p, ul, ol, dl, blockquote) {
   max-inline-size: 70ch;
 }

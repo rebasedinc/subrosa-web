@@ -3,6 +3,27 @@ title: 并行工作
 description: 在多个工作树和分支之间复用同一个共享存储。
 ---
 
+## 三个终端同时工作 [#several-commands-at-once]
+
+在同一工作区中打开三个终端，各运行一个命令。每个命令都可以独立推进。
+
+```sh
+# 终端 1
+sr build
+```
+
+```sh
+# 终端 2
+sr check
+```
+
+```sh
+# 终端 3
+sr test
+```
+
+同一台机器上的命令共享 CPU 和内存调度。资源不足时，`SR5029` 说明等待原因。修改工作区的命令（如 `sr import`）仍须等待工作区写锁（`SR5048`）。`SUBROSA_ADMISSION` 可指定另一个调度目录。
+
 同一台机器上的所有工作树和项目共用一个存储。`sr` 验证编译器、配置和输入后，便可以复用产物。运行 `sr store stats` 可查看存储的使用情况。
 
 ## 使用第二个工作树 [#a-second-worktree]
@@ -27,10 +48,6 @@ $ git switch main
 $ sr build
 Finished dev in 36ms · 0 compiled, 3 reused
 ```
-
-## 同时运行多个命令 [#several-commands-at-once]
-
-多个命令和自动化代理可在同一个或不同的工作树中运行。它们通过同一个本机服务申请 CPU 和内存，避免资源过载。等待时会报告原因（`SR5029`）。`sr import` 等会写入工作区的命令需要等待工作区锁（`SR5048`）。可用 `SUBROSA_ADMISSION` 指定另一个资源调度目录。
 
 ## 限制 [#limits]
 

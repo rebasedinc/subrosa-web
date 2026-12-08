@@ -66,6 +66,9 @@ export function DailyBenchmarks() {
   const disk = zh
     ? ["磁盘用量", "对比工具", "逻辑大小（MiB）", "分配大小（MiB）"]
     : ["Worktree disk use", "Comparison tool", "Logical size (MiB)", "Allocated size (MiB)"];
+  const hardware = zh
+    ? ["系统", "硬件", "逻辑 CPU 数", "内存", "测试所用 CPU"]
+    : ["Host", "Hardware", "Logical CPUs", "Installed memory", "Benchmark CPU allocation"];
   const reports = [
     ["README.md", zh ? "测量方法与原始记录" : "Methods and raw samples"],
     ["resolution", zh ? "crates.io 解析率" : "crates.io resolution"],
@@ -75,7 +78,6 @@ export function DailyBenchmarks() {
   ];
   return (
     <section>
-      <h2>{zh ? "每日工作流基准测试" : "Daily workflow benchmarks"}</h2>
       <p>
         {report.date} UTC · {zh ? "测量版本" : "Measured revision"}{" "}
         <code>{report.revision.slice(0, 12)}</code>
@@ -85,9 +87,13 @@ export function DailyBenchmarks() {
           ? "每组数据依次列出对比工具和 Subrosa。设备写入量是整台主机的计数。单次配对仅代表一次观测。"
           : "Each pair lists the comparison tool first and Subrosa second. Device writes cover the whole host. A single pair is one observation."}
       </p>
+      {report.machines.length > 0 && <Measurements labels={hardware} rows={report.machines} />}
       {report.platforms.map((host) => (
-        <details key={host.name}>
-          <summary>{host.name}</summary>
+        <details
+          key={host.name}
+          className="not-prose my-2 max-w-full min-w-0 rounded-lg border border-border px-3"
+        >
+          <summary className="cursor-pointer py-2.5 text-sm font-medium">{host.name}</summary>
           <Measurements labels={columns} rows={host.samples} />
           <Measurements labels={disk} rows={host.disk} />
         </details>
@@ -105,7 +111,6 @@ export function DailyBenchmarks() {
           ))}
         </ul>
       )}
-      <h2>{zh ? "历史对比报告" : "Historical comparison report"}</h2>
     </section>
   );
 }

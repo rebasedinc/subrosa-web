@@ -1,6 +1,24 @@
 {
   "revision": "3530ef3a32b8cc5a63eb60fef1498a561a46b0d8",
   "date": "December 7, 2026",
+  "machines": [
+    ["macOS 27.2.1 Arm64", "Apple M1 Pro", "10", "16 GiB", "Host scheduler"],
+    [
+      "Linux x64 (Ubuntu 24.04, glibc 2.39)",
+      "c8i.8xlarge, Xeon 6975P-C",
+      "32",
+      "64 GiB",
+      "CPUs 2–7"
+    ],
+    [
+      "Linux Arm64 (Ubuntu 24.04, glibc 2.39)",
+      "r8g.4xlarge, Neoverse V2",
+      "16",
+      "128 GiB",
+      "CPUs 2–7"
+    ],
+    ["Windows Server 2025 x64", "c8i.2xlarge", "8", "16 GiB", "Host scheduler"]
+  ],
   "platforms": [
     {
       "name": "macOS Arm64",
@@ -1746,5 +1764,58 @@
       ],
       "disk": [["ripgrep worktree workload, bytes", "cargo", "434.5 / 478.1", "439.1 / 483.8"]]
     }
-  ]
+  ],
+  "resolution": {
+    "revision": "3530ef3a32b8cc5a63eb60fef1498a561a46b0d8",
+    "index": "fe6b83c18e59e99352af20e4160fd7779fb577f7",
+    "completed": {
+      "count": 391462,
+      "total": 391462
+    },
+    "subrosa": {
+      "count": 387555,
+      "total": 391462
+    },
+    "cargo": {
+      "count": 387545,
+      "total": 391462
+    },
+    "joint": {
+      "count": 387507,
+      "total": 387545
+    },
+    "exact": {
+      "count": 310330,
+      "total": 387507
+    }
+  },
+  "distribution": {
+    "revision": "ba27fda6ad1478e3b4aca5b95e0a1c93092f9a77",
+    "sizes": [
+      {
+        "name": "macOS Arm64",
+        "subrosa": 21.2,
+        "cargo": 30.51,
+        "download": 10.11
+      },
+      {
+        "name": "Linux x64",
+        "subrosa": 26.39,
+        "cargo": 34.72,
+        "download": 11.62
+      },
+      {
+        "name": "Linux Arm64",
+        "subrosa": 21.78,
+        "cargo": 34.25,
+        "download": 10.58
+      },
+      {
+        "name": "Windows x64",
+        "subrosa": 37.55,
+        "cargo": 26.29,
+        "download": 13.35
+      }
+    ]
+  }
 }

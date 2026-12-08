@@ -1,4 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { toString } from "mdast-util-to-string";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
@@ -17,11 +18,94 @@ const metrics = [
   "Device writes (MiB)",
 ];
 const disk = ["Worktree disk use", "Comparison tool", "Logical size (MiB)", "Allocated size (MiB)"];
+const hardware = [
+  "Host",
+  "Hardware",
+  "Logical CPUs",
+  "Installed memory",
+  "Benchmark CPU allocation",
+];
 
-export function benchmarkReport(markdown) {
+const resolutionRows = {
+  completed: "Selected crates with a result",
+  subrosa: "Subrosa resolved among completed comparisons",
+  cargo: "Cargo resolved among completed comparisons",
+  joint: "Subrosa resolved where Cargo resolved",
+  exact: "Exact package versions, features, and bindings among joint successes",
+};
+
+function resolutionReport(markdown) {
+  const revision =
+    /^Subrosa `([a-f0-9]{40})` and Cargo read crates\.io index `([a-f0-9]{40})`/m.exec(markdown);
+  if (!revision) throw new Error("Missing resolver or registry index revision");
+  const table = parser
+    .parse(markdown)
+    .children.find(
+      (node) => node.type === "table" && toString(node.children[0].children[0]) === "Measure",
+    );
+  const rows = new Map(
+    table?.children.slice(1).map((row) => row.children.map((cell) => toString(cell))),
+  );
+  const counts = Object.fromEntries(
+    Object.entries(resolutionRows).map(([key, label]) => {
+      const match = /^([\d,]+) \/ ([\d,]+) \([\d.]+%\)$/.exec(rows.get(label) ?? "");
+      if (!match) throw new Error(`Missing resolution counts for ${label}`);
+      const count = Number(match[1].replaceAll(",", ""));
+      const total = Number(match[2].replaceAll(",", ""));
+      if (
+        !Number.isSafeInteger(count) ||
+        !Number.isSafeInteger(total) ||
+        count > total ||
+        total < 1
+      )
+        throw new Error(`Invalid resolution counts for ${label}`);
+      return [key, { count, total }];
+    }),
+  );
+  if (
+    counts.completed.count !== counts.completed.total ||
+    counts.subrosa.total !== counts.completed.count ||
+    counts.cargo.total !== counts.completed.count ||
+    counts.joint.total !== counts.cargo.count ||
+    counts.joint.count > counts.subrosa.count ||
+    counts.exact.total !== counts.joint.count
+  )
+    throw new Error("Inconsistent resolution denominators");
+  return { revision: revision[1], index: revision[2], ...counts };
+}
+
+function distributionReport(markdown) {
+  const revision = /^The four native GitHub runners.*?revision `([a-f0-9]{40})`\./m.exec(markdown);
+  const table = parser
+    .parse(markdown)
+    .children.find(
+      (node) =>
+        node.type === "table" && toString(node.children[0].children[1]) === "Subrosa executable",
+    );
+  const rows = table?.children.slice(1).map((row) => row.children.map((cell) => toString(cell)));
+  if (
+    !revision ||
+    !rows ||
+    rows.length !== hosts.length ||
+    !hosts.every((host) => rows.some(([name]) => name === host))
+  )
+    throw new Error("Expected standalone executable sizes on all four platforms");
+  const sizes = rows.map(([name, subrosa, cargo, , download]) => {
+    const values = [subrosa, cargo, download]
+      .map((value) => /^([\d.]+) MiB$/.exec(value)?.[1])
+      .map(Number);
+    if (values.some((value) => !Number.isFinite(value) || value <= 0))
+      throw new Error(`Invalid executable size on ${name}`);
+    return { name, subrosa: values[0], cargo: values[1], download: values[2] };
+  });
+  return { revision: revision[1], sizes };
+}
+
+export function benchmarkReport(markdown, resolution, distribution) {
   const revision = /Daily workflow revision `([a-f0-9]{40})` on ([^\n]+?) UTC\./.exec(markdown);
   if (!revision) throw new Error("Missing daily benchmark revision or date");
   const platforms = [];
+  let machines = [];
   let platform;
   for (const node of parser.parse(markdown).children) {
     if (node.type === "heading" && node.depth === 2) {
@@ -29,10 +113,17 @@ export function benchmarkReport(markdown) {
       platform = hosts.includes(name) ? { name, samples: [], disk: [] } : undefined;
       if (platform) platforms.push(platform);
     }
-    if (!platform || node.type !== "table") continue;
+    if (node.type !== "table") continue;
     const [header, ...rows] = node.children.map((row) =>
       row.children.map((cell) => toString(cell)),
     );
+    if (JSON.stringify(header) === JSON.stringify(hardware)) {
+      if (rows.length !== hosts.length || rows.some((row) => row.length !== hardware.length))
+        throw new Error("Expected hardware details for the four measured hosts");
+      machines = rows;
+      continue;
+    }
+    if (!platform) continue;
     const table = [metrics, disk].find(
       (columns) => JSON.stringify(columns) === JSON.stringify(header),
     );
@@ -48,7 +139,14 @@ export function benchmarkReport(markdown) {
     platforms.some((host) => !host.samples.length || !host.disk.length)
   )
     throw new Error("Expected measurements and allocated disk space on all four platforms");
-  return { revision: revision[1], date: revision[2], platforms };
+  return {
+    revision: revision[1],
+    date: revision[2],
+    machines,
+    platforms,
+    resolution: resolutionReport(resolution),
+    distribution: distributionReport(distribution),
+  };
 }
 
 export const save = (file, value) => writeFile(file, JSON.stringify(value, null, 2) + "\n");
@@ -57,6 +155,10 @@ if (import.meta.main) {
   if (process.argv.length !== 3) throw new Error("Pass the path to benchmarks/README.md");
   await save(
     "content/benchmark-report.json",
-    benchmarkReport(await readFile(process.argv[2], "utf8")),
+    benchmarkReport(
+      await readFile(process.argv[2], "utf8"),
+      await readFile(join(dirname(process.argv[2]), "resolution/README.md"), "utf8"),
+      await readFile(join(dirname(process.argv[2]), "release/README.md"), "utf8"),
+    ),
   );
 }

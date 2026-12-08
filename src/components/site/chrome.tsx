@@ -15,7 +15,6 @@ const navLink =
 const footerLink = cn(navLink, "min-h-8");
 
 const sections = [
-  { slug: "concepts", en: "Why", zh: "为何选择" },
   { slug: "", en: "Docs", zh: "文档" },
   { slug: "guides", en: "Guides", zh: "指南" },
   { slug: "benchmarks", en: "Benchmarks", zh: "性能基准" },
@@ -23,18 +22,23 @@ const sections = [
 
 function SectionLinks({ locale, className }: { locale: SiteLocale; className: string }) {
   const docsRoute = locale === "zh" ? "/zh/docs/$" : "/docs/$";
-  return sections.map(({ slug, ...labels }) => (
-    <Link
-      key={slug}
-      to={docsRoute}
-      params={{ _splat: slug }}
-      activeOptions={{ exact: slug !== "benchmarks" }}
-      reloadDocument
-      className={className}
-    >
-      {labels[locale]}
-    </Link>
-  ));
+  return [
+    <Link key="why" to={locale === "zh" ? "/zh/why" : "/why"} reloadDocument className={className}>
+      {locale === "zh" ? "为何选择" : "Why"}
+    </Link>,
+    ...sections.map(({ slug, ...labels }) => (
+      <Link
+        key={slug}
+        to={docsRoute}
+        params={{ _splat: slug }}
+        activeOptions={{ exact: slug !== "benchmarks" }}
+        reloadDocument
+        className={className}
+      >
+        {labels[locale]}
+      </Link>
+    )),
+  ];
 }
 
 const languageNames = { en: "English", zh: "简体中文" } as const;
@@ -58,6 +62,8 @@ function LanguageLinks({ locale }: { locale: SiteLocale }) {
       if (current === "" || current === "/zh") return { currentHref, alternateHref: prefix || "/" };
       if (current === "/install" || current === "/zh/install")
         return { currentHref, alternateHref: `${prefix}/install` };
+      if (current === "/why" || current === "/zh/why")
+        return { currentHref, alternateHref: `${prefix}/why` };
       return { currentHref, alternateHref: `${prefix}/docs` };
     },
   });

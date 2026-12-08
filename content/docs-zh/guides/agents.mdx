@@ -3,6 +3,24 @@ title: 智能体
 description: 从智能体运行 sr 并读取结果。
 ---
 
+## 添加到项目的 AGENTS.md [#project-instructions]
+
+复制以下指引，并根据项目需要调整。机器可读版见[智能体手册](/docs-text/guides/agents.md)（英文）。
+
+```markdown
+## Rust 开发
+
+- 使用 sr check 获取编译器反馈，使用 sr build 生成构建产物，使用 sr test 运行测试。
+- 需要结构化测试结果时，使用 sr --format json test，并检查退出码。
+- 使用 sr why rebuild <crate> 查询重建原因，使用 sr explain <code> 查询诊断。
+- 独立的开发命令可以并行运行。多个终端和工作树可以共用一个存储。
+- 在现有 Cargo 工作区中，未经项目负责人同意，不要导入项目或改写清单。
+- 保留现有 CI 检查；未支持的操作继续使用 Cargo。
+- 遵循项目的测试复用策略。在正确性验证中，按要求关闭复用或重新执行已复用的测试。
+```
+
+阅读[并行开发](/docs/guides/parallel-work)，了解资源等待和工作区写锁。
+
 使用 `--format json`。每条命令向标准输出逐行写入 JSON 对象。同时检查退出码。如果构建失败，命令可能在写入结果前退出。
 
 ## 导入项目 [#import-a-project]

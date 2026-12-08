@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import { CommandBlock } from "@/components/site/command-block";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SitePage } from "@/components/site/page";
 import { buttonVariants } from "@/components/ui/button";
 import release from "../../../content/release.json";
@@ -7,6 +9,7 @@ import { site } from "@/lib/site";
 export function Installer({ chinese = false }: { chinese?: boolean }) {
   const version = release.tag.replace(/^subrosa-v/, "");
   const download = `${site.repo}/releases/download/${release.tag}`;
+  const guide = chinese ? "/zh/docs/install" : "/docs/install";
   return (
     <SitePage title={chinese ? "安装 Subrosa" : "Install Subrosa"}>
       <p>
@@ -19,14 +22,28 @@ export function Installer({ chinese = false }: { chinese?: boolean }) {
           <a className="underline" href={`${site.repo}/releases/tag/${release.tag}`}>
             {chinese ? "发行版本" : "Release"} {version}
           </a>
-          <h2>macOS / Linux</h2>
-          <pre className="w-full overflow-x-auto">
-            <code>{`curl -fsSL ${download}/install.sh | sh -s -- ${version} ${release.revision}`}</code>
-          </pre>
-          <h2>Windows PowerShell</h2>
-          <pre className="w-full overflow-x-auto">
-            <code>{`& ([scriptblock]::Create((irm ${download}/install.ps1))) ${version} ${release.revision}`}</code>
-          </pre>
+          <Tabs className="w-full min-w-0" defaultValue="unix">
+            <TabsList aria-label={chinese ? "选择操作系统" : "Choose an operating system"}>
+              <TabsTrigger className="px-3" value="unix">
+                macOS / Linux
+              </TabsTrigger>
+              <TabsTrigger className="px-3" value="windows">
+                Windows PowerShell
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="unix">
+              <CommandBlock
+                chinese={chinese}
+                command={`curl -fsSL ${download}/install.sh | sh -s -- ${version} ${release.revision}`}
+              />
+            </TabsContent>
+            <TabsContent value="windows">
+              <CommandBlock
+                chinese={chinese}
+                command={`& ([scriptblock]::Create((irm ${download}/install.ps1))) ${version} ${release.revision}`}
+              />
+            </TabsContent>
+          </Tabs>
           <p>
             {chinese
               ? "安装程序会校验签名和校验和。运行 "
@@ -42,6 +59,17 @@ export function Installer({ chinese = false }: { chinese?: boolean }) {
             : "The first public release is pending. Installation commands will appear here when its downloads are available."}
         </p>
       )}
+      <p className="flex flex-wrap gap-x-4 text-sm">
+        <a className="underline" href={guide}>
+          {chinese ? "安装要求" : "Prerequisites"}
+        </a>
+        <a className="underline" href={guide + "#remove"}>
+          {chinese ? "卸载" : "Uninstall"}
+        </a>
+        <a className="underline" href={guide + "#update"}>
+          {chinese ? "更新和回滚" : "Update and roll back"}
+        </a>
+      </p>
       <Link
         to={chinese ? "/zh/docs/$" : "/docs/$"}
         params={{ _splat: "install" }}

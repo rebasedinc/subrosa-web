@@ -45,6 +45,27 @@ const markdown =
   ["macOS Arm64", "Linux x64", "Linux Arm64", "Windows x64"]
     .map((host) => `## ${host}\n\n${tables}`)
     .join("\n\n");
+const resolution = [
+  `Subrosa \`${"3".repeat(40)}\` and Cargo read crates.io index \`${"4".repeat(40)}\`.`,
+  "",
+  "| Measure | Numerator / denominator |",
+  "| --- | --- |",
+  "| Selected crates with a result | 1,000 / 1,000 (100.00%) |",
+  "| Subrosa resolved among completed comparisons | 980 / 1,000 (98.00%) |",
+  "| Cargo resolved among completed comparisons | 981 / 1,000 (98.10%) |",
+  "| Subrosa resolved where Cargo resolved | 979 / 981 (99.80%) |",
+  "| Exact package versions, features, and bindings among joint successes | 800 / 979 (81.72%) |",
+].join("\n");
+
+const distribution = [
+  `The four native GitHub runners built sr with the distribution profile on revision \`${"5".repeat(40)}\`.`,
+  "",
+  "| Platform | Subrosa executable | Cargo executable | Difference | Subrosa download |",
+  "| --- | --- | --- | --- | --- |",
+  ...["macOS Arm64", "Linux x64", "Linux Arm64", "Windows x64"].map(
+    (host) => `| ${host} | 20 MiB | 30 MiB | -33.3% | 10 MiB |`,
+  ),
+].join("\n");
 
 function requests(latest) {
   const root = "https://api.github.com/repos/rebasedinc/subrosa";
@@ -58,6 +79,14 @@ function requests(latest) {
     [
       `https://raw.githubusercontent.com/rebasedinc/subrosa/${revision}/benchmarks/README.md`,
       new Response(markdown),
+    ],
+    [
+      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revision}/benchmarks/resolution/README.md`,
+      new Response(resolution),
+    ],
+    [
+      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revision}/benchmarks/release/README.md`,
+      new Response(distribution),
     ],
   ]);
   return (url) => {
@@ -105,6 +134,13 @@ test("a published release links its own guides and preserves the benchmark revis
     ["check", "cold", "cargo", "1", "2 / 1", "5 / 3", "6 / 4", "8 / 7"],
   ]);
   expect(result.benchmarks.platforms[0].disk).toEqual([["worktree", "cargo", "1 / 2", "3 / 4"]]);
+  expect(result.benchmarks.resolution.exact).toEqual({ count: 800, total: 979 });
+  expect(result.benchmarks.distribution.sizes[0]).toEqual({
+    name: "macOS Arm64",
+    subrosa: 20,
+    cargo: 30,
+    download: 10,
+  });
 });
 
 test("released guides preserve command examples and link to the reviewed source revision", () => {

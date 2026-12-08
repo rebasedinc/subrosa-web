@@ -3,6 +3,27 @@ title: Editors
 description: Connect rust-analyzer to Subrosa, and format on save.
 ---
 
+## Choose your workspace mode [#choose-a-setup]
+
+In a Cargo trial, keep rust-analyzer on its usual Cargo configuration. Run Subrosa checks in a terminal or use the Zed task below. After adopting native manifests, VS Code can ask Subrosa for the project model and on-save diagnostics.
+
+## Zed tasks [#zed]
+
+Save this as `.zed/tasks.json`, then run **Subrosa check** from the task picker. It works in Cargo trial and native workspaces where the editor’s terminal can find `sr`. The task runs a compiler check. In a Cargo trial, Zed’s usual Cargo-based rust-analyzer still supplies language features.
+
+```json
+[
+  {
+    "label": "Subrosa check",
+    "command": "sr",
+    "args": ["check"],
+    "cwd": "$ZED_WORKTREE_ROOT"
+  }
+]
+```
+
+### VS Code with rust-analyzer (native workspace) [#vs-code]
+
 Put `sr` on the path of the editor process. In VS Code, add this to `.vscode/settings.json`:
 
 ```json

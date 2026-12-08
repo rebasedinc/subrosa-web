@@ -3,6 +3,17 @@ title: 容器镜像
 description: 在修改源码后复用依赖镜像层。
 ---
 
+## 不用 cargo-chef 构建 Rust 容器 [#without-cargo-chef]
+
+在规划阶段从完整工作区生成骨架，再在依赖阶段将骨架复制到工作目录并预构建依赖。只修改源码时，Docker 可以保留依赖层。
+
+```sh
+# Planner
+sr query --view skeleton --out /skeleton
+# Dependency stage, with the skeleton as the working tree
+sr build --deps
+```
+
 `sr build --deps` 只构建第三方单元。`sr query --view skeleton --out <dir>` 写出它需要读取的文件。修改源码后，这组文件保持不变，因此 Docker 可以复用依赖层。变更依赖、特性、构建配置或锁文件会生成新的依赖层。
 
 ## 要求 [#requirements]

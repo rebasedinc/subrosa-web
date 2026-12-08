@@ -151,18 +151,20 @@ function Takeaway({
   );
 }
 
-function ComparisonChart({
+export function ComparisonChart({
   data,
   title,
   caption,
   unit,
   binary = false,
+  labelWidth,
 }: {
   data: Series[];
   title: string;
   caption: string;
   unit: "s" | "MiB";
   binary?: boolean;
+  labelWidth?: number;
 }) {
   const chinese = useChinese();
   const config = pairedSeries;
@@ -214,7 +216,7 @@ function ComparisonChart({
         />
         <EvilBarChart.YAxis
           dataKey="label"
-          width={binary ? 91 : 75}
+          width={labelWidth ?? (binary ? 91 : 75)}
           tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
           tickMargin={5}
           interval={0}

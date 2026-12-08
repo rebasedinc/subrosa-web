@@ -3,6 +3,17 @@ title: Container images
 description: Keep the dependency layer after a code edit.
 ---
 
+## Build Rust containers without cargo-chef [#without-cargo-chef]
+
+Generate a skeleton from the full checkout in the planner stage. In the dependency stage, copy the skeleton into the working directory and build only the dependencies. Docker can keep that layer when you edit Rust source.
+
+```sh
+# Planner
+sr query --view skeleton --out /skeleton
+# Dependency stage, with the skeleton as the working tree
+sr build --deps
+```
+
 `sr build --deps` builds only the third-party units. `sr query --view skeleton --out <dir>` writes the files that it reads. A source edit gives the same skeleton, so Docker keeps the dependency layer. A change of a dependency, a feature, a profile, or a lock gives another skeleton and a new layer.
 
 ## Requirements

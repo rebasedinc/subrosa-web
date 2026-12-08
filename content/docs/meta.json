@@ -1,3 +1,34 @@
 {
-  "pages": ["(docs)", "guides", "benchmarks"]
+  "pages": [
+    "(docs)/index",
+    "---Getting started---",
+    "(docs)/install",
+    "(docs)/quickstart",
+    "(docs)/cargo-commands",
+    "(docs)/new-project",
+    "---Development---",
+    "(docs)/development",
+    "[Testing](/docs/development#testing)",
+    "guides/parallel-work",
+    "guides/agents",
+    "guides/editors",
+    "(docs)/concepts",
+    "---Teams---",
+    "guides/index",
+    "guides/migrate",
+    "guides/ci",
+    "guides/containers",
+    "guides/export",
+    "guides/manifest",
+    "guides/async-builds",
+    "---Reference---",
+    "(docs)/reference/commands",
+    "(docs)/reference/manifest-keys",
+    "(docs)/reference/codes",
+    "(docs)/reference/configuration",
+    "(docs)/reference/environment",
+    "(docs)/support",
+    "(docs)/troubleshooting",
+    "benchmarks"
+  ]
 }

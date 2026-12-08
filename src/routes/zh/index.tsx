@@ -8,5 +8,5 @@ export const Route = createFileRoute("/zh/")({
     ...pageHead({ path: "/zh", locale: "zh", alternatePath: "/", description: chineseDescription }),
     scripts: [websiteSchema("/zh", "zh", chineseDescription)],
   }),
-  component: Home,
+  component: () => <Home chinese />,
 });

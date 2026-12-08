@@ -48,9 +48,13 @@ function DocArticle({
 }: Parameters<NonNullable<typeof loaderOptions.component>>[0]) {
   const translation = use(Translation);
   return (
-    <DocsPage toc={toc} full={frontmatter.full} className="max-w-none">
+    <DocsPage
+      toc={toc}
+      full={frontmatter.full}
+      className="max-w-none px-(--page-gutter) md:px-(--page-gutter) xl:px-(--page-gutter)"
+    >
       <DocsTitle>{frontmatter.title}</DocsTitle>
-      <DocsDescription>{frontmatter.description}</DocsDescription>
+      <DocsDescription className="mb-3">{frontmatter.description}</DocsDescription>
       <DocsBody>
         {translation?.stale && (
           <p
@@ -94,7 +98,10 @@ export function Documentation({
   return (
     <DocsLayout
       tree={tree}
-      nav={{ title: isChinese ? "文档" : "Documentation", url: isChinese ? "/zh/docs" : "/docs" }}
+      nav={{
+        title: isChinese ? "Subrosa / 文档" : "Subrosa / Docs",
+        url: isChinese ? "/zh/docs" : "/docs",
+      }}
       themeSwitch={{ enabled: false }}
     >
       <Translation

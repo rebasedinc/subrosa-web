@@ -1,0 +1,22 @@
+---
+title: 构建与检查
+description: 为日常 Rust 开发选择合适的 Subrosa 命令。
+---
+
+| 目标                                     | 命令                     |
+| ---------------------------------------- | ------------------------ |
+| 获取编译器反馈，省去二进制文件的链接步骤 | `sr check`               |
+| 在本地生成构建产物                       | `sr build`               |
+| 构建并运行可执行文件                     | `sr run`                 |
+| 构建 API 文档                            | `sr doc`                 |
+| 排查意外的重建                           | `sr why rebuild <crate>` |
+
+完整的命令对应关系见[从 Cargo 开始](/docs/cargo-commands)。如果你在多个终端构建，请参阅[并行开发](/docs/guides/parallel-work)。
+
+## 测试 [#testing]
+
+```sh
+sr test
+```
+
+请遵循项目的测试复用策略。原生工作区可以在清单的 `[test]` 节中用 `reuse = false` 关闭测试结果复用。`sr test --verify-reuse` 会重新执行本来会复用的已通过测试，并比较结果。请参阅 [CI 中的复用验证](/docs/guides/ci#verify-reuse)和[支持范围和限制](/docs/support)，了解跟踪的边界。

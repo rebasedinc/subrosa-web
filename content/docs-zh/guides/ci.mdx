@@ -3,6 +3,30 @@ title: CI
 description: 设置必需检查、缓存、分片和 GitHub Actions。
 ---
 
+import { CiExample } from "../../../src/components/site/ci-example";
+
+## 首次 CI 集成 [#first-ci-integration]
+
+在已使用原生清单的工作区中，先在本地运行以下命令，确认项目的必需检查通过。
+
+```sh
+sr ci
+```
+
+## GitHub Actions [#github-actions]
+
+<CiExample />
+
+请将操作固定到发行版的完整提交号。标签 `subrosa-v<version>` 指向该提交，安装程序也会显示它。该操作无需令牌即可安装发行版。它恢复共享存储并运行 `sr`。推送到默认分支时，操作会清理并保存存储。拉取请求不会保存存储。
+
+| 输入                  | 默认值                 | 用途                                                                                   |
+| --------------------- | ---------------------- | -------------------------------------------------------------------------------------- |
+| `run`                 | `ci`                   | 传给 `sr` 的参数，以空格分隔。不要使用通配符或引号。                                   |
+| `version`             | 操作提交所对应的发行版 | 发行版本号，例如 `0.1.0`。                                                             |
+| `submit-dependencies` | `false`                | 设为 `true` 时，向默认分支推送会将依赖快照提交给 GitHub。需要 `contents: write` 权限。 |
+
+该操作支持 Linux x86_64 和 AArch64（glibc 2.39 或更高版本）、Apple 芯片 macOS 和 Windows x86_64。每条诊断都会在对应位置生成注释。测试失败时会给出 `SR5077` 和重新运行的命令。
+
 ## 必需检查 [#required-checks]
 
 `sr ci` 执行根清单中 `[policy] required` 列出的每项检查。如果未设置 `required`，则运行 `check` 和 `test`。
@@ -26,37 +50,11 @@ required = ["check", "test", "fmt"]
 
 当 `CI` 为 `true` 时，构建不会写入增量状态。
 
-## GitHub Actions [#github-actions]
+## 增量 CI [#incremental-ci]
 
-```yaml
-name: CI
-on:
-  push:
-    branches: [main]
-  pull_request:
-permissions:
-  contents: read
-jobs:
-  ci:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: "rebasedinc/subrosa@FULL_COMMIT_OF_A_RELEASE"
-```
+先恢复同平台的存储，再考虑按变更范围缩小检查，或验证已复用的测试结果。
 
-请将操作固定到发行版的完整提交号。标签 `subrosa-v<version>` 指向该提交，安装程序也会显示它。该操作无需令牌即可安装发行版。它恢复共享存储并运行 `sr`。推送到默认分支时，操作会清理并保存存储。拉取请求不会保存存储。
-
-| 输入                  | 默认值                 | 用途                                                                                   |
-| --------------------- | ---------------------- | -------------------------------------------------------------------------------------- |
-| `run`                 | `ci`                   | 传给 `sr` 的参数，以空格分隔。不要使用通配符或引号。                                   |
-| `version`             | 操作提交所对应的发行版 | 发行版本号，例如 `0.1.0`。                                                             |
-| `submit-dependencies` | `false`                | 设为 `true` 时，向默认分支推送会将依赖快照提交给 GitHub。需要 `contents: write` 权限。 |
-
-该操作支持 Linux x86_64 和 AArch64（glibc 2.39 或更高版本）、Apple 芯片 macOS 和 Windows x86_64。每条诊断都会在对应位置生成注释。测试失败时会给出 `SR5077` 和重新运行的命令。
-
-## 其他 CI 系统 [#another-ci]
+### 其他 CI 系统 [#another-ci]
 
 在不同运行之间保留存储：
 
@@ -65,7 +63,32 @@ jobs:
 3. 运行 `sr ci`。
 4. 仅在推送到默认分支时运行 `sr store gc --ci`，然后用新键保存存储。
 
-## 分片 [#shards]
+### 受变更影响的工作 [#affected-work]
+
+`sr build`、`sr check` 和 `sr test` 支持 `--since <revision>`，只选择该提交以来的变更可能影响的单元。`main...` 以其与 `HEAD` 的合并基点为起点。添加 `--plan` 可预览选择结果。
+
+```console
+$ sr check --since main...
+Selected 1 of 2 units since `main...` (sha1:8ae36fd0a2edd3731d982d71a60cb7bb51892ec6)
+Finished dev in 456ms · 1 compiled, 0 reused
+```
+
+### 验证复用 [#verify-reuse]
+
+测试可能读取跟踪器未观察到的输入。在这种情况下，复用通过结果可能掩盖失败。`sr test --verify-reuse` 在新进程中重新运行每个复用的通过结果。
+
+```console
+$ sr test --verify-reuse
+Verified 38 reused passes · 0 differed
+```
+
+如果结果不一致，命令会以 `SR5076` 失败。请定期在恢复存储后运行此检查，与每次推送的检查分开。
+
+## 并行 CI [#parallel-ci]
+
+耗时的任务可以拆成多个分片。保留每个分片的记录，并单独验证分配是否覆盖完整计划。
+
+### 分片 [#shards]
 
 1. 写出计划。
 
@@ -90,24 +113,3 @@ jobs:
 4. 用之前的记录为下一次计划提供权重：`sr ci --plan --shards 2 --weights record-1.json`。
 
 每个测试二进制文件只能分配给一个分片。所有任务必须使用同一发行版，否则 `SR5036` 会中止运行。即使分片失败，也要上传记录。
-
-## 受变更影响的工作 [#affected-work]
-
-`sr build`、`sr check` 和 `sr test` 支持 `--since <revision>`，只选择该提交以来的变更可能影响的单元。`main...` 以其与 `HEAD` 的合并基点为起点。添加 `--plan` 可预览选择结果。
-
-```console
-$ sr check --since main...
-Selected 1 of 2 units since `main...` (sha1:8ae36fd0a2edd3731d982d71a60cb7bb51892ec6)
-Finished dev in 456ms · 1 compiled, 0 reused
-```
-
-## 验证复用 [#verify-reuse]
-
-测试可能读取跟踪器未观察到的输入。在这种情况下，复用通过结果可能掩盖失败。`sr test --verify-reuse` 在新进程中重新运行每个复用的通过结果。
-
-```console
-$ sr test --verify-reuse
-Verified 38 reused passes · 0 differed
-```
-
-如果结果不一致，命令会以 `SR5076` 失败。请定期在恢复存储后运行此检查，与每次推送的检查分开。

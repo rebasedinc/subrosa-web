@@ -3,6 +3,30 @@ title: CI
 description: Required checks, the cache, shards, and GitHub Actions.
 ---
 
+import { CiExample } from "../../../src/components/site/ci-example";
+
+## First CI integration [#first-ci-integration]
+
+Start in a native Subrosa workspace. Run the required checks locally before adding the CI job.
+
+```sh
+sr ci
+```
+
+## GitHub Actions
+
+<CiExample />
+
+Pin the action to the full commit of a release. The tag `subrosa-v<version>` names it, and the installer prints it as the revision. The action installs that release with no token. It restores the store, runs `sr`, and on a push to the default branch it collects and saves the store. A pull request saves no store.
+
+| Input                 | Default                            | Value                                                                                                            |
+| --------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `run`                 | `ci`                               | The arguments of `sr`, separated by spaces. No globs and no quotes.                                              |
+| `version`             | The release of the action's commit | A release version, such as `0.1.0`.                                                                              |
+| `submit-dependencies` | `false`                            | When `true`, a push to the default branch submits the dependency snapshot to GitHub. It needs `contents: write`. |
+
+The action runs on Linux x86_64 and AArch64 (glibc 2.39 or later), Apple silicon macOS, and Windows x86_64. Each diagnostic becomes an annotation at its location. A failed test gives `SR5077` with the command that runs it again.
+
 ## Required checks
 
 `sr ci` runs each check that the root `[policy] required` names. With no `required`, it runs `check` and `test`.
@@ -26,37 +50,11 @@ A check with nothing to check is missing, and `sr ci` fails with `SR5030`. When 
 
 When `CI` is `true`, a build writes no incremental state.
 
-## GitHub Actions
+## Incremental CI [#incremental-ci]
 
-```yaml
-name: CI
-on:
-  push:
-    branches: [main]
-  pull_request:
-permissions:
-  contents: read
-jobs:
-  ci:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: "rebasedinc/subrosa@FULL_COMMIT_OF_A_RELEASE"
-```
+Start by restoring the store on the same platform. Then choose whether to select affected work or verify reused test results.
 
-Pin the action to the full commit of a release. The tag `subrosa-v<version>` names it, and the installer prints it as the revision. The action installs that release with no token. It restores the store, runs `sr`, and on a push to the default branch it collects and saves the store. A pull request saves no store.
-
-| Input                 | Default                            | Value                                                                                                            |
-| --------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `run`                 | `ci`                               | The arguments of `sr`, separated by spaces. No globs and no quotes.                                              |
-| `version`             | The release of the action's commit | A release version, such as `0.1.0`.                                                                              |
-| `submit-dependencies` | `false`                            | When `true`, a push to the default branch submits the dependency snapshot to GitHub. It needs `contents: write`. |
-
-The action runs on Linux x86_64 and AArch64 (glibc 2.39 or later), Apple silicon macOS, and Windows x86_64. Each diagnostic becomes an annotation at its location. A failed test gives `SR5077` with the command that runs it again.
-
-## Another CI
+### Another CI
 
 Keep the store between runs:
 
@@ -65,7 +63,32 @@ Keep the store between runs:
 3. Run `sr ci`.
 4. On a push to the default branch only, run `sr store gc --ci`, then save the store under a new key.
 
-## Shards
+### Affected work
+
+`sr build`, `sr check`, and `sr test` take `--since <revision>` and select only what the changes since that commit can affect. `main...` uses the merge base with `HEAD`. Add `--plan` to preview the selection with no build.
+
+```console
+$ sr check --since main...
+Selected 1 of 2 units since `main...` (sha1:8ae36fd0a2edd3731d982d71a60cb7bb51892ec6)
+Finished dev in 456ms · 1 compiled, 0 reused
+```
+
+### Verify reuse
+
+A test can read an input that the trace does not see. A reused pass can then hide a failure. `sr test --verify-reuse` runs each reused pass again in a fresh process.
+
+```console
+$ sr test --verify-reuse
+Verified 38 reused passes · 0 differed
+```
+
+A difference fails the command with `SR5076`. Run it on a schedule, apart from each push, with the store restored.
+
+## Parallel CI [#parallel-ci]
+
+Split longer jobs into shards. Keep every shard record so a separate job can verify coverage against the plan.
+
+### Shards
 
 1. Write the plan.
 
@@ -90,24 +113,3 @@ Keep the store between runs:
 4. Weigh the next plan with an earlier record: `sr ci --plan --shards 2 --weights record-1.json`.
 
 A shard holds each test binary whole. All jobs must use one release, or `SR5036` stops the run. Upload each record even when its shard fails.
-
-## Affected work
-
-`sr build`, `sr check`, and `sr test` take `--since <revision>` and select only what the changes since that commit can affect. `main...` uses the merge base with `HEAD`. Add `--plan` to preview the selection with no build.
-
-```console
-$ sr check --since main...
-Selected 1 of 2 units since `main...` (sha1:8ae36fd0a2edd3731d982d71a60cb7bb51892ec6)
-Finished dev in 456ms · 1 compiled, 0 reused
-```
-
-## Verify reuse
-
-A test can read an input that the trace does not see. A reused pass can then hide a failure. `sr test --verify-reuse` runs each reused pass again in a fresh process.
-
-```console
-$ sr test --verify-reuse
-Verified 38 reused passes · 0 differed
-```
-
-A difference fails the command with `SR5076`. Run it on a schedule, apart from each push, with the store restored.

@@ -16,10 +16,13 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SearchIndexDotjsonRouteImport } from './routes/search-index[.]json'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WhyRouteImport } from './routes/why'
+import { Route as DocsTextSplatRouteImport } from './routes/docs-text/$'
 import { Route as DocsSplatRouteImport } from './routes/docs/$'
 import { Route as ZhIndexRouteImport } from './routes/zh/index'
 import { Route as ZhInstallRouteImport } from './routes/zh/install'
 import { Route as ZhSearchIndexDotjsonRouteImport } from './routes/zh/search-index[.]json'
+import { Route as ZhWhyRouteImport } from './routes/zh/why'
 import { Route as ZhDocsSplatRouteImport } from './routes/zh/docs/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -57,6 +60,16 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WhyRoute = WhyRouteImport.update({
+  id: '/why',
+  path: '/why',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsTextSplatRoute = DocsTextSplatRouteImport.update({
+  id: '/docs-text/$',
+  path: '/docs-text/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsSplatRoute = DocsSplatRouteImport.update({
   id: '/docs/$',
   path: '/docs/$',
@@ -77,6 +90,11 @@ const ZhSearchIndexDotjsonRoute = ZhSearchIndexDotjsonRouteImport.update({
   path: '/zh/search-index.json',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ZhWhyRoute = ZhWhyRouteImport.update({
+  id: '/zh/why',
+  path: '/zh/why',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ZhDocsSplatRoute = ZhDocsSplatRouteImport.update({
   id: '/zh/docs/$',
   path: '/zh/docs/$',
@@ -91,9 +109,12 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/search-index.json': typeof SearchIndexDotjsonRoute
   '/terms': typeof TermsRoute
+  '/why': typeof WhyRoute
+  '/docs-text/$': typeof DocsTextSplatRoute
   '/docs/$': typeof DocsSplatRoute
   '/zh/install': typeof ZhInstallRoute
   '/zh/search-index.json': typeof ZhSearchIndexDotjsonRoute
+  '/zh/why': typeof ZhWhyRoute
   '/zh/': typeof ZhIndexRoute
   '/zh/docs/$': typeof ZhDocsSplatRoute
 }
@@ -105,9 +126,12 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/search-index.json': typeof SearchIndexDotjsonRoute
   '/terms': typeof TermsRoute
+  '/why': typeof WhyRoute
+  '/docs-text/$': typeof DocsTextSplatRoute
   '/docs/$': typeof DocsSplatRoute
   '/zh/install': typeof ZhInstallRoute
   '/zh/search-index.json': typeof ZhSearchIndexDotjsonRoute
+  '/zh/why': typeof ZhWhyRoute
   '/zh': typeof ZhIndexRoute
   '/zh/docs/$': typeof ZhDocsSplatRoute
 }
@@ -120,9 +144,12 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/search-index.json': typeof SearchIndexDotjsonRoute
   '/terms': typeof TermsRoute
+  '/why': typeof WhyRoute
+  '/docs-text/$': typeof DocsTextSplatRoute
   '/docs/$': typeof DocsSplatRoute
   '/zh/install': typeof ZhInstallRoute
   '/zh/search-index.json': typeof ZhSearchIndexDotjsonRoute
+  '/zh/why': typeof ZhWhyRoute
   '/zh/': typeof ZhIndexRoute
   '/zh/docs/$': typeof ZhDocsSplatRoute
 }
@@ -136,9 +163,12 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/search-index.json'
     | '/terms'
+    | '/why'
+    | '/docs-text/$'
     | '/docs/$'
     | '/zh/install'
     | '/zh/search-index.json'
+    | '/zh/why'
     | '/zh/'
     | '/zh/docs/$'
   fileRoutesByTo: FileRoutesByTo
@@ -150,9 +180,12 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/search-index.json'
     | '/terms'
+    | '/why'
+    | '/docs-text/$'
     | '/docs/$'
     | '/zh/install'
     | '/zh/search-index.json'
+    | '/zh/why'
     | '/zh'
     | '/zh/docs/$'
   id:
@@ -164,9 +197,12 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/search-index.json'
     | '/terms'
+    | '/why'
+    | '/docs-text/$'
     | '/docs/$'
     | '/zh/install'
     | '/zh/search-index.json'
+    | '/zh/why'
     | '/zh/'
     | '/zh/docs/$'
   fileRoutesById: FileRoutesById
@@ -179,9 +215,12 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   SearchIndexDotjsonRoute: typeof SearchIndexDotjsonRoute
   TermsRoute: typeof TermsRoute
+  WhyRoute: typeof WhyRoute
+  DocsTextSplatRoute: typeof DocsTextSplatRoute
   DocsSplatRoute: typeof DocsSplatRoute
   ZhInstallRoute: typeof ZhInstallRoute
   ZhSearchIndexDotjsonRoute: typeof ZhSearchIndexDotjsonRoute
+  ZhWhyRoute: typeof ZhWhyRoute
   ZhIndexRoute: typeof ZhIndexRoute
   ZhDocsSplatRoute: typeof ZhDocsSplatRoute
 }
@@ -237,6 +276,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/why': {
+      id: '/why'
+      path: '/why'
+      fullPath: '/why'
+      preLoaderRoute: typeof WhyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs-text/$': {
+      id: '/docs-text/$'
+      path: '/docs-text/$'
+      fullPath: '/docs-text/$'
+      preLoaderRoute: typeof DocsTextSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/docs/$': {
       id: '/docs/$'
       path: '/docs/$'
@@ -265,6 +318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ZhSearchIndexDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/zh/why': {
+      id: '/zh/why'
+      path: '/zh/why'
+      fullPath: '/zh/why'
+      preLoaderRoute: typeof ZhWhyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/zh/docs/$': {
       id: '/zh/docs/$'
       path: '/zh/docs/$'
@@ -283,9 +343,12 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SearchIndexDotjsonRoute: SearchIndexDotjsonRoute,
   TermsRoute: TermsRoute,
+  WhyRoute: WhyRoute,
+  DocsTextSplatRoute: DocsTextSplatRoute,
   DocsSplatRoute: DocsSplatRoute,
   ZhInstallRoute: ZhInstallRoute,
   ZhSearchIndexDotjsonRoute: ZhSearchIndexDotjsonRoute,
+  ZhWhyRoute: ZhWhyRoute,
   ZhIndexRoute: ZhIndexRoute,
   ZhDocsSplatRoute: ZhDocsSplatRoute,
 }

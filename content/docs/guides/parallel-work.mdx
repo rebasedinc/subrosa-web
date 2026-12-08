@@ -3,6 +3,27 @@ title: Parallel work
 description: Several worktrees and branches, one store.
 ---
 
+## Three terminals, one workspace [#several-commands-at-once]
+
+Open three terminals in the same checkout and run one command in each. Each command can make progress independently.
+
+```sh
+# Terminal 1
+sr build
+```
+
+```sh
+# Terminal 2
+sr check
+```
+
+```sh
+# Terminal 3
+sr test
+```
+
+Commands share a scheduler for CPU slots and memory. Resource waits report their cause with `SR5029`. Commands that write the workspace, such as `sr import`, acquire a workspace lock and may wait with `SR5048`. `SUBROSA_ADMISSION` selects a different admission directory.
+
 Every worktree and project on a machine uses one store. `sr` reuses an output when it verifies the compiler, the configuration, and the inputs. `sr store stats` shows the store.
 
 ## A second worktree
@@ -27,10 +48,6 @@ $ git switch main
 $ sr build
 Finished dev in 36ms · 0 compiled, 3 reused
 ```
-
-## Several commands at once
-
-Several commands and agents can run in one worktree or in many. Each one asks one service of the machine for CPU slots and memory, so none overloads it. A wait names its cause (`SR5029`). A command that writes the workspace, such as `sr import`, waits for the workspace lock (`SR5048`). `SUBROSA_ADMISSION` names another admission directory.
 
 ## Limits
 

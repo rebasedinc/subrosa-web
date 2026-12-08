@@ -1,3 +1,32 @@
 {
-  "pages": ["(docs)", "guides", "benchmarks"]
+  "pages": [
+    "(docs)/index",
+    "---开始使用---",
+    "(docs)/install",
+    "(docs)/quickstart",
+    "(docs)/cargo-commands",
+    "(docs)/new-project",
+    "---日常开发---",
+    "(docs)/development",
+    "[测试](/zh/docs/development#testing)",
+    "guides/parallel-work",
+    "guides/agents",
+    "guides/editors",
+    "(docs)/concepts",
+    "---团队采用---",
+    "guides/index",
+    "guides/migrate",
+    "guides/ci",
+    "guides/containers",
+    "guides/export",
+    "guides/manifest",
+    "guides/async-builds",
+    "---参考---",
+    "[CLI（英文）](/docs/reference/commands)",
+    "[清单键（英文）](/docs/reference/manifest-keys)",
+    "[诊断信息（英文）](/docs/reference/codes)",
+    "(docs)/support",
+    "(docs)/troubleshooting",
+    "benchmarks"
+  ]
 }

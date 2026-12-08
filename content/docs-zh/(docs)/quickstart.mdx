@@ -1,43 +1,42 @@
 ---
 title: 快速入门
-description: 在 Cargo 工作区中试用 Subrosa，查看哪些构建结果得到了复用。
+description: 在现有 Cargo 工作区中试用 Subrosa，无需迁移。
 ---
 
-请先[安装 `sr`](/docs/install)。你可以使用现有的 Cargo 工作区，也可以跟着下面的 `semver` 1.0.28 示例操作。
+## 在现有项目中试用 Subrosa [#try]
 
-## 试用 [#try]
+先[安装 `sr`](/zh/install)，再在 Cargo 工作区中打开终端。
 
-1. 打开 Cargo 工作区。若使用 `semver` 示例，请克隆项目并切换到指定版本。
+```sh
+sr --version
+sr build
+sr test
+```
 
-   ```sh
-   git clone --quiet https://github.com/dtolnay/semver.git
-   cd semver
-   git checkout --quiet --detach 7625c7aa3f0e8ba21e099d1765bcebcb72aa8816
-   ```
+Cargo 清单保留原样，你可以继续使用 Cargo。Subrosa 将试用构建的产物写入 `target/.subrosa` 下的独立目录。首次运行时，Subrosa 可能需要下载编译器或依赖项。构建脚本仍会执行，并可能产生与 Cargo 构建相同的副作用。
 
-2. 连续构建两次。
+## 查看哪些结果得到了复用 [#reuse]
 
-   ```sh
-   sr build
-   sr build
-   ```
+再次运行 `sr build`，对比摘要中的 `compiled` 和 `reused` 数量。接下来试试同一版本的[第二个工作树](/docs/guides/parallel-work#a-second-worktree)。首次构建产生可复用的产物后，后续运行更容易看到复用效果。如果某个构建动作重新执行了，可以[查看重建原因](/docs/reference/commands/sr-why-rebuild)。
 
-试用不会改动签出的项目文件。`sr check`、`sr test`、`sr run` 和 `sr doc` 也可以在试用模式下运行。若想结束试用，可以执行 `sr clean`。
+## 与编程智能体一起使用 [#use-with-coding-agents]
 
-## 查看复用情况 [#reuse]
+将[智能体指引](/docs/guides/agents)复制到项目中。智能体可以在各自的终端中检查代码、运行测试，你也可以同时继续开发。
 
-比较两次构建摘要中的 `compiled` 和 `reused`。这些数字统计的是构建操作。第二次运行时，只要 `sr` 验证某项操作的输入没有变化，就能复用它的产物。若某项操作再次执行，可[查看重新构建的原因](/docs/reference/commands/sr-why-rebuild)。
+## 预览迁移 [#import]
 
-## 导入项目 [#import]
+```sh
+sr import --check
+```
 
-准备将项目迁移到 Subrosa 时，请先[预览并检查导入结果](/docs/guides/migrate#preview)，然后再生成 `subrosa.toml` 和 `subrosa.lock`。
+写入原生清单或更改 CI 之前，请先[检查迁移报告](/docs/guides/migrate#preview)。
 
 ## 返回 Cargo [#return-to-cargo]
 
-如果已经导入项目，可以[导出 Cargo 文件，再用 Cargo 验证](/docs/guides/export)。
+试用期间，随时可以继续运行原来的 Cargo 命令。如果已经导入项目，请[导出 Cargo 文件并用 Cargo 验证](/docs/guides/export)。
 
 ## 继续阅读 [#next]
 
-- [Cargo 命令对照](/docs/cargo-commands)
-- [核心概念](/docs/concepts)
-- [指南](/docs/guides)
+- [从 Cargo 开始](/docs/cargo-commands)
+- [构建与检查](/docs/development)
+- [创建新项目](/docs/new-project)

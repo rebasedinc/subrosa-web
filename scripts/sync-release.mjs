@@ -52,11 +52,12 @@ export async function publishedRelease(request = fetch) {
   const commit = await (await read(`${api}/commits/${tag}`)).json();
   const revision = commit.sha;
   if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error("Missing release commit");
-  const [tree, markdown] = await Promise.all([
+  const base = `https://raw.githubusercontent.com/${repository}/${revision}/benchmarks`;
+  const [tree, markdown, resolution, distribution] = await Promise.all([
     read(`${api}/git/trees/${revision}?recursive=1`).then((result) => result.json()),
-    read(`https://raw.githubusercontent.com/${repository}/${revision}/benchmarks/README.md`).then(
-      (result) => result.text(),
-    ),
+    read(`${base}/README.md`).then((result) => result.text()),
+    read(`${base}/resolution/README.md`).then((result) => result.text()),
+    read(`${base}/release/README.md`).then((result) => result.text()),
   ]);
   if (tree.truncated) throw new Error("Incomplete release source tree");
   const paths = new Set(
@@ -71,7 +72,10 @@ export async function publishedRelease(request = fetch) {
   const guides = [...paths]
     .filter((path) => /^docs\/guides\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.md$/.test(path))
     .sort();
-  return { release: { tag, revision, guides }, benchmarks: benchmarkReport(markdown) };
+  return {
+    release: { tag, revision, guides },
+    benchmarks: benchmarkReport(markdown, resolution, distribution),
+  };
 }
 
 if (import.meta.main) {

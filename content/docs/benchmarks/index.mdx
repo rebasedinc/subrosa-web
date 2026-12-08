@@ -4,7 +4,6 @@ description: Compare Subrosa and Cargo on concurrent builds, worktree reuse, doc
 ---
 
 import {
-  BenchmarkHighlights,
   ExactResults,
   FootprintChart,
   TimingChart,
@@ -18,13 +17,80 @@ import {
 import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 import { DailyBenchmarks } from "../../../src/components/benchmarks/daily";
+import {
+  BenchmarkOverview,
+  DistributionComparison,
+  ResolutionComparison,
+  WorkflowComparison,
+} from "../../../src/components/benchmarks/overview";
+
+<BenchmarkOverview />
+
+[Methodology](/docs/benchmarks/methodology) · [Raw samples](#raw-results) · [Hardware and measurements](#exact-measurements) · [Historical reports](/docs/benchmarks/archive)
+
+## Worktree performance
+
+Building the same revision in a second worktree can reuse outputs from Subrosa’s shared store. Cargo uses a separate target in this setup. See [first edits](#first-edit-in-a-new-worktree) for the cost after a source change.
+
+<WorkflowComparison workflow="reuse" />
+
+### First edit in a new worktree
+
+A source edit changes inputs and can require a full compile. See how that changes the comparison across platforms.
+
+<WorkflowComparison workflow="firstEdit" />
+
+## Daily development
+
+Compare a cold build, an edit and build, a warm no-op check, and a docs rebuild on Linux x64. The [exact measurements](#exact-measurements) include the other hosts.
+
+<WorkflowComparison workflow="development" />
+
+### Documentation rebuilds
+
+This workload rebuilds ripgrep’s docs after a source edit. The chart includes the platforms where Cargo led.
+
+<WorkflowComparison workflow="docs" />
+
+## Concurrent builds and resource use [#concurrent-resources]
+
+CPU time measures work across all cores. [Concurrent wall time](#five-concurrent-builds) measures how long you wait for all five requests to finish.
+
+<WorkflowComparison workflow="concurrent" />
+
+## Testing and coverage
+
+<WorkflowComparison workflow="testing" />
+
+[See test reuse policy and verification](/docs/development#testing).
+
+## Dependency resolution
+
+<ResolutionComparison />
+
+## Compatibility and migration
+
+[Preview migration](/docs/guides/migrate#preview) to evaluate your own project in an isolated copy. [Support and limits](/docs/support) maps the workflows you can try and the Cargo tools you should keep.
+
+## Disk usage and distribution size [#disk-and-distribution]
+
+Open the [host measurements](#exact-measurements) to compare logical and allocated worktree sizes.
+
+### Binary footprint
+
+Compare standalone executables across four platforms. An earlier macOS run also measured [Cargo with Nextest and cargo-llvm-cov](#cargo-with-plugins).
+
+<DistributionComparison />
+
+## Exact measurements
 
 <DailyBenchmarks />
 
-<ReportSource run={currentBenchmarkRun} />
-<BenchmarkHighlights run={currentBenchmarkRun} />
+## Raw samples and earlier paired report [#raw-results]
 
-## Five concurrent builds
+<ReportSource run={currentBenchmarkRun} />
+
+### Five concurrent builds
 
 Five cold ripgrep build requests per tool. Cargo uses separate target directories, and Subrosa shares its store across the five clients.
 
@@ -36,7 +102,7 @@ Each bar shows the median elapsed time for one tool on one host. {currentBenchma
   <WorkflowTable run={currentBenchmarkRun} workflow="concurrent" />
 </ExactResults>
 
-## Subrosa vs Cargo cache
+### Subrosa vs Cargo cache
 
 A build of the same revision in a second worktree can reuse Subrosa outputs from the shared store. Cargo builds into a separate target directory in this setup.
 
@@ -45,7 +111,7 @@ A build of the same revision in a second worktree can reuse Subrosa outputs from
   <WorkflowTable run={currentBenchmarkRun} workflow="secondWorktree" />
 </ExactResults>
 
-## First edit in a new worktree
+### Earlier first-edit trials [#earlier-first-edit]
 
 {currentBenchmarkRun.notes.firstEdit} This workflow changes an input and can require a full compile in Subrosa.
 
@@ -54,7 +120,7 @@ A build of the same revision in a second worktree can reuse Subrosa outputs from
   <WorkflowTable run={currentBenchmarkRun} workflow="firstEdit" />
 </ExactResults>
 
-## Documentation rebuilds
+### Earlier documentation rebuild trials [#earlier-documentation-rebuilds]
 
 This workload measures the docs rebuild after one ripgrep edit. {currentBenchmarkRun.notes.docsRebuild}
 
@@ -63,7 +129,7 @@ This workload measures the docs rebuild after one ripgrep edit. {currentBenchmar
   <DocsRebuildTable run={currentBenchmarkRun} />
 </ExactResults>
 
-## Binary footprint
+### Cargo with plugins [#cargo-with-plugins]
 
 Uncompressed executables measured on {currentBenchmarkRun.subrosaSizeBuild.host}. The Cargo configurations include Nextest and cargo-llvm-cov. Rust toolchains, build caches, and compressed downloads are outside this measurement.
 

@@ -1,18 +1,12 @@
 ---
-title: Subrosa
-description: Build and test Rust projects and reuse results when their inputs match.
+title: Get started with Subrosa
+description: Install it. Open your project. Build something.
 ---
 
-Subrosa builds and manages Rust projects. Its command is `sr`. It runs on stock `rustc` and reads your Cargo files.
+import { DocPaths } from "../../../src/components/site/doc-paths";
 
-Subrosa 0.x is experimental. [Support and limits](/docs/reference/support) lists what does not work yet.
+<DocPaths />
 
-## Try it
+[Install Subrosa](/docs/install) for your platform. If you already have a Cargo workspace, the [quickstart](/docs/quickstart) takes you from your first build to checking what was reused.
 
-Follow [Install](/docs/install) for your platform, then use the [Quickstart](/docs/quickstart) to build a Cargo checkout twice and see which results `sr` reused.
-
-## Next
-
-- [Cargo commands](/docs/cargo-commands): the `sr` command for each Cargo command.
-- [Concepts](/docs/concepts): why concurrent builds share one result.
-- [Guides](/docs/guides): migrate, CI, agents, and editors.
+[Support and limits](/docs/support) covers platforms, trial mode, and test reuse. [Benchmarks](/docs/benchmarks) show measured comparisons with Cargo and explain how to reproduce them.

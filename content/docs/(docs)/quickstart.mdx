@@ -1,43 +1,42 @@
 ---
 title: Quickstart
-description: Run a trial build in a Cargo checkout and inspect what Subrosa reuses.
+description: Try Subrosa in your existing Cargo workspace without migrating.
 ---
 
-[Install `sr`](/docs/install) first. You can use an existing Cargo checkout or follow the `semver` 1.0.28 example below.
+## Try Subrosa on your existing project [#try]
 
-## Try
+[Install `sr`](/install), then open a terminal in your Cargo workspace.
 
-1. Open your Cargo workspace. To follow the `semver` example, clone the project at this revision.
+```sh
+sr --version
+sr build
+sr test
+```
 
-   ```sh
-   git clone --quiet https://github.com/dtolnay/semver.git
-   cd semver
-   git checkout --quiet --detach 7625c7aa3f0e8ba21e099d1765bcebcb72aa8816
-   ```
+Your Cargo manifests stay in place, and you can keep using Cargo. Subrosa writes its trial build outputs to a separate directory under `target/.subrosa`. On the first run, Subrosa may download a compiler or dependencies. Build scripts still execute and can have the same side effects as in a Cargo build.
 
-2. Build it twice.
+## See what was reused [#reuse]
 
-   ```sh
-   sr build
-   sr build
-   ```
+Run `sr build` again and compare the `compiled` and `reused` counts. Try [a second worktree](/docs/guides/parallel-work#a-second-worktree) of the same revision next. Reuse tends to be most visible after that initial build, when actions with matching inputs already have outputs. If an action runs again, [see why it rebuilt](/docs/reference/commands/sr-why-rebuild).
 
-A trial changes no file of the checkout. `sr check`, `sr test`, `sr run`, and `sr doc` also run as a trial. Run `sr clean` to stop here.
+## Use with coding agents
 
-## Reuse
+[Copy the agent instructions](/docs/guides/agents) into your project. Agents can check code and run tests from their own terminals while you keep working.
 
-Compare the `compiled` and `reused` counts in the two summaries. The counts describe build actions. On the second run, `sr` can reuse an output when it verifies that the action's inputs still match. If an action runs again, [see why it rebuilt](/docs/reference/commands/sr-why-rebuild).
+## Preview adoption [#import]
 
-## Import
+```sh
+sr import --check
+```
 
-When you are ready to keep the project in Subrosa, [preview and review the import](/docs/guides/migrate#preview) before writing `subrosa.toml` and `subrosa.lock`.
+[Review the migration report](/docs/guides/migrate#preview) before writing native manifests or changing CI.
 
 ## Return to Cargo
 
-If you imported the project, [export its Cargo files and check them with Cargo](/docs/guides/export).
+In a trial, you can resume your usual Cargo commands at any time. If you already imported the project, [export its Cargo files and validate them with Cargo](/docs/guides/export).
 
 ## Next
 
-- [Cargo commands](/docs/cargo-commands)
-- [Concepts](/docs/concepts)
-- [Guides](/docs/guides)
+- [Coming from Cargo](/docs/cargo-commands)
+- [Build and check](/docs/development)
+- [Start a new project](/docs/new-project)

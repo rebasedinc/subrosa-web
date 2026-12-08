@@ -1,0 +1,22 @@
+---
+title: Build and check
+description: Choose the right Subrosa command for the Rust development loop.
+---
+
+| I want to                                      | Run                      |
+| ---------------------------------------------- | ------------------------ |
+| Get compiler feedback without linking a binary | `sr check`               |
+| Build a local artifact                         | `sr build`               |
+| Build and run a binary                         | `sr run`                 |
+| Build API documentation                        | `sr doc`                 |
+| Investigate an unexpected rebuild              | `sr why rebuild <crate>` |
+
+See [Coming from Cargo](/docs/cargo-commands) for the full command mapping. If you build from several terminals, see [Parallel work](/docs/guides/parallel-work).
+
+## Testing
+
+```sh
+sr test
+```
+
+Follow your project’s test-reuse policy. In a native workspace, `[test] reuse = false` in the manifest disables test result reuse. Use `sr test --verify-reuse` to re-execute passes that would otherwise have been reused and compare outcomes. See [verification in CI](/docs/guides/ci#verify-reuse) and [support and limits](/docs/support) for trace boundaries.
