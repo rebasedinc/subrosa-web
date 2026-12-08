@@ -7,7 +7,9 @@ import { CiExample } from "../../../src/components/site/ci-example";
 
 ## First CI integration [#first-ci-integration]
 
-Start in a native Subrosa workspace. Run the required checks locally before adding the CI job.
+In a Cargo workspace with a committed `Cargo.lock`, run `sr ci --locked` alongside your existing Cargo job. Keep the Cargo job required during the trial. Subrosa checks and tests every workspace member with the [workspace toolchain](/docs/guides/toolchains).
+
+In a native Subrosa workspace, run the required checks locally before adding the CI job.
 
 ```sh
 sr ci

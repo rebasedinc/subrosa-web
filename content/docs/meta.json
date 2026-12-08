@@ -4,6 +4,7 @@
     "---Getting started---",
     "(docs)/install",
     "(docs)/quickstart",
+    "guides/toolchains",
     "(docs)/cargo-commands",
     "(docs)/new-project",
     "---Development---",

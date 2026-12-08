@@ -7,6 +7,8 @@ import { CiExample } from "../../../src/components/site/ci-example";
 
 ## 首次 CI 集成 [#first-ci-integration]
 
+如果 Cargo 工作区已提交 `Cargo.lock`，可在现有 Cargo 作业旁运行 `sr ci --locked`。试用期间保留原有 Cargo 作业为必需检查。Subrosa 使用[工作区工具链](/docs/guides/toolchains)检查并测试每个成员。
+
 在已使用原生清单的工作区中，先在本地运行以下命令，确认项目的必需检查通过。
 
 ```sh

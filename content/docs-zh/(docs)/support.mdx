@@ -9,7 +9,7 @@ Subrosa 0.x 仍处于实验阶段。可以用下表评估它是否适合现有�
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 试用会改动什么？        | 试用产物位于 `target/.subrosa/` 下。Cargo 清单保留原样，构建脚本仍会执行。[试用流程](/docs/quickstart#try)                                                                          |
 | 还能继续使用 Cargo 吗？ | 可以。试用期间可继续使用 Cargo。导入后，如需 Cargo 文件，可按指南导出并验证。[导出并验证](/docs/guides/export)                                                                      |
-| 哪些操作需要原生清单？  | 试用支持常用的构建、检查、测试、运行及文档命令。原生配置和项目策略需要 Subrosa 清单。[迁移指南](/docs/guides/migrate)                                                               |
+| 哪些操作需要原生清单？  | Cargo 试用支持构建、检查、测试、运行、文档和不分片的 CI。工具链查询和项目策略需要原生清单。[迁移指南](/docs/guides/migrate)                                                         |
 | 什么时候会复用测试？    | 只有符合条件且已观测输入一致的通过结果才能复用。项目策略或正确性要求仍可能规定重新执行。[测试复用验证](/docs/guides/ci#verify-reuse)                                                |
 | 怎样重新执行测试？      | 在原生清单的 `[test]` 节中设置 `reuse = false`。用 `sr test --verify-reuse` 重新执行本来会复用的已通过测试，并比较结果。[测试](/docs/development#testing)                           |
 | 如何回滚可执行文件？    | 更新后可运行 `sr self rollback` 恢复保留的可执行文件。[更新与回滚](/docs/install#update)                                                                                            |
@@ -17,3 +17,19 @@ Subrosa 0.x 仍处于实验阶段。可以用下表评估它是否适合现有�
 | 哪些现有工具应保留？    | 未支持的操作继续使用 Cargo，也请保留项目依赖的检查工具，例如供应链策略使用的 cargo-deny。[Cargo 命令对照](/docs/cargo-commands) · [版本限制](/docs/reference/support#limits-of-v01) |
 
 [完整支持参考](/docs/reference/support)列出了各平台、工具链和版本的详细限制。
+
+## Linux 构建主机与部署目标 [#linux-build-hosts-and-deployment-targets]
+
+Linux 发行包支持使用 glibc 2.39 或更高版本的 x86-64 和 Arm64 构建主机。在 GNU/Linux 构建主机上运行 `getconf GNU_LIBC_VERSION` 即可查看版本。Ubuntu 24.04 满足要求。Debian 12 和 Ubuntu 22.04 自带的 glibc 版本较低。Alpine 使用 musl。Linux 跟踪器暂不支持仅有 musl 的构建主机。[支持的主机](/docs/reference/support#hosts) · [Ubuntu 的 libc 版本](https://ubuntu.com/security/notices/USN-8611-1) · [Debian libc6](https://packages.debian.org/bookworm/libc6) · [Alpine Linux](https://www.alpinelinux.org/about/)
+
+构建主机运行 Subrosa、rustc 和构建脚本，部署目标运行应用程序。GNU/Linux 构建主机具备所需的目标标准库、链接器和原生库后，就可以为 musl 目标构建应用。动态链接的 GNU 应用要求部署机器提供应用实际使用的 glibc 符号。请在团队支持的最旧运行环境中测试构建产物。[Rust 目标支持](https://doc.rust-lang.org/rustc/platform-support.html)
+
+## 编译器后端与链接器 [#compiler-backends-and-linkers]
+
+官方 rustc 使用 LLVM 生成机器码。目标链接器把目标文件合并为最终的二进制文件。为 GNU 目标设置 `linker = "gcc"` 会选择 GCC 驱动程序来链接。rustc 仍使用原先选择的后端。Subrosa 会把显式指定的目标链接器传给 rustc 和文档测试。链接器必须接受该目标的文件格式和 rustc 传入的参数。[目标设置](/docs/reference/manifest-keys)
+
+在 GNU/Linux 上，只要链接器支持该目标，编译器驱动程序就可以调用 GNU ld、LLD 或 mold。仅当项目沿用默认链接设置时，Subrosa 才会添加默认的 LLD 选项。[rustc 链接器选项](https://doc.rust-lang.org/rustc/codegen-options/index.html#linker) · [mold 用法](https://github.com/rui314/mold#how-to-use)
+
+部分主机的 nightly 工具链提供 Cranelift。rustc 的 GCC 后端使用 `libgccjit`。Subrosa 会把显式指定的 `-Zcodegen-backend` 传给 nightly rustc。由于无法验证后端加载的全部输入，Subrosa 会重新执行受影响的编译操作。覆盖率报告还需要 `llvm-profdata` 和 `llvm-cov`。这两种后端都尚未通过 Subrosa 的端到端验证。[Cranelift 支持范围](https://github.com/rust-lang/rust/blob/main/compiler/rustc_codegen_cranelift/Readme.md) · [rustc 的 GCC 后端](https://github.com/rust-lang/rustc_codegen_gcc)
+
+参阅[按工作区管理 Rust](/docs/guides/toolchains)，了解如何查看当前编译器和管理版本。

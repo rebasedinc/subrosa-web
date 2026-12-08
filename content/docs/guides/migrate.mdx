@@ -9,7 +9,7 @@ Run `sr import --check` in your Cargo workspace for a migration preview and a pe
 
 Start with the [trial build](/docs/quickstart#try) at the root of your Cargo workspace.
 
-A trial reads your Cargo files and writes only below `target/.subrosa/`. `sr check`, `sr test`, `sr run`, and `sr doc` also run as a trial. Each other project command stops with `SR1010`. Run `sr clean` to remove the trial.
+A trial reads your Cargo files and keeps its workspace outputs under `target/.subrosa/`. Build scripts and tests can write other files. The trial supports `sr check`, `sr build`, `sr test`, `sr run`, `sr doc`, and unsharded `sr ci`. Commands such as `sr query toolchain` need native manifests and report `SR1010` before import. Run `sr clean` to remove the trial. [Toolchain selection](/docs/guides/toolchains)
 
 ## Preview
 

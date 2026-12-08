@@ -9,7 +9,7 @@ description: 试用 Subrosa、预览变更并导入现有的 Cargo 项目。
 
 先在 Cargo 工作区根目录运行一次[试用构建](/docs/quickstart#try)。
 
-试用模式会读取 Cargo 文件，并且只在 `target/.subrosa/` 下写入。`sr check`、`sr test`、`sr run` 和 `sr doc` 也可在试用模式下运行。其他项目命令会报告 `SR1010` 并停止。运行 `sr clean` 可清除试用数据。
+试用模式会读取 Cargo 文件，并将工作区产物写入 `target/.subrosa/`。构建脚本和测试可能写入其他文件。试用支持 `sr check`、`sr build`、`sr test`、`sr run`、`sr doc` 和不分片的 `sr ci`。`sr query toolchain` 等命令需要原生清单，在导入前会报告 `SR1010`。运行 `sr clean` 可清除试用数据。[工具链选择](/docs/guides/toolchains)
 
 ## 预览 [#preview]
 
