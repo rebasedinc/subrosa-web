@@ -5,6 +5,21 @@ description: Reproduce the Subrosa vs Cargo benchmarks and read the results.
 
 import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
+## Reproduce a daily workflow [#daily-workflows]
+
+Use the [host measurements](/docs/benchmarks#exact-measurements) and [chart data](/benchmark-data.json) to match the measured revision, operating system, CPU allocation, workload, and comparison tool. Use the corresponding Subrosa source and match the benchmark conditions. Use Git Bash on Windows. Run workflows in sequence on each host.
+
+```sh
+cargo xtask lab quick --list
+cargo xtask lab quick worktree
+cargo xtask lab quick doc
+cargo xtask lab quick agents
+```
+
+To reproduce one row, run its workflow and keep the command output and raw records. One pair runs the same workload once per tool on one host. The overview divides Cargo elapsed time by Subrosa elapsed time for the second-worktree ratio. Its CPU savings use the five separate Cargo targets as the baseline.
+
+The sections below also describe the earlier paired report, with its own revisions and sample counts.
+
 ## Five concurrent builds
 
 Run the benchmark harness from the Subrosa checkout at the revision listed for the host. Use <a href={currentBenchmarkRun.workflowResults}>the upstream report</a> and the raw sample links to match the toolchain and fixture revisions.
@@ -15,7 +30,7 @@ cargo xtask lab agents --runs 3 --clients 5 ripgrep
 
 This runs five cold ripgrep builds per tool, with a separate checkout and target directory for each Cargo client and a shared store for Subrosa. Elapsed time stops when all five clients finish. The one-pair host spot checks used `cargo xtask lab quick agents`.
 
-Every pair runs the same workload once with each tool on the same host. The table shows each tool's median wall time in seconds. The headline uses the median of the Cargo/Subrosa wall-time ratios for each host. Where a host records several pairs, its page shows the observed ratio range. A single pair gives one observed ratio. Host configurations differ.
+Every pair runs the same workload once with each tool on the same host. The table shows each tool's median wall time in seconds. The earlier report uses the median of the paired Cargo/Subrosa wall-time ratios for each host. Where a host records several pairs, its page shows the observed ratio range. A single pair gives one observed ratio. Host configurations differ.
 
 ## Worktree reuse and first edits
 
@@ -43,7 +58,7 @@ Subrosa executable SHA-256
   <code>{currentBenchmarkRun.subrosaSizeBuild.sha256}</code>
 </pre>
 
-Sizes use the executable's on-disk byte count and 1 MiB = 1,048,576 bytes. Combined sizes sum the Cargo executable and the named plugins. Download package sizes can be reported alongside these measurements once signed release assets are available.
+Sizes use the executable's on-disk byte count and 1 MiB = 1,048,576 bytes. Combined sizes sum the Cargo executable and the named plugins. The current distribution table lists compressed Subrosa archive sizes separately from on-disk executables.
 
 ## Evidence and reporting
 

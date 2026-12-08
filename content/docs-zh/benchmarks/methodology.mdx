@@ -5,6 +5,21 @@ description: 复现 Subrosa 与 Cargo 的性能基准，并了解如何解读结
 
 import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
+## 复现日常工作流 [#daily-workflows]
+
+先从[主机和测量表](/docs/benchmarks#exact-measurements)及[图表数据](/benchmark-data.json)确认待测版本、系统、CPU 分配、工作负载和对比工具。使用对应的 Subrosa 源码和同样的测试条件。在 Windows 上，使用 Git Bash。各主机可以并行运行，在同一台机器上应按顺序运行各工作流。
+
+```sh
+cargo xtask lab quick --list
+cargo xtask lab quick worktree
+cargo xtask lab quick doc
+cargo xtask lab quick agents
+```
+
+为复现某一行，可只运行对应的工作流，并保留命令输出和原始记录。一组配对试验在相同条件下对每种工具各测一次。总览中的第二工作树倍数按该行的 Cargo 耗时除以 Subrosa 耗时计算；CPU 降幅以五个独立目标目录的 Cargo 总 CPU 时间为基准。
+
+以下小节还记录了早期配对报告的测试方法。早期报告的版本和样本量与日常工作流分开列出。
+
 ## 五个并发冷构建 [#five-concurrent-builds]
 
 在平台页面注明的 Subrosa 版本中运行测试工具。通过<a href={currentBenchmarkRun.workflowResults}>上游报告（英文）</a>和原始样本链接确认工具链和测试项目的版本。
@@ -15,7 +30,7 @@ cargo xtask lab agents --runs 3 --clients 5 ripgrep
 
 每种工具同时运行五个 ripgrep 冷构建。Cargo 的每个客户端各有一个工作区和目标目录，Subrosa 客户端共用一个存储。时间从运行开始计至五个客户端全部完成。只测一组的实验运行了 `cargo xtask lab quick agents`。
 
-每组试验在同一台机器上用两种工具各运行一次相同负载。表格显示各工具耗时的中位数。总览中的倍数采用同一平台上每对试验的 Cargo 耗时与 Subrosa 耗时之比的中位数。若平台进行了多组试验，详情页也会显示各组比值的范围。只有一组试验时，只能观察到一个比值。各平台的配置有所不同。
+每组试验在同一台机器上用两种工具各运行一次相同负载。表格显示各工具耗时的中位数。早期报告取同一平台上各组 Cargo 与 Subrosa 耗时比的中位数。若平台进行了多组试验，详情页也会显示各组比值的范围。只有一组试验时，只能观察到一个比值。各平台的配置有所不同。
 
 ## 工作树复用与首次修改 [#worktree-reuse-and-first-edits]
 
@@ -43,7 +58,7 @@ Subrosa 可执行文件的 SHA-256
   <code>{currentBenchmarkRun.subrosaSizeBuild.sha256}</code>
 </pre>
 
-数值按磁盘上的字节数计算，1 MiB = 1,048,576 字节。Cargo 工具组合的大小为 Cargo 本体与指定插件的文件大小之和。签名的发行包发布后，可以另行比较下载大小。
+数值按磁盘上的字节数计算，1 MiB = 1,048,576 字节。Cargo 工具组合的大小为 Cargo 本体与指定插件的文件大小之和。当前的发行体积表另列 Subrosa 压缩包大小，与可执行文件的磁盘占用分开统计。
 
 ## 证据与报告 [#evidence-and-reporting]
 
