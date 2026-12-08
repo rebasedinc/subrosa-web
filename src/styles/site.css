@@ -413,6 +413,10 @@
   letter-spacing: -0.01em;
 }
 
+@utility type-navigation {
+  font-size: var(--text-navigation);
+}
+
 @utility type-code {
   font-family: var(--font-mono);
   font-size: 0.875rem;

@@ -26,7 +26,7 @@ function SectionLinks({ locale, className }: { locale: SiteLocale; className?: s
       params={{ _splat: slug }}
       activeOptions={{ exact: slug !== "benchmarks" }}
       reloadDocument
-      className={cn(navLink, "text-navigation", className)}
+      className={cn(navLink, "type-navigation", className)}
     >
       {labels[locale]}
     </Link>
@@ -59,7 +59,7 @@ function LanguageLink({ locale }: { locale: SiteLocale }) {
       href={href}
       lang={language}
       hrefLang={language}
-      className={cn(navLink, "min-h-11 text-navigation whitespace-nowrap sm:mr-1")}
+      className={cn(navLink, "type-navigation min-h-11 whitespace-nowrap sm:mr-1")}
     >
       {next === "zh" ? "简体中文" : "English"}
     </a>
