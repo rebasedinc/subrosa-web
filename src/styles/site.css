@@ -82,14 +82,10 @@
   --spacing: 0.25rem;
 
   --brand: var(--brand-blue);
-  --brand-foreground: var(--brand-black);
-  --brand-hover: color-mix(in srgb, var(--brand-blue), var(--brand-ice) 16%);
-  --brand-pressed: color-mix(in srgb, var(--brand-blue), var(--brand-ice) 5%);
   --brand-text: var(--brand-deep);
   --brand-tint: color-mix(in srgb, var(--brand-blue) 12%, transparent);
 
   /* Component states preserve contrast without changing the supplied palette roles. */
-  --action-foreground: var(--primary-foreground);
   --primary-hover: color-mix(in srgb, var(--primary), var(--brand-blue) 18%);
   --primary-pressed: color-mix(in srgb, var(--primary), var(--brand-black) 12%);
   --control-border: color-mix(in srgb, var(--input), var(--foreground) 45%);
@@ -109,7 +105,7 @@
   --popover: oklch(0.1776 0 0);
   --popover-foreground: oklch(0.9851 0 0);
   --primary: oklch(0.6003 0.2093 264.8147);
-  --primary-foreground: oklch(0.9851 0 0);
+  --primary-foreground: var(--brand-black);
   --secondary: oklch(0.2178 0 0);
   --secondary-foreground: oklch(0.9851 0 0);
   --muted: oklch(0.2393 0 0);
@@ -150,9 +146,8 @@
   --shadow-xl: 0px 10px 20px 0px hsl(0 0% 0% / 0.5), 0px 8px 10px -1px hsl(0 0% 0% / 0.5);
   --shadow-2xl: 0px 10px 20px 0px hsl(0 0% 0% / 1);
 
-  --action-foreground: var(--brand-black);
-  --primary-hover: var(--brand-hover);
-  --primary-pressed: var(--brand-pressed);
+  --primary-hover: color-mix(in srgb, var(--primary), var(--brand-ice) 16%);
+  --primary-pressed: color-mix(in srgb, var(--primary), var(--brand-ice) 5%);
   --control-border: color-mix(in srgb, var(--input), var(--foreground) 32%);
   --destructive-text: color-mix(in srgb, var(--destructive), var(--brand-white) 12%);
   --brand-text: color-mix(in srgb, var(--brand-blue) 58%, var(--brand-ice));
@@ -224,7 +219,6 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-action-foreground: var(--action-foreground);
   --color-primary-hover: var(--primary-hover);
   --color-primary-pressed: var(--primary-pressed);
   --color-secondary: var(--secondary);
@@ -236,7 +230,6 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-text: var(--destructive-text);
-  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-control-border: var(--control-border);
@@ -255,9 +248,6 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-brand: var(--brand);
-  --color-brand-foreground: var(--brand-foreground);
-  --color-brand-hover: var(--brand-hover);
-  --color-brand-pressed: var(--brand-pressed);
   --color-brand-text: var(--brand-text);
   --color-brand-tint: var(--brand-tint);
 
@@ -316,7 +306,7 @@
   }
   ::selection {
     background-color: var(--brand);
-    color: var(--brand-foreground);
+    color: var(--brand-black);
   }
   @media (prefers-reduced-motion: reduce) {
     *,

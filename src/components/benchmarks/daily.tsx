@@ -1,33 +1,41 @@
 import { useI18n } from "fumadocs-ui/contexts/i18n";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import report from "../../../content/benchmark-report.json";
 import release from "../../../content/release.json";
 import { site } from "@/lib/site";
 
 function Measurements({ labels, rows }: { labels: string[]; rows: string[][] }) {
   return (
-    <div className="my-3 overflow-x-auto">
-      <table>
-        <thead>
-          <tr>
+    <div className="not-prose my-3 min-w-0 rounded-lg border border-border">
+      <Table>
+        <TableHeader>
+          <TableRow>
             {labels.map((label) => (
-              <th key={label} scope="col">
+              <TableHead key={label} scope="col">
                 {label}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((row) => (
-            <tr key={row.join("|")}>
+            <TableRow key={row.join("|")}>
               {row.map((cell, index) => (
-                <td key={index} className="tabular-nums">
+                <TableCell key={index} className="tabular-nums">
                   {cell}
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

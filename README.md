@@ -26,7 +26,7 @@ English MDX in `content/docs/` is the source. The initial Chinese pages in `cont
 For automatic publishing:
 
 1. Push this repository to GitHub with `main` as the source branch. Add the translation API credential as the GitHub Actions secret `OPENAI_API_KEY`.
-2. The [Publish site workflow](.github/workflows/publish.yml) runs on `main` pushes and retries deferred translations daily. It merges `main` into the automated `publish` branch, syncs translations, and advances the branch after the build and link checks pass.
+2. The [Publish site workflow](.github/workflows/publish.yml) runs on `main` pushes and retries deferred translations daily. It merges `main` into the automated `publish` branch, syncs translations, and builds and advances the branch only when the production tree has changed.
 3. In the Git-connected Cloudflare Pages project, set the production branch to `publish` after the first run creates it. Keep `bun run build` and `dist/client` as the build command and output directory. If the repository requires a separate credential to advance the publication branch, set `PAGES_PUBLISH_TOKEN` to a repository-scoped token with contents write access.
 
 Open `/zh/docs` to preview Simplified Chinese. The localized search asset is `/zh/search-index.json`.

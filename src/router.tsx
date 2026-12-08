@@ -1,6 +1,6 @@
 import { createRouter, useLocation, type ErrorComponentProps } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { localeForPath } from "@/lib/locales";
 import { routeTree } from "./routeTree.gen";
 
@@ -36,13 +36,9 @@ function PageLoadError({ error }: ErrorComponentProps) {
           ? "重新加载可获取网站的最新版本。"
           : "Reload the page to fetch the latest version."}
       </p>
-      <button
-        type="button"
-        className={buttonVariants({ variant: "outline" })}
-        onClick={() => window.location.reload()}
-      >
+      <Button type="button" variant="outline" onClick={() => window.location.reload()}>
         {chinese ? "重新加载" : "Reload page"}
-      </button>
+      </Button>
     </main>
   );
 }

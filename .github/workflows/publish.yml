@@ -12,8 +12,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -68,16 +68,29 @@ jobs:
           OPENAI_TRANSLATION_MODEL: ${{ vars.OPENAI_TRANSLATION_MODEL }}
         run: bun run translations:sync
       - run: bun run format content/docs-zh content/translation-manifest.json content/release.json content/benchmark-report.json
-      - run: bun run check
-      - run: bun run build
-      - run: bun run check:links
-      - name: Advance the Cloudflare Pages production branch
-        env:
-          GH_TOKEN: ${{ secrets.PAGES_PUBLISH_TOKEN || github.token }}
+      - name: Stage site updates and check whether publishing is needed
+        id: changes
         run: |
           git add content/release.json content/benchmark-report.json content/docs-zh content/translation-manifest.json
           reference='content/docs/(docs)/reference'
           git add -A -- "$reference/commands" "$reference/codes" "$reference/configuration.mdx" "$reference/environment.mdx" "$reference/manifest-keys.mdx"
+          if git show-ref --verify --quiet refs/remotes/origin/publish && git diff --cached --quiet origin/publish --; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            echo 'The production tree is current.'
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changes.outputs.changed == 'true'
+        run: bun run check
+      - if: steps.changes.outputs.changed == 'true'
+        run: bun run build
+      - if: steps.changes.outputs.changed == 'true'
+        run: bun run check:links
+      - name: Advance the Cloudflare Pages production branch
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PAGES_PUBLISH_TOKEN || github.token }}
+        run: |
           if ! git diff --cached --quiet; then
             git commit -m 'Sync public release data and Simplified Chinese documentation'
           fi

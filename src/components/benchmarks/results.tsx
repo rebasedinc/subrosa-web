@@ -32,8 +32,7 @@ const workflowLabels = {
 const seconds = (ms: number) => (ms / 1000).toFixed(3);
 const mib = (bytes: number) => (bytes / 1024 ** 2).toFixed(2);
 const numeric = "text-right font-mono tabular-nums";
-const tableClass =
-  "text-xs sm:text-[0.8125rem] [&_td]:px-1.5 [&_th]:px-1.5 sm:[&_td]:px-3 sm:[&_th]:px-3";
+const tableClass = "[&_td]:px-1.5 [&_th]:px-1.5 sm:[&_td]:px-3 sm:[&_th]:px-3";
 
 function ComparisonTable({
   label,

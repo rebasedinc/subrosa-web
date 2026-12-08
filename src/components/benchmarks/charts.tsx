@@ -142,12 +142,10 @@ function Takeaway({
         <CardDescription>{detail}</CardDescription>
       </CardHeader>
       <CardContent className="max-w-30 px-0 text-right sm:max-w-none sm:px-3 sm:text-left">
-        <div className="text-[clamp(1.3rem,2.6vw,2.5rem)] leading-none font-semibold tracking-tight text-brand-text tabular-nums">
+        <div className="text-xl leading-none font-semibold tracking-tight text-brand-text tabular-nums sm:text-2xl lg:text-3xl">
           {headline}
         </div>
-        <div className="mt-1.5 text-[11px] leading-snug text-muted-foreground sm:text-xs">
-          {note}
-        </div>
+        <div className="mt-1.5 text-xs leading-snug text-muted-foreground">{note}</div>
       </CardContent>
     </Card>
   );
