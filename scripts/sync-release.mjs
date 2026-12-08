@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { benchmarkReport, save } from "./release-data.mjs";
 
 const repository = "rebasedinc/subrosa";
@@ -75,6 +76,9 @@ export async function publishedRelease(request = fetch) {
 
 if (import.meta.main) {
   const { release, benchmarks } = await publishedRelease();
+  const previous = JSON.parse(await readFile("content/release.json", "utf8"));
+  if (previous.tag && !release.tag)
+    throw new Error("The previously published release is unavailable");
   if (benchmarks) await save("content/benchmark-report.json", benchmarks);
   await save("content/release.json", release);
   console.log(release.tag || "Waiting for the first public Subrosa release");

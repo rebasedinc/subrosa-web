@@ -1,3 +1,4 @@
+import { guideBody } from "./sync-guides.mjs";
 import { expect, test } from "bun:test";
 import { publishedRelease } from "./sync-release.mjs";
 
@@ -104,4 +105,15 @@ test("a published release links its own guides and preserves the benchmark revis
     ["check", "cold", "cargo", "1", "2 / 1", "5 / 3", "6 / 4", "8 / 7"],
   ]);
   expect(result.benchmarks.platforms[0].disk).toEqual([["worktree", "cargo", "1 / 2", "3 / 4"]]);
+});
+
+test("released guides preserve command examples and link to the reviewed source revision", () => {
+  const body = guideBody(
+    "# Migration\n\n[Install](install.md) · [Source](../../Cargo.toml)\n\n```sh\nsr import --check\n```\n",
+    "migrate.md",
+    revision,
+  );
+  expect(body).toContain("](/docs/install)");
+  expect(body).toContain(`https://github.com/rebasedinc/subrosa/blob/${revision}/Cargo.toml`);
+  expect(body).toContain("```sh\nsr import --check\n```");
 });

@@ -1,3 +1,4 @@
+import release from "../../../content/release.json";
 import { Menu } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { LogoLockup } from "@/components/site/logo";
@@ -147,6 +148,11 @@ export function SiteFooter({ locale }: { locale: SiteLocale }) {
         aria-label={isChinese ? "法律信息" : "Legal"}
         className="flex items-center gap-3 sm:gap-5"
       >
+        {release.tag && (
+          <a href={`${site.repo}/releases/tag/${release.tag}`} className={navLink}>
+            {release.tag.replace("subrosa-", "")}
+          </a>
+        )}
         <Link to="/terms" hrefLang="en" className={navLink}>
           {isChinese ? "条款（英文）" : "Terms"}
         </Link>
