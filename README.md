@@ -41,4 +41,7 @@ The publish workflow reads the public GitHub release without credentials. Both i
 
 The same run reads the guide index and benchmark tables from the release commit. It installs the signed Linux executable and runs `sr debug reference --site` for commands, diagnostics, configuration, environment variables, and manifest keys. It replaces the generated files and removes entries that the release retired. The English and Chinese pages share the measurements. Each table retains its measured revision. To preview a reviewed candidate report locally, run `bun scripts/release-data.mjs ../subrosa/benchmarks/README.md`.
 
-After publishing Subrosa, run `gh workflow run publish.yml --repo rebasedinc/subrosa-web --ref main` for an immediate refresh. The daily scheduled run also picks up public releases. The product repository needs no write credential for the website.
+The tagged source supplies the text of the install, quickstart, migration, and contributor guides. Both site footers show the public version.
+The operator's `cargo xtask dist publish <tag>` command requests the website update after the signed release becomes public.
+To repeat the update, run `gh workflow run publish.yml --repo rebasedinc/subrosa-web --ref main -f tag=<tag>`.
+The final workflow step reports any editorial translations that still need an update. The daily scheduled run also picks up public releases. The product repository needs no write credential for the website.

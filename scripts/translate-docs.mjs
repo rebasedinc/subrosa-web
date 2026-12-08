@@ -31,7 +31,8 @@ const instructions = [
 const model = process.env.OPENAI_TRANSLATION_MODEL || "gpt-5.4-mini";
 const key = process.env.OPENAI_API_KEY;
 const seed = process.argv.includes("--seed");
-const plan = process.argv.includes("--plan");
+const check = process.argv.includes("--check");
+const plan = check || process.argv.includes("--plan");
 const only = process.argv
   .find((argument) => argument.startsWith("--page="))
   ?.slice("--page=".length);
@@ -263,3 +264,5 @@ console.log(
   `Chinese docs: ${updated} updated, ${pending - updated} pending, ${stale.size} marked for refresh.`,
 );
 if (!key && pending && !plan) console.warn("Set OPENAI_API_KEY to refresh pending translations.");
+
+if (check && pending > 0) process.exitCode = 1;
