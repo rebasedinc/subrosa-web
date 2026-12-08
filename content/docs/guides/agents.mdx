@@ -12,7 +12,9 @@ Copy these instructions into your repository and adapt them to your project. A [
 
 - Use sr check for compiler feedback, sr build for artifacts, and sr test for tests.
 - Use sr --format json test for structured test results. Check the exit code.
-- Use sr why rebuild <crate> to investigate rebuilds and sr explain <code> for diagnostics.
+- In a Cargo trial, read the compiled and reused counts from the build summary.
+- In a workspace with subrosa.toml, use sr why rebuild <crate> to investigate rebuilds.
+- Use sr explain <code> for diagnostics.
 - Run independent commands concurrently. Share the store across terminals and worktrees.
 - In a Cargo workspace, get approval before importing or rewriting manifests.
 - Preserve the project's CI checks and use Cargo for unsupported operations.
@@ -43,7 +45,7 @@ sr --format json test
 
 `sr --format json test --verify-reuse` runs each reused pass again. `tests` counts them in `verified` and `differed`. A `diagnostic` record with `SR5076` names each pass that differed.
 
-`sr why rebuild <crate>` shows which input caused an action to run. `sr explain <code>` explains a diagnostic.
+In a native workspace, `sr why rebuild <crate>` shows why an action ran. `sr explain <code>` explains a diagnostic.
 
 ## Run a program
 

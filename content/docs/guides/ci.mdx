@@ -9,6 +9,8 @@ import { CiExample } from "../../../src/components/site/ci-example";
 
 In a Cargo workspace with a committed `Cargo.lock`, run `sr ci --locked` alongside your existing Cargo job. Keep the Cargo job required during the trial. Subrosa checks and tests every workspace member with the [workspace toolchain](/docs/guides/toolchains).
 
+To verify cached test passes, run `sr ci --locked --verify-reuse`. Subrosa reruns each eligible test in a fresh process and compares the outcomes. A difference fails the job with `SR5076`. [CI command](/docs/reference/commands/sr-ci)
+
 In a native Subrosa workspace, run the required checks locally before adding the CI job.
 
 ```sh
@@ -31,7 +33,7 @@ The action runs on Linux x86_64 and AArch64 (glibc 2.39 or later), Apple silicon
 
 ## Required checks
 
-`sr ci` runs each check that the root `[policy] required` names. With no `required`, it runs `check` and `test`.
+In a native workspace, `sr ci` runs each check that the root `[policy] required` names. With no `required`, it runs `check` and `test`.
 
 ```toml
 [policy]
@@ -88,7 +90,7 @@ A difference fails the command with `SR5076`. Run it on a schedule, apart from e
 
 ## Parallel CI [#parallel-ci]
 
-Split longer jobs into shards. Keep every shard record so a separate job can verify coverage against the plan.
+Sharding and GitHub dependency submission require native manifests. A Cargo trial reports `SR1010` if you request a shard plan or partition. In a native workspace, keep each shard record so a separate job can verify coverage against the plan.
 
 ### Shards
 

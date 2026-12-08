@@ -47,6 +47,8 @@ std = ["wasm32-unknown-unknown"]
 
 `stable` and `beta` can advance on update. A minor version such as `1.92` can advance to a newer patch. An exact version or dated nightly stays fixed. A stable workspace can set a separate `[toolchain] nightly` for sanitizer builds. `sr check --msrv` checks each package with its declared minimum Rust version. `sr self update` updates the Subrosa executable.
 
+If an unchanged crate recompiles on Windows, check the recorded reason before changing the project's compiler. [Windows rebuilds](/docs/troubleshooting#windows-rebuild)
+
 ## Disk use and rustup
 
 Subrosa shares identical toolchain files across its managed installations. Use `sr store stats` for store totals. Run `sr store gc` to reclaim unused data under the store's age and space limits. Cleanup can remove idle managed toolchains. A later build can download the locked release again. [Store statistics](/docs/reference/commands/sr-store-stats) · [Store cleanup](/docs/reference/commands/sr-store-gc)

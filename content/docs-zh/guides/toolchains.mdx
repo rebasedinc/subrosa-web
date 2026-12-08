@@ -47,6 +47,8 @@ std = ["wasm32-unknown-unknown"]
 
 更新时，`stable` 和 `beta` 可以前进到新版本。`1.92` 之类的次版本可前进到新的补丁版本。确切版本或指定日期的 nightly 保持固定。使用稳定版的工作区可通过 `[toolchain] nightly` 为启用 sanitizer 的构建单独指定 nightly。`sr check --msrv` 用每个包声明的最低 Rust 版本进行检查。`sr self update` 更新 Subrosa 可执行文件。
 
+如果 Windows 重新编译了未改动的 crate，请先检查记录中的原因，再决定是否更换项目的编译器。[Windows 重建排查](/docs/troubleshooting#windows-rebuild)
+
 ## 磁盘空间与 rustup [#disk-use-and-rustup]
 
 Subrosa 管理的不同安装会共享内容相同的工具链文件。`sr store stats` 显示共享存储的总用量。运行 `sr store gc` 可按使用时间和空间限额回收闲置数据，其中可能包括闲置的工具链。后续构建可以重新下载锁定的版本。[存储统计](/docs/reference/commands/sr-store-stats) · [清理存储](/docs/reference/commands/sr-store-gc)

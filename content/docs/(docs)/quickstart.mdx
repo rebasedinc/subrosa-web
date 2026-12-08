@@ -17,7 +17,9 @@ Your Cargo manifests stay in place, and you can keep using Cargo. Subrosa writes
 
 ## See what was reused [#reuse]
 
-Run `sr build` again and compare the `compiled` and `reused` counts. Try [a second worktree](/docs/guides/parallel-work#a-second-worktree) of the same revision next. Reuse tends to be most visible after that initial build, when actions with matching inputs already have outputs. If an action runs again, [see why it rebuilt](/docs/reference/commands/sr-why-rebuild).
+Run `sr build` again and compare the `compiled` and `reused` counts. To check reuse across directories, build the same commit in [a second worktree](/docs/guides/parallel-work#a-second-worktree).
+
+The counts are available during a Cargo trial. In a workspace with `subrosa.toml`, `sr why rebuild <crate>` also gives the reason for each action. [Rebuild command](/docs/reference/commands/sr-why-rebuild)
 
 ## Use with coding agents
 
@@ -30,6 +32,8 @@ sr import --check
 ```
 
 [Review the migration report](/docs/guides/migrate#preview) before writing native manifests or changing CI.
+
+With a committed `Cargo.lock`, you can also try `sr ci --locked` alongside your Cargo job. [Try Subrosa in CI](/docs/guides/ci#first-ci-integration)
 
 ## Return to Cargo
 

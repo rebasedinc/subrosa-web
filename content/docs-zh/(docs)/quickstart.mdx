@@ -17,7 +17,9 @@ Cargo 清单保留原样，你可以继续使用 Cargo。Subrosa 将试用构建
 
 ## 查看哪些结果得到了复用 [#reuse]
 
-再次运行 `sr build`，对比摘要中的 `compiled` 和 `reused` 数量。接下来试试同一版本的[第二个工作树](/docs/guides/parallel-work#a-second-worktree)。首次构建产生可复用的产物后，后续运行更容易看到复用效果。如果某个构建动作重新执行了，可以[查看重建原因](/docs/reference/commands/sr-why-rebuild)。
+再次运行 `sr build`，比较摘要中的 `compiled` 和 `reused` 数量。要检查跨目录复用，请在[第二个工作树](/docs/guides/parallel-work#a-second-worktree)中构建同一提交。
+
+Cargo 试用模式也会报告这两个数量。在含有 `subrosa.toml` 的工作区中，还可以运行 `sr why rebuild <crate>` 查看各项操作的执行原因。[重建原因命令](/docs/reference/commands/sr-why-rebuild)
 
 ## 与编程智能体一起使用 [#use-with-coding-agents]
 
@@ -30,6 +32,8 @@ sr import --check
 ```
 
 写入原生清单或更改 CI 之前，请先[检查迁移报告](/docs/guides/migrate#preview)。
+
+如果已提交 `Cargo.lock`，也可以在现有 Cargo 作业旁运行 `sr ci --locked`。[在 CI 中试用 Subrosa](/docs/guides/ci#first-ci-integration)
 
 ## 返回 Cargo [#return-to-cargo]
 

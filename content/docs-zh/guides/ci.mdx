@@ -9,6 +9,8 @@ import { CiExample } from "../../../src/components/site/ci-example";
 
 如果 Cargo 工作区已提交 `Cargo.lock`，可在现有 Cargo 作业旁运行 `sr ci --locked`。试用期间保留原有 Cargo 作业为必需检查。Subrosa 使用[工作区工具链](/docs/guides/toolchains)检查并测试每个成员。
 
+要验证缓存中已通过的测试，请运行 `sr ci --locked --verify-reuse`。Subrosa 会在新进程中重新运行原本可复用通过结果的每个测试，并比较两次结果。如果结果不同，作业会失败并报告 `SR5076`。[CI 命令](/docs/reference/commands/sr-ci)
+
 在已使用原生清单的工作区中，先在本地运行以下命令，确认项目的必需检查通过。
 
 ```sh
@@ -31,7 +33,7 @@ sr ci
 
 ## 必需检查 [#required-checks]
 
-`sr ci` 执行根清单中 `[policy] required` 列出的每项检查。如果未设置 `required`，则运行 `check` 和 `test`。
+在原生工作区中，`sr ci` 执行根清单中 `[policy] required` 列出的每项检查。如果未设置 `required`，则运行 `check` 和 `test`。
 
 ```toml
 [policy]
@@ -88,7 +90,7 @@ Verified 38 reused passes · 0 differed
 
 ## 并行 CI [#parallel-ci]
 
-耗时的任务可以拆成多个分片。保留每个分片的记录，并单独验证分配是否覆盖完整计划。
+分片和向 GitHub 提交依赖快照都需要原生清单。在 Cargo 试用模式下，请求分片计划或执行分片会报告 `SR1010`。在原生工作区中，请保留每个分片的记录，再用独立作业验证这些记录是否覆盖完整计划。
 
 ### 分片 [#shards]
 

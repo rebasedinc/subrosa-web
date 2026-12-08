@@ -18,3 +18,15 @@ Each error has a code. `sr explain <code>` gives its full cause. After a fix, ru
 | `SR7016` on update            | The archive does not match its signed checksum. `sr` replaced nothing.                                                                                                         | Run `sr self update` again, or give a version.                                                     |
 
 If the code is not here, look it up in the [diagnostic codes](/docs/reference/codes). To report a defect, give the version from `sr --version`, the host, the command, and the code.
+
+## An unchanged crate recompiles on Windows [#windows-rebuild]
+
+In a workspace with `subrosa.toml`, run `sr why rebuild <crate>` after the build. If it says `rustc.exe` ended before its record, Subrosa could not verify all the compiler's inputs. It compiles that unit again.
+
+On Windows x64, Rust `nightly-2026-11-25` could exit while a compiler worker was still cleaning up. Rust `nightly-2026-12-05` includes the fix. The project selects its compiler independently of the installed Subrosa version. [Workspace toolchains](/docs/guides/toolchains#pin-and-update-rust) · [Rust compiler fix](https://github.com/rust-lang/rust/pull/166322)
+
+## An interrupted build has no event log [#interrupted-build]
+
+In a native workspace, `sr query timings` and `sr why rebuild <crate>` read the latest build's event log. If that build ends before writing its log, the query reports `SR5007`. Complete `sr build` or `sr check` in the same workspace, then repeat the query. [SR5007](/docs/reference/codes/sr5007)
+
+A build that reports `SR5006` could not write its log or maintain its build marker. Its build outputs remain valid. Check the filesystem error in the warning. [SR5006](/docs/reference/codes/sr5006)

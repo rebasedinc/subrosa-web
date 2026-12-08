@@ -15,7 +15,7 @@ A second worktree of the same revision builds from the store. On Linux x64, `rip
 
 Reuse has limits. A build script runs once in each worktree. The first edit of a crate in a new worktree can need a full compile. On the same host, that edit took 1.409 s with `sr` and 0.402 s with Cargo. [Run results](/docs/benchmarks#subrosa-vs-cargo-cache) lists the workloads and sample counts.
 
-To see why a crate rebuilt, run `sr why rebuild <crate>`.
+In a workspace with `subrosa.toml`, run `sr why rebuild <crate>` to see why a crate rebuilt.
 
 ## Concurrent commands
 
@@ -23,7 +23,7 @@ Several `sr` commands can run at once: an editor check, a build, and an agent's 
 
 ## Trial and import
 
-In a Cargo checkout, `sr` runs as a trial. It reads your Cargo files, changes none, and writes only below `target/.subrosa/`. `sr import` writes `subrosa.toml` and `subrosa.lock`. `sr export` writes the Cargo files back. You can leave at any step.
+In a Cargo trial, Subrosa reads your Cargo manifests and lockfile. It writes workspace outputs under the Cargo target directory and stores reusable data in the shared store. Build scripts and tests can also write files. `sr import` writes `subrosa.toml` and `subrosa.lock`. `sr export` writes the Cargo files back.
 
 ## Next
 

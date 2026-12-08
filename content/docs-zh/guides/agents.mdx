@@ -12,7 +12,9 @@ description: 从智能体运行 sr 并读取结果。
 
 - 使用 sr check 获取编译器反馈，使用 sr build 生成构建产物，使用 sr test 运行测试。
 - 需要结构化测试结果时，使用 sr --format json test，并检查退出码。
-- 使用 sr why rebuild <crate> 查询重建原因，使用 sr explain <code> 查询诊断。
+- 在 Cargo 试用模式下，从构建摘要中读取 compiled 和 reused 数量。
+- 在含有 subrosa.toml 的工作区中，使用 sr why rebuild <crate> 查询重建原因。
+- 使用 sr explain <code> 查询诊断。
 - 独立的开发命令可以并行运行。多个终端和工作树可以共用一个存储。
 - 在现有 Cargo 工作区中，未经项目负责人同意，不要导入项目或改写清单。
 - 保留现有 CI 检查；未支持的操作继续使用 Cargo。
@@ -42,7 +44,7 @@ sr --format json test
 
 `sr --format json test --verify-reuse` 会重新运行每项复用的通过结果。`tests` 在 `verified` 和 `differed` 中计数。当结果不一致时，带有 `SR5076` 的 `diagnostic` 记录会指出对应测试。
 
-`sr why rebuild <crate>` 会显示触发操作的输入。`sr explain <code>` 用于解释诊断。
+在原生工作区中，`sr why rebuild <crate>` 会说明操作执行的原因。`sr explain <code>` 用于解释诊断。
 
 ## 运行程序 [#run-a-program]
 

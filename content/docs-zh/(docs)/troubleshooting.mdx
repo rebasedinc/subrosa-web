@@ -18,3 +18,15 @@ description: 查看常见错误、出现原因和处理方法。
 | 更新时报出 `SR7016`             | 压缩包与已签名的校验和不符。`sr` 未替换文件。                                                                                            | 重新运行 `sr self update`，或指定版本。                                            |
 
 其他代码请查阅[诊断代码参考](/docs/reference/codes)。报告问题时，请附上 `sr --version` 的输出、主机平台、执行命令和诊断代码。
+
+## Windows 重新编译了未改动的 crate [#windows-rebuild]
+
+在含有 `subrosa.toml` 的工作区中，构建完成后运行 `sr why rebuild <crate>`。如果输出提示 `rustc.exe` 在跟踪记录写完前退出，Subrosa 就无法验证编译器读取的全部输入，因此会重新编译该单元。
+
+在 Windows x64 上，Rust `nightly-2026-11-25` 有时会在编译器工作线程完成清理前退出。`nightly-2026-12-05` 包含修复。项目使用的编译器版本由工作区单独选择。[工作区工具链](/docs/guides/toolchains#pin-and-update-rust) · [Rust 编译器修复](https://github.com/rust-lang/rust/pull/166322)
+
+## 构建中断后没有事件日志 [#interrupted-build]
+
+在原生工作区中，`sr query timings` 和 `sr why rebuild <crate>` 读取最近一次构建的事件日志。如果该次构建在写入日志前结束，查询会报告 `SR5007`。在同一工作区中完成一次 `sr build` 或 `sr check`，再重复查询。[SR5007](/docs/reference/codes/sr5007)
+
+如果构建报告 `SR5006`，说明 Subrosa 未能写入日志或维护构建标记。构建产物仍然有效。请查看警告中的文件系统错误。[SR5006](/docs/reference/codes/sr5006)

@@ -15,7 +15,7 @@ description: 了解 Subrosa 的共享存储、构建缓存和并发工作方式�
 
 构建脚本会在每个工作树中执行一次。首次在新工作树中修改某个 crate 时，可能需要完整编译。在同一平台上，该场景下 `sr` 用时 1.409 s，Cargo 用时 0.402 s。[性能基准](/docs/benchmarks#subrosa-vs-cargo-cache)列出了工作负载和样本量。
 
-要检查某个 crate 为什么重新构建，请运行 `sr why rebuild <crate>`。
+在含有 `subrosa.toml` 的工作区中，运行 `sr why rebuild <crate>` 可以查看 crate 的重建原因。
 
 ## 并发命令 [#concurrent-commands]
 
@@ -23,7 +23,7 @@ description: 了解 Subrosa 的共享存储、构建缓存和并发工作方式�
 
 ## 试用和导入 [#trial-and-import]
 
-在 Cargo 工作区中，`sr` 会先以试用模式运行。它读取 Cargo 文件，只在 `target/.subrosa/` 下写入数据。`sr import` 生成 `subrosa.toml` 和 `subrosa.lock`。`sr export` 可以导回 Cargo 文件。
+在 Cargo 试用模式下，Subrosa 读取 Cargo 清单和锁文件。它将工作区产物写入 Cargo 目标目录，并将可复用的数据写入共享存储。构建脚本和测试也可以写入文件。`sr import` 生成 `subrosa.toml` 和 `subrosa.lock`。`sr export` 可以导回 Cargo 文件。
 
 ## 继续阅读 [#next]
 

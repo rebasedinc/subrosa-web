@@ -28,16 +28,21 @@ Every worktree and project on a machine uses one store. `sr` reuses an output wh
 
 ## A second worktree
 
-After the first build of `semver` ([Quickstart](/docs/quickstart)):
+After the first build, create a temporary worktree at the same commit. With `--detach`, the worktree points directly to that commit. [Quickstart](/docs/quickstart)
 
-```console
-$ git worktree add --quiet ../semver-review
-$ cd ../semver-review
-$ sr build
-Finished dev in 445ms · 1 compiled, 2 reused
+```sh
+git worktree add --quiet --detach ../semver-review HEAD
+cd ../semver-review
+sr build
 ```
 
-The build script ran again. Both compiles were reused.
+Compare the `compiled` and `reused` counts with the first build. A workspace build script runs once in each worktree.
+
+Return to the original checkout when you finish the comparison. Remove the temporary worktree there.
+
+```sh
+git worktree remove ../semver-review
+```
 
 ## A branch switch
 
