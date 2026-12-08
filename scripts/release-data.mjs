@@ -123,7 +123,7 @@ function retainedWorktrees(markdown) {
         pairs < 5
       )
         return;
-      return { pairs, baseline: ms[0], subrosa: ms[1] };
+      return { pairs, baseline: ms[0], subrosa: ms[1], row };
     };
     const cargo = timings("ripgrep worktree 2 build", "cargo");
     const sccache = timings("ripgrep worktree 2 build", "cargo+sccache");
@@ -134,6 +134,8 @@ function retainedWorktrees(markdown) {
         pairs: cargo.pairs,
         mediansMs: { subrosa: cargo.subrosa, cargo: cargo.baseline, sccache: sccache.baseline },
         firstEdit: firstEdit ? { cargo: firstEdit.baseline, subrosa: firstEdit.subrosa } : null,
+        cpuMs: Math.round(Number(cargo.row[4]?.split(" / ")[1]) * 1000) || null,
+        memoryMiB: Number(cargo.row[5]?.split(" / ")[1]) || null,
       });
       host = undefined;
     }

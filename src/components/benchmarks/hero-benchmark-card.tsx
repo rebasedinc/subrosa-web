@@ -16,6 +16,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   benchmarkMatrix,
   benchmarkPlatforms,
+  type BenchmarkMetric,
   type BenchmarkPlatform,
   type BenchmarkWorkflow,
 } from "@/lib/hero-benchmark-results";
@@ -82,9 +83,27 @@ const workloads = {
 } as const;
 
 const workflowKeys = Object.keys(benchmarkMatrix) as BenchmarkWorkflow[];
+const supportingLabels = {
+  cpuMs: ["CPU time", "CPU 时间"],
+  memoryMiB: ["Peak memory", "内存峰值"],
+  firstEditMs: ["First edit", "首次修改"],
+  diskMiB: ["Disk use", "磁盘占用"],
+  testsExecuted: ["Tests executed", "已执行测试"],
+  testsReused: ["Results reused", "复用结果"],
+  compilerInvocations: ["Compiler calls", "编译器调用"],
+  wallMs: ["Wall time", "实际耗时"],
+  transferredMiB: ["Transferred", "传输量"],
+} satisfies Record<BenchmarkMetric, readonly [string, string]>;
 const rowGrid =
   "grid grid-cols-[minmax(5.5rem,1fr)_minmax(1.5rem,1.3fr)_4.75rem] items-center gap-x-2";
 const rowHeight = "h-9";
+
+function formatMetric(key: BenchmarkMetric, value: number) {
+  if (key.endsWith("Ms")) return formatHeroDuration(value);
+  if (key.endsWith("MiB"))
+    return `${value.toLocaleString("en-US", { maximumFractionDigits: 1 })} MiB`;
+  return value.toLocaleString("en-US");
+}
 
 function FallbackBars({ rows, max }: { rows: HeroBenchmarkRow[]; max: number }) {
   return rows.map(({ key, ms }) => (
@@ -165,8 +184,17 @@ function BenchmarkPanel({
 }) {
   const panel = workloads[workflow];
   const [, title, setup] = panel[chinese ? "zh" : "en"];
-  const { rows, pairs, firstEdit, verified, projectRevision, revision, comparison, github } =
-    heroBenchmark(workflow, platform);
+  const {
+    rows,
+    pairs,
+    firstEdit,
+    verified,
+    projectRevision,
+    revision,
+    comparison,
+    supporting,
+    github,
+  } = heroBenchmark(workflow, platform);
   const runner = workflow === "ci";
   const unit = runner
     ? chinese
@@ -189,8 +217,8 @@ function BenchmarkPanel({
   const firstEditNote =
     firstEdit &&
     (chinese
-      ? `首次修改后，Cargo 用时 ${formatHeroDuration(firstEdit.cargo)}，Subrosa 用时 ${formatHeroDuration(firstEdit.subrosa)}。`
-      : `First edit took ${formatHeroDuration(firstEdit.cargo)} with Cargo and ${formatHeroDuration(firstEdit.subrosa)} with Subrosa.`);
+      ? `首次修改后，Cargo 用时 ${formatHeroDuration(firstEdit.cargo)}。`
+      : `Cargo took ${formatHeroDuration(firstEdit.cargo)} on the first edit.`);
   const methodology = `${chinese ? "/zh" : ""}/docs/benchmarks/methodology#hero-${workflow}`;
   return (
     <TabsContent value={workflow} className="min-w-0">
@@ -230,6 +258,23 @@ function BenchmarkPanel({
         </CardContent>
       </div>
       <CardFooter className="flex-col items-start gap-1.5">
+        {supporting.length > 0 && (
+          <div className="mb-2 flex w-full flex-col gap-1.5">
+            <p className="text-muted-foreground">
+              {chinese ? "Subrosa 的测量结果" : "Subrosa measurements"}
+            </p>
+            <dl className="grid grid-cols-3 gap-2">
+              {supporting.map(({ key, value }) => (
+                <div key={key}>
+                  <dt className="text-muted-foreground">
+                    {supportingLabels[key][chinese ? 1 : 0]}
+                  </dt>
+                  <dd className="font-mono tabular-nums">{formatMetric(key, value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
         <p className="text-muted-foreground">
           {setup}
           {firstEditNote && <> {firstEditNote}</>}

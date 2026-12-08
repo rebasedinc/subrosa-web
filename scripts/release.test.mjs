@@ -168,6 +168,7 @@ test("hero results require the pinned project, signed release, and four qualifie
     verified: true,
     reproduce: "benches/README.md#quick-daily-benchmarks",
     mediansMs: { subrosa: 60, cargo: 5480, sccache: 3900, kache: 3000 },
+    supporting: { cpuMs: 47, memoryMiB: 3.2, firstEditMs: 1610 },
   };
   expect(qualifiedHeroBenchmarks([run], revision)).toEqual([run]);
   expect(() => qualifiedHeroBenchmarks([run, run], revision)).toThrow("Invalid hero benchmark");
@@ -178,4 +179,7 @@ test("hero results require the pinned project, signed release, and four qualifie
   expect(() =>
     qualifiedHeroBenchmarks([{ ...run, mediansMs: { ...run.mediansMs, kache: 0 } }], revision),
   ).toThrow("Expected four positive medians");
+  expect(() =>
+    qualifiedHeroBenchmarks([{ ...run, supporting: { testsReused: 10 } }], revision),
+  ).toThrow("Invalid supporting metrics");
 });

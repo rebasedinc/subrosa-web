@@ -19,9 +19,17 @@ export const benchmarkProjectRevisions = {
   ci: "a4819256a2d875ca42c8600242388da291f3beaa",
 } as const;
 
+export const benchmarkSupportingMetrics = {
+  worktrees: ["cpuMs", "memoryMiB", "firstEditMs"],
+  parallel: ["cpuMs", "memoryMiB", "diskMiB"],
+  tests: ["testsExecuted", "testsReused", "compilerInvocations"],
+  ci: ["wallMs", "transferredMiB", "testsExecuted"],
+} as const;
+
 export type BenchmarkWorkflow = keyof typeof benchmarkMatrix;
 export type BenchmarkPlatform = (typeof benchmarkPlatforms)[number];
 export type BenchmarkTool = (typeof benchmarkMatrix)[BenchmarkWorkflow][number];
+export type BenchmarkMetric = (typeof benchmarkSupportingMetrics)[BenchmarkWorkflow][number];
 export type QualifiedBenchmark = {
   workflow: BenchmarkWorkflow;
   platform: BenchmarkPlatform;
@@ -31,6 +39,7 @@ export type QualifiedBenchmark = {
   verified: true;
   reproduce: string;
   mediansMs: Record<string, number>;
+  supporting?: Partial<Record<BenchmarkMetric, number>>;
 };
 
 const fullRevision = /^[a-f0-9]{40}$/;
@@ -68,6 +77,21 @@ export function qualifiedHeroBenchmarks(
       tools.some((tool) => !Number.isFinite(run.mediansMs[tool]) || run.mediansMs[tool] <= 0)
     ) {
       throw new Error(`Expected four positive medians for ${key}`);
+    }
+    const metrics = benchmarkSupportingMetrics[run.workflow as BenchmarkWorkflow];
+    if (
+      run.supporting !== undefined &&
+      (!run.supporting ||
+        typeof run.supporting !== "object" ||
+        Object.entries(run.supporting).some(
+          ([metric, value]) =>
+            !(metrics as readonly string[]).includes(metric) ||
+            typeof value !== "number" ||
+            !Number.isFinite(value) ||
+            value < 0,
+        ))
+    ) {
+      throw new Error(`Invalid supporting metrics for ${key}`);
     }
     seen.add(key);
   }

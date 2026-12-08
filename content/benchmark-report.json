@@ -1831,7 +1831,9 @@
       "firstEdit": {
         "cargo": 606,
         "subrosa": 1310
-      }
+      },
+      "cpuMs": 83,
+      "memoryMiB": 8
     },
     {
       "host": "Linux Arm64",
@@ -1844,7 +1846,9 @@
       "firstEdit": {
         "cargo": 1175,
         "subrosa": 2031
-      }
+      },
+      "cpuMs": 51,
+      "memoryMiB": 31.6
     }
   ]
 }

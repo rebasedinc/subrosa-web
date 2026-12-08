@@ -2,7 +2,9 @@ import report from "../../content/benchmark-report.json";
 import release from "../../content/release.json";
 import {
   benchmarkMatrix,
+  benchmarkSupportingMetrics,
   qualifiedHeroBenchmarks,
+  type BenchmarkMetric,
   type BenchmarkPlatform,
   type BenchmarkTool,
   type BenchmarkWorkflow,
@@ -36,6 +38,12 @@ const qualified = qualifiedHeroBenchmarks(report.hero, release.revision);
 
 export type HeroBenchmarkRow = { key: BenchmarkTool; ms?: number };
 
+function subrosaValue(pair?: string, scale = 1) {
+  const raw = pair?.split(" / ")[1];
+  const value = Number(raw) * scale;
+  return Number.isFinite(value) && value >= 0 ? Math.round(value * 1000) / 1000 : undefined;
+}
+
 export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPlatform) {
   const run = qualified.find((entry) => entry.workflow === workflow && entry.platform === platform);
   const host = platformNames[platform];
@@ -61,6 +69,11 @@ export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPl
     })
     .sort((a, b) => (a.ms ?? Infinity) - (b.ms ?? Infinity));
   const fastestBaseline = rows.find((row) => row.key !== "subrosa");
+  const supporting: Partial<Record<BenchmarkMetric, number>> = run?.supporting ?? {
+    cpuMs: retained?.cpuMs ?? subrosaValue(daily?.[5], 1000),
+    memoryMiB: retained?.memoryMiB ?? subrosaValue(daily?.[6]),
+    firstEditMs: retained?.firstEdit?.subrosa,
+  };
 
   return {
     rows,
@@ -69,6 +82,10 @@ export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPl
     revision: run?.subrosaRevision ?? (daily ? report.revision : undefined),
     projectRevision: run?.projectRevision,
     firstEdit: retained?.firstEdit,
+    supporting: benchmarkSupportingMetrics[workflow].flatMap((key) => {
+      const value = supporting[key];
+      return value === undefined ? [] : [{ key, value }];
+    }),
     comparison:
       run && fastestBaseline?.ms
         ? { baseline: fastestBaseline.key, ratio: fastestBaseline.ms / run.mediansMs.subrosa }
