@@ -75,7 +75,8 @@ function resolutionReport(markdown) {
 }
 
 function distributionReport(markdown) {
-  const revision = /^The four native GitHub runners.*?revision `([a-f0-9]{40})`\./m.exec(markdown);
+  const revision =
+    /^The four native (?:GitHub runners|hosts)\b.*?revision `([a-f0-9]{40})`\./m.exec(markdown);
   const table = parser
     .parse(markdown)
     .children.find(

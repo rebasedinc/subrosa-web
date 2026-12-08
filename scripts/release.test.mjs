@@ -62,7 +62,7 @@ const resolution = [
 ].join("\n");
 
 const distribution = [
-  `The four native GitHub runners built sr with the distribution profile on revision \`${"5".repeat(40)}\`.`,
+  `The four native hosts built the distribution archives at revision \`${"5".repeat(40)}\`.`,
   "",
   "| Platform | Subrosa executable | Cargo executable | Difference | Subrosa download |",
   "| --- | --- | --- | --- | --- |",
