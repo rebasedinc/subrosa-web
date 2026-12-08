@@ -7,8 +7,8 @@
     "(docs)/install.mdx": "79094cd5efa127a3cd6437e1fe82530b8ef98de35d94cc784139ae03550702af",
     "(docs)/new-project.mdx": "49d66c9035af2d5744e4d5441877024e6e1b05b347995e00d42c9d0ddb421413",
     "(docs)/quickstart.mdx": "ea9541f8d0232fcec425e0b90700d27d3eb4e60dece567a9a36ee0ac3eaa281a",
-    "(docs)/support.mdx": "a1a373dad9a7cababc2bec661cb8e1f41610698eb06b422ec624ada8343f187e",
-    "(docs)/troubleshooting.mdx": "e71b3291d2ef5c9749dcceae3348a610997ae147fd718ece6cd6b2b2f724231c",
+    "(docs)/support.mdx": "997d2e065b98683e28ef70e75bb5a9f553b0c5601eac784131cb7616d0d66f0b",
+    "(docs)/troubleshooting.mdx": "07f749eacc02601797cc1b9e96610e1606ad2d3230b7b5f316a614a549113df5",
     "benchmarks/archive/2026-12-06.mdx": "53cd4abc8577342f55c031448fe61becbcc14253e6732066694486451f604da5",
     "benchmarks/archive/index.mdx": "f2f62cc710d548f4b8b90139a695f013042d4947e5214a52f658483dc0c21e06",
     "benchmarks/index.mdx": "67ffb404b7bfdfb9fad7caecb949f613665c5226f1fc2641e3980825223c02df",
@@ -19,14 +19,15 @@
     "benchmarks/windows-x64.mdx": "24da2697f3410a572e4f2147b159431e38063e163f050560d4f1955e80430427",
     "guides/agents.mdx": "2e43dda6b09c66ea634b8c017110cbb51c535f5b655355cbc3a16793834327ba",
     "guides/async-builds.mdx": "059d8f14c190ced055b5d53a32a6b15c6260973a0910d9c364130f856550e1d0",
-    "guides/ci.mdx": "e5cef9b3758c16205f950a570668cc7008df52d5a6c7a29c7eee5bc7363690a1",
+    "guides/ci.mdx": "bd688fcc86a1bb712608d3149f50f3dc14496119b76224d36400891abe86ecaf",
     "guides/containers.mdx": "e5cc0cd0ee0a7b477155e5fe2206d39fcfa60060a48ac950edf58101dfade8ed",
     "guides/editors.mdx": "9cd8767f146659c95e92baaf95cb759c3abf10cbb6fc2818c832325b46525aca",
     "guides/export.mdx": "ac3807a08248112820159f4732fd355c64a7234ce920fdc92194a7f0a9779c8d",
-    "guides/index.mdx": "cbca56d3299c97a9f8f8bab999070d0eb1120597055d9b72713b9e71ee80aa93",
+    "guides/index.mdx": "ccd02706d65ec94fcfa54164e43ef19019462c9000ff3b7d25568108e2e0fdce",
     "guides/manifest.mdx": "1fa200d7319f11f8c1cb1c9564feac0bf2109815884981fc27cb3ca891ad8d26",
-    "guides/migrate.mdx": "3b91910cdfe5d67dd80769c25b9adeb657c7121fe6d51b9bf649e14abe48a6a1",
-    "guides/parallel-work.mdx": "8c6b13c94b9192277b8459aaa45bd2b38f6a7d0bfcfb341b559f64fa4c935b2b"
+    "guides/migrate.mdx": "363ddf563f2bf3cc6f63cebf59faaaeced9b1d091ced825b3595b2cca3a7fea9",
+    "guides/parallel-work.mdx": "8c6b13c94b9192277b8459aaa45bd2b38f6a7d0bfcfb341b559f64fa4c935b2b",
+    "guides/toolchains.mdx": "21b6a5a5d6e3f10f750a7a2cd5df6ba434582c2cd8c82081fcf5009cab464904"
   },
   "stale": []
 }

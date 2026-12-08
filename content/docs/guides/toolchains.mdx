@@ -1,0 +1,54 @@
+---
+title: Manage Rust per workspace
+description: Find the Rust compiler Subrosa uses, update a workspace, and manage disk use alongside rustup.
+---
+
+Subrosa can build with stock Rust on a supported host that has no rustup installation. It still needs the system linker and SDK for that host. Two workspaces can use different Rust releases without changing your shell default. [Install Subrosa](/docs/install)
+
+## Find the compiler for this workspace
+
+Run this command from a native workspace.
+
+```sh
+sr query toolchain
+```
+
+Read `release`, `commit`, and `host` for the compiler identity. The host triple names the platform where the compiler runs. The `sysroot` line shows its installation directory. The query can install a missing compiler. Use `sr --offline query toolchain` to prevent downloads. [Command reference](/docs/reference/commands/sr-query-toolchain)
+
+| Origin      | Where Rust comes from                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------------- |
+| `local`     | Subrosa uses a configured installation or a matching rustup installation. The path shows which one. |
+| `installed` | Subrosa installs the locked distribution in its shared store and verifies its checksums.            |
+
+The machine setting `toolchains.<name>` selects an explicit installation. Otherwise, Subrosa checks whether rustup holds the locked compiler for this host, with the requested components and target libraries. A match avoids a second download. Subrosa reads that installation in place. [Machine configuration](/docs/reference/configuration)
+
+In a Cargo trial, `sr build` and `sr ci` read the workspace's `rust-toolchain.toml` or `rust-toolchain` file. Without a pinned release, Subrosa can reuse the installed stable compiler that rustup selects for Cargo. That compiler must meet the workspace's `rust-version`. The native query and update commands become available after `sr import`. [Cargo migration](/docs/guides/migrate)
+
+## Pin and update Rust
+
+In the root `subrosa.toml`, select the build channel and name any extra tools or target libraries the project needs.
+
+```toml
+[toolchain]
+channel = "stable"
+components = ["rustfmt"]
+std = ["wasm32-unknown-unknown"]
+```
+
+`std` adds the standard library for a target triple. `components` adds tools or other distribution files. On a new native project without a channel, Subrosa selects the latest stable release that meets `rust-version`. The project lock records the exact distribution release and compiler commit. [Manifest keys](/docs/reference/manifest-keys)
+
+| Goal                                            | What to do                                                                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Keep every developer and CI on the same release | Commit `subrosa.lock`. Run `sr build --locked` in CI.                                                        |
+| Move to an exact release or a dated nightly     | Set `channel` to the version or to `nightly-YYYY-MM-DD`. Run `sr lock` and review the lock change.           |
+| Advance a floating channel                      | Run `sr update`. It can update both Rust and dependencies. An ordinary `sr lock` keeps the selected release. |
+| Update one dependency                           | Run `sr update <package>`. The compiler pin stays in place.                                                  |
+| Return to a previous compiler                   | Restore the corresponding manifest and lock from version control. Run `sr build --locked`.                   |
+
+`stable` and `beta` can advance on update. A minor version such as `1.92` can advance to a newer patch. An exact version or dated nightly stays fixed. A stable workspace can set a separate `[toolchain] nightly` for sanitizer builds. `sr check --msrv` checks each package with its declared minimum Rust version. `sr self update` updates the Subrosa executable.
+
+## Disk use and rustup
+
+Subrosa shares identical toolchain files across its managed installations. Use `sr store stats` for store totals. Run `sr store gc` to reclaim unused data under the store's age and space limits. Cleanup can remove idle managed toolchains. A later build can download the locked release again. [Store statistics](/docs/reference/commands/sr-store-stats) · [Store cleanup](/docs/reference/commands/sr-store-gc)
+
+Subrosa currently reports one workspace's selected compiler. Rustup lists its own installations with `rustup toolchain list` and handles shell selections such as `cargo +nightly`. Subrosa leaves those installations under rustup's control. If a rustup installation lacks an undeclared tool, `SR2005` gives the matching `rustup component add` command. Declaring the component in `subrosa.toml` lets Subrosa select an installation that includes it. [Missing tool](/docs/reference/codes/sr2005)

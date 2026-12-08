@@ -1,0 +1,54 @@
+---
+title: 按工作区管理 Rust
+description: 查看 Subrosa 选择的 Rust 编译器，更新工作区的工具链，并管理 Subrosa 和 rustup 占用的磁盘空间。
+---
+
+在支持的主机上，即使没有安装 rustup，Subrosa 也能使用官方 Rust 工具链构建项目。主机仍需具备系统链接器和 SDK。两个工作区可以分别使用不同的 Rust 版本，无需切换 shell 的默认版本。[安装 Subrosa](/docs/install)
+
+## 查看工作区的编译器 [#find-the-compiler-for-this-workspace]
+
+在原生工作区中运行以下命令。
+
+```sh
+sr query toolchain
+```
+
+`release`、`commit` 和 `host` 标明编译器的版本、提交和运行平台。主机三元组标识运行编译器的平台。`sysroot` 显示安装目录。查询时可能会安装缺少的编译器。要禁止下载，请使用 `sr --offline query toolchain`。[命令参考](/docs/reference/commands/sr-query-toolchain)
+
+| 来源        | Rust 安装位置                                                    |
+| ----------- | ---------------------------------------------------------------- |
+| `local`     | Subrosa 使用显式配置的安装或匹配的 rustup 安装。可根据路径区分。 |
+| `installed` | Subrosa 校验锁定发行版的校验和，并将其安装到共享存储。           |
+
+本机设置 `toolchains.<name>` 可以指定使用哪个安装。否则，Subrosa 会检查 rustup 中是否有与锁定版本和主机匹配的编译器，以及所需的组件和目标标准库。如果匹配，Subrosa 直接使用已有安装，省去重复下载。[本机配置](/docs/reference/configuration)
+
+在 Cargo 工作区试用时，`sr build` 和 `sr ci` 会读取工作区的 `rust-toolchain.toml` 或 `rust-toolchain`。如果项目没有固定版本，Subrosa 可以复用 rustup 为 Cargo 选中的已安装稳定版，前提是它满足工作区的 `rust-version`。执行 `sr import` 后即可使用原生查询和更新命令。[从 Cargo 迁移](/docs/guides/migrate)
+
+## 固定和更新 Rust 版本 [#pin-and-update-rust]
+
+在根目录的 `subrosa.toml` 中选择构建通道，并列出项目需要的额外工具或目标标准库。
+
+```toml
+[toolchain]
+channel = "stable"
+components = ["rustfmt"]
+std = ["wasm32-unknown-unknown"]
+```
+
+`std` 为指定的目标三元组添加标准库。`components` 添加工具或发行版提供的其他组件。如果新建的原生项目未指定通道，Subrosa 会选择满足 `rust-version` 的最新稳定版。项目锁文件记录确切的发行版本和编译器提交。[清单键](/docs/reference/manifest-keys)
+
+| 目标                               | 做法                                                                                |
+| ---------------------------------- | ----------------------------------------------------------------------------------- |
+| 让开发者与 CI 使用同一版本         | 提交 `subrosa.lock`。在 CI 中运行 `sr build --locked`。                             |
+| 切换到确切版本或指定日期的 nightly | 将 `channel` 设为版本号或 `nightly-YYYY-MM-DD`。运行 `sr lock` 并审查锁文件的改动。 |
+| 更新未固定的通道                   | 运行 `sr update`，它可能同时更新 Rust 和依赖。普通的 `sr lock` 会保留已选版本。     |
+| 更新一个依赖                       | 运行 `sr update <package>`。编译器版本保持不变。                                    |
+| 恢复先前的编译器                   | 从版本控制中恢复配套的清单和锁文件。运行 `sr build --locked`。                      |
+
+更新时，`stable` 和 `beta` 可以前进到新版本。`1.92` 之类的次版本可前进到新的补丁版本。确切版本或指定日期的 nightly 保持固定。使用稳定版的工作区可通过 `[toolchain] nightly` 为启用 sanitizer 的构建单独指定 nightly。`sr check --msrv` 用每个包声明的最低 Rust 版本进行检查。`sr self update` 更新 Subrosa 可执行文件。
+
+## 磁盘空间与 rustup [#disk-use-and-rustup]
+
+Subrosa 管理的不同安装会共享内容相同的工具链文件。`sr store stats` 显示共享存储的总用量。运行 `sr store gc` 可按使用时间和空间限额回收闲置数据，其中可能包括闲置的工具链。后续构建可以重新下载锁定的版本。[存储统计](/docs/reference/commands/sr-store-stats) · [清理存储](/docs/reference/commands/sr-store-gc)
+
+Subrosa 目前只报告当前工作区选用的编译器。`rustup toolchain list` 可列出由 rustup 管理的安装。rustup 也负责 `cargo +nightly` 这样的 shell 选择。Subrosa 让 rustup 继续管理这些安装。如果 rustup 安装缺少未声明的工具，`SR2005` 会给出对应的 `rustup component add` 命令。在 `subrosa.toml` 中声明该组件，Subrosa 就能选择包含该组件的安装。[缺少工具](/docs/reference/codes/sr2005)

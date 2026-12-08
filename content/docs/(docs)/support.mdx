@@ -9,7 +9,7 @@ Subrosa is experimental in 0.x. Use this checklist when you evaluate it on an ex
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | What does a trial change?            | Trial outputs live under `target/.subrosa/`. Subrosa leaves Cargo manifests in place. Build scripts still run. [Trial workflow](/docs/quickstart#try)                                                                                               |
 | Can we keep using Cargo?             | Yes. Continue to use Cargo in a trial. After importing, use the supported export steps when you need Cargo files. [Export and validate](/docs/guides/export)                                                                                        |
-| What needs native manifests?         | Trial supports the common build, check, test, run, and doc commands. Native configuration and project policy need a Subrosa manifest. [Migration](/docs/guides/migrate)                                                                             |
+| What needs native manifests?         | A Cargo trial supports builds, checks, tests, runs, docs, and unsharded CI. Toolchain queries and project policy need native manifests. [Migration](/docs/guides/migrate)                                                                           |
 | When are tests reused?               | Only eligible passes with matching observed inputs can be reused. Fresh execution may still be required by project policy or correctness requirements. [Test verification](/docs/guides/ci#verify-reuse)                                            |
 | How do we get fresh tests?           | In a native manifest, set `reuse = false` under `[test]`. Use `sr test --verify-reuse` to rerun eligible cached passes and compare results. [Testing](/docs/development#testing)                                                                    |
 | How do we roll back the executable?  | Run `sr self rollback` after an update to restore the retained executable. [Update and rollback](/docs/install#update)                                                                                                                              |
@@ -17,3 +17,19 @@ Subrosa is experimental in 0.x. Use this checklist when you evaluate it on an ex
 | Which tools should we retain?        | Keep Cargo for unsupported operations and keep ecosystem checks your project requires, such as cargo-deny for supply-chain policy. [Cargo command mapping](/docs/cargo-commands) · [Version-specific limits](/docs/reference/support#limits-of-v01) |
 
 Open the [full support reference](/docs/reference/support) for the host matrix and version-specific limitations.
+
+## Linux build hosts and deployment targets
+
+The Linux release archives support x86-64 and Arm64 build hosts with glibc 2.39 or later. Run `getconf GNU_LIBC_VERSION` on a GNU/Linux runner to check its version. Ubuntu 24.04 meets this requirement. Debian 12 and Ubuntu 22.04 ship older glibc versions. Alpine uses musl. A musl-only build host falls outside the Linux tracer's support. [Supported hosts](/docs/reference/support#hosts) · [Ubuntu libc versions](https://ubuntu.com/security/notices/USN-8611-1) · [Debian libc6](https://packages.debian.org/bookworm/libc6) · [Alpine Linux](https://www.alpinelinux.org/about/)
+
+The host runs Subrosa, rustc, and build scripts. The target runs the application. A GNU/Linux builder can target musl when it has the target standard library and the required linker and native libraries. A dynamically linked GNU application needs the glibc symbols it uses on the deployment machine. Test the built application on the oldest runtime you support. [Rust target support](https://doc.rust-lang.org/rustc/platform-support.html)
+
+## Compiler backends and linkers
+
+Stock rustc uses LLVM to generate machine code. A target linker combines object files into the final binary. Setting `linker = "gcc"` for a GNU target selects the GCC driver for linking. Rustc still uses its selected backend. Subrosa passes an explicit target linker to rustc and doctests. The linker must accept the target's format and rustc's arguments. [Target settings](/docs/reference/manifest-keys)
+
+On GNU/Linux, a compiler driver can invoke GNU ld, LLD, or mold when the linker supports the target. Subrosa adds its default LLD options only when the project leaves linking at its defaults. [rustc linker options](https://doc.rust-lang.org/rustc/codegen-options/index.html#linker) · [mold usage](https://github.com/rui314/mold#how-to-use)
+
+Cranelift is available for selected nightly hosts. The GCC backend for rustc uses `libgccjit`. Subrosa passes an explicit `-Zcodegen-backend` to nightly rustc. It reruns affected compiler actions because it cannot verify every input the backend loads. Coverage reports also require `llvm-profdata` and `llvm-cov`. Subrosa has yet to qualify either alternative backend end to end. [Cranelift support](https://github.com/rust-lang/rust/blob/main/compiler/rustc_codegen_cranelift/Readme.md) · [GCC backend for rustc](https://github.com/rust-lang/rustc_codegen_gcc)
+
+See [Manage Rust per workspace](/docs/guides/toolchains) to inspect the selected compiler and manage its release.
