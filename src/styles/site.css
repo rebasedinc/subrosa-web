@@ -256,7 +256,7 @@
   --font-serif: var(--font-serif);
   --font-heading: var(--font-sans);
   --text-label: 0.8125rem;
-  --text-navigation: 0.9375rem;
+  --text-navigation: 1rem;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
