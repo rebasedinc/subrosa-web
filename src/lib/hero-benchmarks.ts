@@ -23,6 +23,7 @@ export const benchmarkToolNames = {
   cargo: "Cargo",
   sccache: "Cargo + sccache",
   kache: "Cargo + Kache",
+  mbx: "Cargo + mbx",
   "cargo-isolated": "Cargo · separate targets",
   "cargo-shared": "Cargo · shared target",
   mitts: "Mitts",

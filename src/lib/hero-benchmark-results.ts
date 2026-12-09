@@ -6,8 +6,8 @@ export const benchmarkPlatforms = [
 ] as const;
 
 export const benchmarkMatrix = {
-  worktrees: ["subrosa", "cargo", "sccache", "kache"],
-  parallel: ["subrosa", "cargo-isolated", "cargo-shared", "mitts"],
+  worktrees: ["subrosa", "cargo", "sccache", "kache", "mbx"],
+  parallel: ["subrosa", "cargo-isolated", "cargo-shared", "mitts", "mbx"],
   tests: ["subrosa", "cargo-test", "nextest", "kache-nextest"],
   ci: ["subrosa", "cargo-matrix", "rust-cache", "nextest-archive"],
 } as const;
@@ -76,7 +76,7 @@ export function qualifiedHeroBenchmarks(
       Object.keys(run.mediansMs).length !== tools.length ||
       tools.some((tool) => !Number.isFinite(run.mediansMs[tool]) || run.mediansMs[tool] <= 0)
     ) {
-      throw new Error(`Expected four positive medians for ${key}`);
+      throw new Error(`Expected one positive median for each setup of ${key}`);
     }
     const metrics = benchmarkSupportingMetrics[run.workflow as BenchmarkWorkflow];
     if (

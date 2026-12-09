@@ -7,15 +7,15 @@ import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 ## 首页性能基准的测试方案 [#homepage-benchmark-protocols]
 
-同一组对比中的各工具使用同一台主机，以及固定的项目源码、工具链、构建配置、功能、并发预算和正确性检查。固定编译缓存设置，记录文件系统与运行器镜像，轮换或随机排列工具的执行顺序。每个平台至少做五组配对试验，建议十组，并公布各次测量和波动范围。在四种配置完成验证之前，首页展示已有的测量数据。原始结果要说明失败及不受支持的配置。
+同一组对比中的各工具使用同一台主机，以及固定的项目源码、工具链、构建配置、功能、并发预算和正确性检查。固定编译缓存设置，记录文件系统与运行器镜像，轮换或随机排列工具的执行顺序。每个平台至少做五组配对试验，建议十组，并公布各次测量和波动范围。在每种配置都完成验证之前，首页展示已有的测量数据。原始结果要说明失败及不受支持的配置。
 
 ### 新工作树 [#hero-worktrees]
 
-**ripgrep 15.2.0**。在第一个工作树中构建，再在目标目录为空的第二个工作树中构建同一版本并计时。用第一个工作树为每种配置预热可复用的存储。比较 Subrosa、原版 Cargo、Cargo + sccache、Cargo + Kache。计入将复用产物写到工作树的开销，另测首次修改后的构建。在 Windows 上明确记录 [Kache 的可执行文件缓存设置](https://ninja.kunobi.com/docs/kache/getting-started/quick-start)。已有的多次试验可用 `cargo xtask lab worktree --runs 5` 复现，单组试验见[日常工作流的测试方法](#daily-workflows)。
+**ripgrep 15.2.0**。在第一个工作树中构建，再在目标目录为空的第二个工作树中构建同一版本并计时。用第一个工作树为每种配置预热可复用的存储。比较 Subrosa、原版 Cargo、Cargo + sccache、Cargo + Kache、Cargo + mbx。计入将复用产物写到工作树的开销，另测首次修改后的构建。在 Windows 上明确记录 [Kache 的可执行文件缓存设置](https://ninja.kunobi.com/docs/kache/getting-started/quick-start)。已有的多次试验可用 `cargo xtask lab worktree --runs 5` 复现，单组试验见[日常工作流的测试方法](#daily-workflows)。
 
 ### 并行构建 [#hero-parallel]
 
-**Tokio 1.53.1**。从同一版本建立五个工作树，分别应用不同的源码改动。让五次构建同时开始，验证各个改动所对应的产物。比较 Subrosa、使用独立目标目录的 Cargo、使用共享目标目录的 Cargo，以及 Mitts。在相同的 CPU 和内存预算内调优调度。记录全部构建的完成时间、总 CPU 时间、峰值内存和实际分配的磁盘空间。[已有的 ripgrep 并发结果](#five-concurrent-builds)来自较早的工作负载。
+**Tokio 1.53.1**。从同一版本建立五个工作树，分别应用不同的源码改动。让五次构建同时开始，验证各个改动所对应的产物。比较 Subrosa、使用独立目标目录的 Cargo、使用共享目标目录的 Cargo、Mitts，以及 Cargo + mbx。在相同的 CPU 和内存预算内调优调度。记录全部构建的完成时间、总 CPU 时间、峰值内存和实际分配的磁盘空间。[已有的 ripgrep 并发结果](#five-concurrent-builds)来自较早的工作负载。
 
 ### 测试复用 [#hero-tests]
 

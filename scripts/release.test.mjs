@@ -158,7 +158,7 @@ test("released guides preserve command examples and link to the reviewed source 
   expect(body).toContain("```sh\nsr import --check\n```");
 });
 
-test("hero results require the pinned project, signed release, and four qualified comparisons", () => {
+test("hero results require the pinned project, signed release, and each qualified comparison", () => {
   const run = {
     workflow: "worktrees",
     platform: "linux-arm64",
@@ -167,7 +167,7 @@ test("hero results require the pinned project, signed release, and four qualifie
     trials: 5,
     verified: true,
     reproduce: "benches/README.md#quick-daily-benchmarks",
-    mediansMs: { subrosa: 60, cargo: 5480, sccache: 3900, kache: 3000 },
+    mediansMs: { subrosa: 60, cargo: 5480, sccache: 3900, kache: 3000, mbx: 2000 },
     supporting: { cpuMs: 47, memoryMiB: 3.2, firstEditMs: 1610 },
   };
   expect(qualifiedHeroBenchmarks([run], revision)).toEqual([run]);
@@ -178,7 +178,7 @@ test("hero results require the pinned project, signed release, and four qualifie
   );
   expect(() =>
     qualifiedHeroBenchmarks([{ ...run, mediansMs: { ...run.mediansMs, kache: 0 } }], revision),
-  ).toThrow("Expected four positive medians");
+  ).toThrow("Expected one positive median for each setup");
   expect(() =>
     qualifiedHeroBenchmarks([{ ...run, supporting: { testsReused: 10 } }], revision),
   ).toThrow("Invalid supporting metrics");
