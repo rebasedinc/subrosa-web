@@ -1,0 +1,75 @@
+---
+title: Share CI builds with your team
+description: Restore signed release libraries on a fresh Mac. Set up readers and a protected signer, then measure compiler starts and transfer costs.
+---
+
+Worktrees on one machine already share a local store. A team can also share release libraries across machines through an S3-compatible bucket. A fresh runner or developer Mac can verify a library built by protected CI and skip that compile. Once the library is local, an unchanged build sends zero remote requests. [Worktree reuse](/docs/guides/parallel-work)
+
+## Choose a build [#eligibility]
+
+The v0.1 team store supports native macOS Arm64 release libraries from the workspace or a registry. Use a locked compiler and its default backend. Builds with custom compiler flags, build scripts, procedural macros, or incremental compilation stay local. Linux and Windows use their local stores.
+
+The producer compiles against a private copy of the package with enforced input reads. The build identity includes the compiler, target, profile, features, source inputs, and dependency outputs. The signer binds that identity to the output tree. The reader checks the trusted signer, namespace, tree, and blob digests before using the library. Keep the workspace's dependency checks in CI when sharing outputs. [Dependency policy](/docs/guides/dependency-policy)
+
+## Connect readers and a protected signer [#setup]
+
+1. Create a 32-byte Ed25519 seed in your secret manager. Store its 64 lowercase hexadecimal digits as `SUBROSA_REMOTE_SIGNING_KEY`.
+2. On the signing machine, run `sr store publish --verifier acme-ci` with that secret in the environment. Copy the printed public verifier.
+3. Set the repository variable `SUBROSA_REMOTE` to the bucket URL, a space, and that verifier. Give developers the same setting.
+4. Grant readers permission to read objects and detect missing keys. Grant only the signer permission to create objects under `team-v1/acme-ci/`.
+5. Restrict the GitHub environment `team-signing` to protected branches. Store the seed and write credentials there. Pin the action to a full release commit.
+
+```yaml
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: rebasedinc/subrosa@<release-commit>
+        with:
+          run: build --release
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.TEAM_READ_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.TEAM_READ_SECRET_ACCESS_KEY }}
+  sign:
+    needs: build
+    if: github.event_name == 'push' && github.ref_protected && startsWith(github.ref, 'refs/heads/')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    environment: team-signing
+    steps:
+      - uses: rebasedinc/subrosa@<release-commit>
+        with:
+          run: store publish
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          SUBROSA_REMOTE_SIGNING_KEY: ${{ secrets.SUBROSA_REMOTE_SIGNING_KEY }}
+```
+
+For a private bucket, give the build job separate read credentials. Set `AWS_REGION` for your bucket. The signing job receives the protected build's files and runs no project code. Pull requests and tags cannot publish results.
+
+On a developer Mac, replace both sample values with the team's public settings. Use read credentials for a private bucket.
+
+```sh
+export SUBROSA_REMOTE='https://BUCKET.s3.REGION.amazonaws.com VERIFIER'
+export AWS_REGION='REGION'
+sr build --release --format json
+```
+
+## Read the result [#results]
+
+The `build` record counts compiled and reused units. The `remote-cache` record reports hits, retained bytes, and time spent on lookup, transfer, and verification. A missing blob triggers a local compile. A changed blob or an invalid signature fails the build with `SR5080`.
+
+A developer build falls back locally during an outage. The action requires the remote by default. Set `SUBROSA_REMOTE_REQUIRED=true` to require it or `SUBROSA_REMOTE_REQUIRED=false` to allow fallback. To independently rebuild every hit on a protected producer, set `SUBROSA_VERIFY_SAMPLE=1/1` and compare the output trees.
+
+In one macOS Arm64 run, a cold Cargo release build of `regex-syntax` 0.8.12 took 2.028 s. The protected build took 2.585 s, plus 55 ms to sign and publish. A fresh Subrosa store restored the library in 504 ms with zero compiler starts. That was about 4× faster than the cold Cargo build. The next build took 11.7 ms and made zero S3 requests.
+
+The bucket ran on loopback. Measure elapsed time and transferred bytes on your team's network.

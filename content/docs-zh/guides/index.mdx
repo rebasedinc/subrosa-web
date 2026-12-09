@@ -11,12 +11,15 @@ description: 迁移项目，在 CI 中运行构建，以及配合自动化代理
 
 ## 日常开发 [#work]
 
-- [按工作区管理 Rust](/docs/guides/toolchains)，查看编译器、切换版本并回收磁盘空间。
+- 查看编译器、固定版本或复用 Cranelift 构建产物。[按工作区管理 Rust](/docs/guides/toolchains)
 - [并行工作](/docs/guides/parallel-work)，在多个分支和工作树间共享存储。
 - [自动化代理](/docs/guides/agents)，让代理运行 `sr` 并读取结果。
 - [编辑器](/docs/guides/editors)，配置 rust-analyzer 和保存时格式化。
 
 ## 持续集成与交付 [#ship]
+
+- 选择允许的版本，检查各目标实际构建的依赖。[依赖策略](/docs/guides/dependency-policy)
+- 在新机器上恢复受保护 CI 生成的签名发布库。[团队构建缓存](/docs/guides/team-cache)
 
 - [持续集成](/docs/guides/ci)，配置必需检查、缓存、分片和 GitHub Actions。
 - [容器镜像](/docs/guides/containers)，修改代码后保留依赖层。

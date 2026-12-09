@@ -18,6 +18,8 @@
     "guides/index",
     "guides/migrate",
     "guides/ci",
+    "guides/dependency-policy",
+    "guides/team-cache",
     "guides/containers",
     "guides/export",
     "guides/manifest",

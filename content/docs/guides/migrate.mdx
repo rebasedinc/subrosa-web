@@ -36,6 +36,8 @@ Read each diagnostic that names a file or a setting. `sr explain <code>` gives i
 
 ## Import
 
+Import reads `deny.toml` and `.cargo/audit.toml`. Review each reported rule and each exception. Compare the native check against your existing checks before retiring them. [Migrate dependency policy](/docs/guides/dependency-policy#migrate)
+
 1. Import in a clean worktree.
 
    ```console

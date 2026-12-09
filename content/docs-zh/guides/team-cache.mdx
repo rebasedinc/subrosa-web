@@ -1,0 +1,75 @@
+---
+title: 与团队共享 CI 构建产物
+description: 在一台新 Mac 上恢复签名的发布库。配置读取方与受保护的签名作业，然后测量编译器启动次数和传输开销。
+---
+
+同一台机器上的工作树已经共用本地存储。团队还可以通过兼容 S3 的存储桶跨机器共享发布库。新的运行器或开发者 Mac 可以验证受保护 CI 编译的库，省去这次编译。当库已在本地且输入不变时，下一次构建不发送远程请求。[工作树复用](/docs/guides/parallel-work)
+
+## 选择可共享的构建 [#eligibility]
+
+v0.1 团队存储支持来自工作区或注册表的 macOS Arm64 原生发布库。请锁定编译器并使用它的默认后端。使用自定义编译器标志、构建脚本、过程宏或增量编译的构建在本地执行。Linux 和 Windows 使用本地存储。
+
+构建作业在包的私有副本中编译，只允许读取规定的输入。构建标识包含编译器、目标、构建配置、特性、源码输入以及依赖的产物。签名作业将该标识与输出树绑定。读取方在使用库前会验证受信任的签名者、命名空间、输出树和各对象的摘要。共享产物时，CI 仍应执行工作区的依赖检查。[依赖策略](/docs/guides/dependency-policy)
+
+## 配置读取方与受保护的签名作业 [#setup]
+
+1. 在密钥管理器中生成 32 字节的 Ed25519 种子。将其 64 位小写十六进制表示存为 `SUBROSA_REMOTE_SIGNING_KEY`。
+2. 在签名机器的环境中设置该密钥，运行 `sr store publish --verifier acme-ci`。复制输出的公开验证密钥。
+3. 将仓库变量 `SUBROSA_REMOTE` 设为存储桶 URL、一个空格和公开验证密钥。开发者使用相同设置。
+4. 允许读取方读取对象并判断键是否存在。只允许签名作业在 `team-v1/acme-ci/` 下创建对象。
+5. 将 GitHub 环境 `team-signing` 限定于受保护分支，并在该环境中保存种子和写入凭据。将操作固定到发行版的完整提交号。
+
+```yaml
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: rebasedinc/subrosa@<release-commit>
+        with:
+          run: build --release
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.TEAM_READ_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.TEAM_READ_SECRET_ACCESS_KEY }}
+  sign:
+    needs: build
+    if: github.event_name == 'push' && github.ref_protected && startsWith(github.ref, 'refs/heads/')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    environment: team-signing
+    steps:
+      - uses: rebasedinc/subrosa@<release-commit>
+        with:
+          run: store publish
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          SUBROSA_REMOTE_SIGNING_KEY: ${{ secrets.SUBROSA_REMOTE_SIGNING_KEY }}
+```
+
+对于私有存储桶，请为构建作业配置单独的只读凭据。设置存储桶所在的 `AWS_REGION`。签名作业接收受保护构建的文件，不运行项目代码。拉取请求和标签均不能发布结果。
+
+在开发者 Mac 上，用团队的公开设置替换以下示例值。访问私有存储桶时需配置只读凭据。
+
+```sh
+export SUBROSA_REMOTE='https://BUCKET.s3.REGION.amazonaws.com VERIFIER'
+export AWS_REGION='REGION'
+sr build --release --format json
+```
+
+## 查看结果 [#results]
+
+`build` 记录给出编译和复用的单元数。`remote-cache` 记录给出命中次数、保留字节数，以及查询、传输和验证各自的耗时。如果缺少对象，就在本地编译。如果对象内容改变或签名无效，构建以 `SR5080` 失败。
+
+远程存储不可用时，开发者构建会回退到本地。GitHub 操作默认要求远程存储可用。设置 `SUBROSA_REMOTE_REQUIRED=true` 表示必须使用远程存储，设置 `SUBROSA_REMOTE_REQUIRED=false` 则允许回退。要在受保护的构建机器上独立重建每次命中的产物并比较输出树，可设置 `SUBROSA_VERIFY_SAMPLE=1/1`。
+
+一次 macOS Arm64 测量中，Cargo 冷构建 `regex-syntax` 0.8.12 发布库耗时 2.028 秒。受保护构建耗时 2.585 秒，签名和发布另耗时 55 毫秒。一个空的 Subrosa 存储在 504 毫秒内恢复了库，编译器启动 0 次，速度约为 Cargo 冷构建的 4 倍。随后的构建耗时 11.7 毫秒，S3 请求数为 0。
+
+此处的存储桶通过本机回环连接访问。请在团队自己的网络上测量实际耗时和传输字节数。

@@ -49,6 +49,19 @@ std = ["wasm32-unknown-unknown"]
 
 如果 Windows 重新编译了未改动的 crate，请先检查记录中的原因，再决定是否更换项目的编译器。[Windows 重建排查](/docs/troubleshooting#windows-rebuild)
 
+## 复用 Cranelift 构建产物 [#backend-reuse]
+
+LLVM 是默认代码生成后端。要试用 Cranelift，请固定一个为当前主机提供对应后端组件的 nightly 版本。安装该组件，并在要测量的配置中选择它。
+
+```toml
+[profile.release]
+rustflags = ["-Zcodegen-backend=cranelift"]
+```
+
+运行两次 `sr build --release`。Subrosa 在本地复用产物前会检查所选后端及其加载的库。辅助库发生变化时，或验证依据不完整时，都需要重新编译。运行 `sr why rebuild <crate>` 可查看原因。
+
+在 macOS Arm64 上对一个库进行测量时，Cranelift 的首次构建连同工具获取共耗时 1.290 秒。输入不变的第二次构建耗时 16.2 毫秒。另一个等价检出目录的构建耗时 150 毫秒。这两次复用都没有启动编译器。自定义后端使用本地存储。[团队构建缓存的适用条件](/docs/guides/team-cache#eligibility)
+
 ## 磁盘空间与 rustup [#disk-use-and-rustup]
 
 Subrosa 管理的不同安装会共享内容相同的工具链文件。`sr store stats` 显示共享存储的总用量。运行 `sr store gc` 可按使用时间和空间限额回收闲置数据，其中可能包括闲置的工具链。后续构建可以重新下载锁定的版本。[存储统计](/docs/reference/commands/sr-store-stats) · [清理存储](/docs/reference/commands/sr-store-gc)

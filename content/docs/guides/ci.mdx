@@ -21,13 +21,14 @@ sr ci
 
 <CiExample />
 
-Pin the action to the full commit of a release. The tag `subrosa-v<version>` names it, and the installer prints it as the revision. The action installs that release with no token. It restores the store, runs `sr`, and on a push to the default branch it collects and saves the store. A pull request saves no store.
+Pin the action to the full commit of a release. The tag `subrosa-v<version>` names it, and the installer prints it as the revision. The action installs that release with no token. By default it restores the repository cache and saves it on pushes to the default branch. Configure a signed team store to share individual release libraries across jobs and developer machines. [Protected build and signer setup](/docs/guides/team-cache#setup)
 
-| Input                 | Default                            | Value                                                                                                            |
-| --------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `run`                 | `ci`                               | The arguments of `sr`, separated by spaces. No globs and no quotes.                                              |
-| `version`             | The release of the action's commit | A release version, such as `0.1.0`.                                                                              |
-| `submit-dependencies` | `false`                            | When `true`, a push to the default branch submits the dependency snapshot to GitHub. It needs `contents: write`. |
+| Input                 | Default                              | Value                                                                                                            |
+| --------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `run`                 | `ci`                                 | The arguments of `sr`, separated by spaces. No globs and no quotes.                                              |
+| `version`             | The release of the action's commit   | A release version, such as `0.1.0`.                                                                              |
+| `remote`              | Repository variable `SUBROSA_REMOTE` | S3 bucket URL and public verifier for signed release libraries.                                                  |
+| `submit-dependencies` | `false`                              | When `true`, a push to the default branch submits the dependency snapshot to GitHub. It needs `contents: write`. |
 
 The action runs on Linux x86_64 and AArch64 (glibc 2.39 or later), Apple silicon macOS, and Windows x86_64. Each diagnostic becomes an annotation at its location. A failed test gives `SR5077` with the command that runs it again.
 
@@ -40,15 +41,15 @@ In a native workspace, `sr ci` runs each check that the root `[policy] required`
 required = ["check", "test", "fmt"]
 ```
 
-| Value          | What `sr ci` runs                                                                    |
-| -------------- | ------------------------------------------------------------------------------------ |
-| `check`        | `sr check` of each member.                                                           |
-| `test`         | `sr test` of each member.                                                            |
-| `fuzz`         | `sr test kind:fuzz`, which replays the corpus of each fuzz crate.                    |
-| `features`     | `sr check --all-contexts`: each feature context that `[policy] features` names.      |
-| `msrv`         | `sr check --msrv`: each package with `rust-version`, on that exact `rustc`.          |
-| `fmt`          | `sr fmt --check`.                                                                    |
-| `supply-chain` | No check in v0.1. Remove it, or run cargo-deny on the files that `sr export` writes. |
+| Value          | What `sr ci` runs                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `check`        | `sr check` of each member.                                                                                                                       |
+| `test`         | `sr test` of each member.                                                                                                                        |
+| `fuzz`         | `sr test kind:fuzz`, which replays the corpus of each fuzz crate.                                                                                |
+| `features`     | `sr check --all-contexts`: each feature context that `[policy] features` names.                                                                  |
+| `msrv`         | `sr check --msrv`: each package with `rust-version`, on that exact `rustc`.                                                                      |
+| `fmt`          | `sr fmt --check`.                                                                                                                                |
+| `supply-chain` | Check package advisories, licenses, sources, and team rules for each required build context. [Dependency policy](/docs/guides/dependency-policy) |
 
 A check with nothing to check is missing, and `sr ci` fails with `SR5030`. When git tracks a file that `sr export` writes, `sr ci` also checks that the file equals its export.
 

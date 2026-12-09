@@ -26,6 +26,8 @@ Commands share a scheduler for CPU slots and memory. Resource waits report their
 
 Every worktree and project on a machine uses one store. `sr` reuses an output when it verifies the compiler, the configuration, and the inputs. `sr store stats` shows the store.
 
+For a teammate or CI runner on another machine, use the signed team store. A fresh Mac can restore eligible release libraries built by protected CI. [Share CI builds](/docs/guides/team-cache)
+
 ## A second worktree
 
 After the first build, create a temporary worktree at the same commit. With `--detach`, the worktree points directly to that commit. [Quickstart](/docs/quickstart)

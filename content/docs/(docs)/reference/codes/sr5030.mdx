@@ -2,4 +2,4 @@
 title: "SR5030: a required check did not pass"
 description: "a required check did not pass"
 ---
-`sr ci` ran each check that the root `[policy] required` names, and a check failed or subrosa cannot run it. The diagnostics of each failed check come first. A note names each check that failed, and each one that is missing, with its reason. `supply-chain` is missing, because subrosa runs no check of supply-chain policy: remove it from `[policy] required`, or run cargo-deny on the Cargo files that `sr export` writes. `msrv` is missing when no member states `rust-version`. Fix each failed check, or remove a check that subrosa cannot run.
+A required CI check failed or lacks an input. Each failed check gives its diagnostic. The summary names each missing input. Restore the verified snapshot when the supply-chain check cannot read it.

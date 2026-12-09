@@ -5,16 +5,16 @@ description: 了解试用模式、测试正确性、支持的平台及回滚方�
 
 Subrosa 0.x 仍处于实验阶段。可以用下表评估它是否适合现有项目。
 
-| 问题                    | 说明                                                                                                                                                                                |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 试用会改动什么？        | 试用产物位于 `target/.subrosa/` 下。Cargo 清单保留原样，构建脚本仍会执行。[试用流程](/docs/quickstart#try)                                                                          |
-| 还能继续使用 Cargo 吗？ | 可以。试用期间可继续使用 Cargo。导入后，如需 Cargo 文件，可按指南导出并验证。[导出并验证](/docs/guides/export)                                                                      |
-| 哪些操作需要原生清单？  | Cargo 试用支持构建、检查、测试、运行、文档和不分片的 CI。工具链查询和项目策略需要原生清单。[迁移指南](/docs/guides/migrate)                                                         |
-| 什么时候会复用测试？    | 只有符合条件且已观测输入一致的通过结果才能复用。项目策略或正确性要求仍可能规定重新执行。[测试复用验证](/docs/guides/ci#verify-reuse)                                                |
-| 怎样重新执行测试？      | 在原生清单的 `[test]` 节中设置 `reuse = false`。用 `sr test --verify-reuse` 重新执行本来会复用的已通过测试，并比较结果。[测试](/docs/development#testing)                           |
-| 如何回滚可执行文件？    | 更新后可运行 `sr self rollback` 恢复保留的可执行文件。[更新与回滚](/docs/install#update)                                                                                            |
-| 支持哪些平台和工具链？  | 发行版支持 Apple 芯片 Mac、glibc 2.39 或更高版本的 Linux x64 和 Arm64，以及 Windows x64。构建使用标准 Rust 编译器。[平台与工具链](/docs/reference/support#hosts)                    |
-| 哪些现有工具应保留？    | 未支持的操作继续使用 Cargo，也请保留项目依赖的检查工具，例如供应链策略使用的 cargo-deny。[Cargo 命令对照](/docs/cargo-commands) · [版本限制](/docs/reference/support#limits-of-v01) |
+| 问题                    | 说明                                                                                                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 试用会改动什么？        | 试用产物位于 `target/.subrosa/` 下。Cargo 清单保留原样，构建脚本仍会执行。[试用流程](/docs/quickstart#try)                                                       |
+| 还能继续使用 Cargo 吗？ | 可以。试用期间可继续使用 Cargo。导入后，如需 Cargo 文件，可按指南导出并验证。[导出并验证](/docs/guides/export)                                                   |
+| 哪些操作需要原生清单？  | Cargo 试用支持构建、检查、测试、运行、文档和不分片的 CI。工具链查询和项目策略需要原生清单。[迁移指南](/docs/guides/migrate)                                      |
+| 什么时候会复用测试？    | 只有符合条件且已观测输入一致的通过结果才能复用。项目策略或正确性要求仍可能规定重新执行。[测试复用验证](/docs/guides/ci#verify-reuse)                             |
+| 怎样重新执行测试？      | 在原生清单的 `[test]` 节中设置 `reuse = false`。用 `sr test --verify-reuse` 重新执行本来会复用的已通过测试，并比较结果。[测试](/docs/development#testing)        |
+| 如何回滚可执行文件？    | 更新后可运行 `sr self rollback` 恢复保留的可执行文件。[更新与回滚](/docs/install#update)                                                                         |
+| 支持哪些平台和工具链？  | 发行版支持 Apple 芯片 Mac、glibc 2.39 或更高版本的 Linux x64 和 Arm64，以及 Windows x64。构建使用标准 Rust 编译器。[平台与工具链](/docs/reference/support#hosts) |
+| 哪些现有工具应保留？    | 未支持的命令继续使用 Cargo。需要检查整个锁文件或执行原生策略尚未覆盖的规则时，请保留对应检查。[依赖策略](/docs/guides/dependency-policy#migrate)                 |
 
 [完整支持参考](/docs/reference/support)列出了各平台、工具链和版本的详细限制。
 
@@ -30,6 +30,6 @@ Linux 发行包支持使用 glibc 2.39 或更高版本的 x86-64 和 Arm64 构�
 
 在 GNU/Linux 上，只要链接器支持该目标，编译器驱动程序就可以调用 GNU ld、LLD 或 mold。仅当项目沿用默认链接设置时，Subrosa 才会添加默认的 LLD 选项。[rustc 链接器选项](https://doc.rust-lang.org/rustc/codegen-options/index.html#linker) · [mold 用法](https://github.com/rui314/mold#how-to-use)
 
-部分主机的 nightly 工具链提供 Cranelift。rustc 的 GCC 后端使用 `libgccjit`。Subrosa 会把显式指定的 `-Zcodegen-backend` 传给 nightly rustc。由于无法验证后端加载的全部输入，Subrosa 会重新执行受影响的编译操作。覆盖率报告还需要 `llvm-profdata` 和 `llvm-cov`。这两种后端都尚未通过 Subrosa 的端到端验证。[Cranelift 支持范围](https://github.com/rust-lang/rust/blob/main/compiler/rustc_codegen_cranelift/Readme.md) · [rustc 的 GCC 后端](https://github.com/rust-lang/rustc_codegen_gcc)
+部分主机的 nightly 提供 Cranelift。Subrosa 会先验证后端及其加载的库，再复用本地构建。如果辅助库已变化或验证依据不完整，则需要重新编译。本次发行验证覆盖了 macOS Arm64 上的 Cranelift。GCC 后端仍待验证。[后端配置和测量结果](/docs/guides/toolchains#backend-reuse) · [rustc 的 GCC 后端](https://github.com/rust-lang/rustc_codegen_gcc)
 
 参阅[按工作区管理 Rust](/docs/guides/toolchains)，了解如何查看当前编译器和管理版本。

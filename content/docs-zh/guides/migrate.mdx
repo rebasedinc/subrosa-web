@@ -36,6 +36,8 @@ $ sr import --check
 
 ## 导入 [#import]
 
+导入会读取 `deny.toml` 和 `.cargo/audit.toml`。请逐项审查报告中的规则和例外。停用现有检查之前，先与原生检查的结果进行比较。[迁移依赖策略](/docs/guides/dependency-policy#migrate)
+
 1. 在干净的工作树中导入。
 
    ```console

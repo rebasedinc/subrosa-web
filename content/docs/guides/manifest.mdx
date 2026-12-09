@@ -32,6 +32,8 @@ Project-wide tables belong to the root: `[profile]`, `[toolchain]`, `[target]`, 
 
 ## Dependencies
 
+Set `[policy.supply-chain]` in the root manifest to apply dependency rules during resolution and CI. Select an alternative code generator under the relevant profile. [Dependency policy](/docs/guides/dependency-policy) · [Compiler backends](/docs/guides/toolchains#backend-reuse)
+
 `[deps]` holds the dependencies of the crates, `[test-deps]` those of tests, benches, and examples, and `[build-deps]` those of the build script. An entry is a version, a table, or `true`. `true` takes the workspace member or the shared requirement of `[workspace.deps]` of that name.
 
 ```toml

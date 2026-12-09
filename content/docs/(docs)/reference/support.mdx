@@ -32,18 +32,19 @@ Each build uses stock `rustc`. Subrosa sets no `RUSTC_BOOTSTRAP`, gives no `-Z` 
 
 ## Limits of v0.1
 
-| Limit                                                                                                                                 | Code     |
-| ------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| The first edit of a crate in a new worktree can take longer than with Cargo.                                                          |          |
-| The build script of a workspace package runs once in each worktree.                                                                   |          |
-| `sr import --check` copies at most 1,048,576 files and 4 GiB outside the workspace.                                                   | `SR3016` |
-| `[policy] required` does not accept `supply-chain`. `sr ci` fails. Remove it, or run cargo-deny on the files that `sr export` writes. | `SR5030` |
-| A shard of `sr ci` holds each test binary whole. Splitting one binary waits for v0.2.                                                 |          |
-| A test that passes only beside the other tests of its binary needs a `[test.groups]` group. `sr fix` writes it.                       | `SR5072` |
-| The `runner` of a `[target]` entry must be a path.                                                                                    |          |
-| `--target` takes only a built-in target name.                                                                                         | `SR0004` |
-| A test that uses a socket the tracer cannot keep inside its run is not reused.                                                        |          |
-| Dependabot and Renovate edit the export, so `sr ci` fails them.                                                                       | `SR3011` |
-| After a change of `subrosa.lock`, packages that only Cargo locks can be stale in the export.                                          |          |
+| Limit                                                                                                                                                                                                | Code     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| The first edit of a crate in a new worktree can take longer than with Cargo.                                                                                                                         |          |
+| The build script of a workspace package runs once in each worktree.                                                                                                                                  |          |
+| `sr import --check` copies at most 1,048,576 files and 4 GiB outside the workspace.                                                                                                                  | `SR3016` |
+| The supply-chain check needs a verified RustSec snapshot. Restore its HTTPS source or configure a local archive and its SHA-256. [Dependency policy](/docs/guides/dependency-policy#check)           | `SR6019` |
+| The signed team store shares eligible native macOS Arm64 release libraries. Other hosts and custom compiler backends use local builds. [Team cache eligibility](/docs/guides/team-cache#eligibility) | `SR5080` |
+| A shard of `sr ci` holds each test binary whole. Splitting one binary waits for v0.2.                                                                                                                |          |
+| A test that passes only beside the other tests of its binary needs a `[test.groups]` group. `sr fix` writes it.                                                                                      | `SR5072` |
+| The `runner` of a `[target]` entry must be a path.                                                                                                                                                   |          |
+| `--target` takes only a built-in target name.                                                                                                                                                        | `SR0004` |
+| A test that uses a socket the tracer cannot keep inside its run is not reused.                                                                                                                       |          |
+| Dependabot and Renovate edit the export, so `sr ci` fails them.                                                                                                                                      | `SR3011` |
+| After a change of `subrosa.lock`, packages that only Cargo locks can be stale in the export.                                                                                                         |          |
 
 [Manifest keys](/docs/reference/manifest-keys) lists the legacy forms and their removal dates. `sr explain <code>` explains a code.

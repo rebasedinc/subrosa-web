@@ -1,0 +1,46 @@
+---
+title: 执行依赖策略
+description: 在解析阶段应用包和特性规则，再按目标检查实际构建的包是否符合 RustSec、许可证和来源策略。
+---
+
+在原生工作区中，团队可以用同一份策略选择依赖并检查锁定的构建。每位开发者和每个 CI 运行器都读取根目录的 `subrosa.toml`。
+
+## 选择允许的版本 [#resolution]
+
+假设项目接受 `beta` 的任意 0.3 系列版本，但团队已排除 0.3.1。把以下策略加入根清单，并保留团队要求的其他检查。
+
+```toml
+[policy]
+required = ["check", "test", "supply-chain"]
+
+[policy.supply-chain]
+deny = [{ package = "beta", version = "=0.3.1", reason = "Fails our compatibility tests" }]
+licenses = ["MIT", "Apache-2.0"]
+registries = ["crates-io"]
+```
+
+如果注册表提供 0.3.0 和 0.3.1，首次运行 `sr lock` 会选择 0.3.0。如果某个依赖只接受 0.3.1，解析会失败并说明冲突。对包特性的限制也可能改变所选版本。审查后提交锁文件。
+
+## 检查项目实际构建的包 [#check]
+
+运行 `sr ci --locked`。检查会遍历每个已配置目标和特性组合的构建计划，也会检查为主机编译的依赖，例如过程宏。它根据安全公告、来源和许可证表达式检查这些包。来自两个 Git 来源的相同文件仍需分别获准。
+
+在上面的策略示例中，CI 先运行 `check` 和 `test`，再检查安全公告和许可证。如果要先检查策略，请在清单中只要求 `supply-chain`。待该作业通过后，再将 `sr check --workspace --locked` 和 `sr test --workspace --locked` 作为必需 CI 作业运行。工作流中原有的其他必需作业也应保留。
+
+当包违反规则时，`SR6020` 会指出包、规则、受影响的构建环境以及修正方法。每条例外都需要指定包、规则、理由和到期日。使用 `via` 可将例外限定于指定的直接依赖方。使用 `clarify` 可将审查过的许可证表达式绑定到许可证文件的 BLAKE3 摘要。
+
+发行版通过 SHA-256 固定 RustSec 快照。首次检查会验证归档并建立索引，后续检查可以复用索引。即使锁文件和缓存的库都相同，新快照或过期的例外也可能使 CI 失败。
+
+采用新公告时，一并更新 `snapshot.source` 和 `snapshot.sha256`。可以使用本地归档或 HTTPS 地址。如果 Subrosa 无法加载已验证的快照，检查会报 `SR6019`。[清单键](/docs/reference/manifest-keys)
+
+使用 `sr ci --locked --format json` 查看快照摘要、存储字节数和检查耗时。在单包测试项目中，一次热运行耗时 21 毫秒，从公告归档读取了 0 字节。
+
+## 迁移现有检查 [#migrate]
+
+1. 在干净的工作树中运行 `sr import`。它会读取 `deny.toml` 和 `.cargo/audit.toml`。
+2. 审查报告列出的每项设置。为导入的例外填写理由和到期日。列出团队发布的目标和特性组合。
+3. 让 `sr ci --locked` 与现有检查并行运行。确认原生策略覆盖相同范围并得出预期结论后，再停用对应的检查。
+
+Subrosa 在 `sr ci` 内执行原生规则。开发者和 CI 运行器都可以用这一个工具执行这些规则。
+
+`cargo audit` 根据已知安全公告检查 `Cargo.lock` 中的依赖。需要检查整个锁文件或带有依赖信息的二进制文件时，请保留它。`cargo deny` 会在配置的依赖图上检查安全公告、许可证、禁用项和来源。对于导入报告中需要单独审查的规则，在落实替代检查之前请保留原有规则。[RustSec 工具](https://rustsec.org/) · [cargo-deny 检查](https://embarkstudios.github.io/cargo-deny/checks/index.html)

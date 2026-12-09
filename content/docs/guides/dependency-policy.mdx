@@ -1,0 +1,46 @@
+---
+title: Enforce dependency policy
+description: Apply package and feature rules during resolution. Check the packages your targets build against RustSec, license, and source policy.
+---
+
+In a native workspace, a team can use one policy when choosing dependencies and when checking a locked build. Every developer and CI runner reads the root `subrosa.toml`.
+
+## Choose an allowed version [#resolution]
+
+Suppose your project accepts any `beta` release in the 0.3 series. The team has ruled out 0.3.1. Add this policy to the root manifest. Preserve the other checks your team requires.
+
+```toml
+[policy]
+required = ["check", "test", "supply-chain"]
+
+[policy.supply-chain]
+deny = [{ package = "beta", version = "=0.3.1", reason = "Fails our compatibility tests" }]
+licenses = ["MIT", "Apache-2.0"]
+registries = ["crates-io"]
+```
+
+If the registry offers 0.3.0 and 0.3.1, a fresh `sr lock` selects 0.3.0. If a dependency requires exactly 0.3.1, resolution fails and explains the conflict. Package feature restrictions can also change the selected version. Commit the reviewed lock.
+
+## Check what your project builds [#check]
+
+Run `sr ci --locked`. The check follows the build plan for each configured target and feature context. It includes dependencies built for the host, such as procedural macros. It checks advisories, source origins, and license expressions against those packages. Two Git origins with identical files still need separate approval.
+
+With the example policy, CI runs `check` and `test` before the advisory and license check. To check policy first, require only `supply-chain` in the manifest. After that job passes, run `sr check --workspace --locked` and `sr test --workspace --locked` as required CI jobs. Keep any other required jobs in your workflow.
+
+For a package violation, `SR6020` names the package, rule, affected contexts, and correction. An exception needs a package, rule, reason, and expiry. Use `via` to limit it to specific direct dependents. Use `clarify` to bind a reviewed license expression to the BLAKE3 digest of its license file.
+
+The release pins a RustSec snapshot by SHA-256. The first check verifies and indexes the archive. Later checks can reuse the index. A new snapshot or an expired exception can fail CI with the same lock and cached libraries.
+
+Update `snapshot.source` and `snapshot.sha256` together when adopting new advisories. Use a local archive or an HTTPS URL. If Subrosa cannot load a verified snapshot, it fails the check with `SR6019`. [Manifest keys](/docs/reference/manifest-keys)
+
+Use `sr ci --locked --format json` to inspect the snapshot digest, stored bytes, and check times. On a one-package fixture, a warm run took 21 ms and read zero advisory archive bytes.
+
+## Migrate an existing check [#migrate]
+
+1. Run `sr import` in a clean worktree. It reads `deny.toml` and `.cargo/audit.toml`.
+2. Review each reported setting. Give imported exceptions a reason and an expiry. List the targets and feature contexts your team ships.
+3. Run `sr ci --locked` alongside your existing check. Retire checks whose scope and decisions your native policy covers.
+
+Subrosa runs the native rules inside `sr ci`. Developers and CI runners can enforce those rules with a single tool.
+
+`cargo audit` reports known advisories for dependencies in `Cargo.lock`. Keep it if you also need whole-lock or auditable-binary coverage. `cargo deny` checks a configured dependency graph for advisories, licenses, bans, and sources. Keep any rule the import reports for separate review until you cover it. [RustSec tools](https://rustsec.org/) · [cargo-deny checks](https://embarkstudios.github.io/cargo-deny/checks/index.html)
