@@ -6,6 +6,14 @@ description: 查看 Linux Arm64 上的并发构建、工作树复用与文档重
 import { HostResults } from "../../../src/components/benchmarks/results";
 import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
+## 12 月 10 日的日常测量
+
+在版本 `888d0934` 上，工作树未更改时，Cargo 构建了一次 ripgrep，耗时 55.8 毫秒；Subrosa 耗时 7.6 毫秒。两者各运行一次。[查看十二项工作流的耗时、CPU、内存和磁盘数据](/zh/docs/benchmarks#exact-measurements)。
+
+同一版本的压缩归档大小为 gnu 11.32 MiB、musl 11.41 MiB。[查看发布演练](https://github.com/rebasedinc/subrosa/actions/runs/48537120181)。
+
+[下载原始样本（gzip 压缩的 JSON Lines）](/benchmark-evidence/2026-12-10/linux-arm64.jsonl.gz)
+
 ## 构建与文档耗时 [#build-and-documentation-timings]
 
 比较 ripgrep 的五个并发冷构建、第二个工作树复用、首次修改后构建，以及修改后的文档重建耗时。耗时越短越好。

@@ -6,6 +6,14 @@ description: Compare Subrosa and Cargo for concurrent builds, worktree reuse, an
 import { HostResults } from "../../../src/components/benchmarks/results";
 import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
+## December 10 daily measurements
+
+At revision `888d0934`, an unchanged ripgrep build took 121.4 ms with Cargo and 66.8 ms with Subrosa. Each tool ran once. [Compare time, CPU, memory, and disk use for all twelve workflows](/docs/benchmarks#exact-measurements).
+
+The compressed archive for this revision measured 14.38 MiB. [Release rehearsal](https://github.com/rebasedinc/subrosa/actions/runs/48537120181)
+
+[Download the raw samples (gzipped JSON Lines)](/benchmark-evidence/2026-12-10/windows-x64.jsonl.gz)
+
 ## Build and documentation timings
 
 Elapsed times for five concurrent cold ripgrep builds, reuse in a second worktree, a first edit, and a docs rebuild after an edit. Shorter is better.

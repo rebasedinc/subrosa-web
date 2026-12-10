@@ -3,7 +3,7 @@ title: Share CI builds with your team
 description: Restore signed release libraries on a fresh Mac. Set up readers and a protected signer, then measure compiler starts and transfer costs.
 ---
 
-Worktrees on one machine already share a local store. A team can also share release libraries across machines through an S3-compatible bucket. A fresh runner or developer Mac can verify a library built by protected CI and skip that compile. Once the library is local, an unchanged build sends zero remote requests. [Worktree reuse](/docs/guides/parallel-work)
+Worktrees on one machine already share a local store. A team can also share release libraries across machines through a shared directory or an object store. A fresh runner or developer Mac can verify a library built by protected CI and skip that compile. Once the library is local, an unchanged build sends zero remote requests. [Worktree reuse](/docs/guides/parallel-work)
 
 ## Choose a build [#eligibility]
 
@@ -11,11 +11,24 @@ The v0.1 team store supports native macOS Arm64 release libraries from the works
 
 The producer compiles against a private copy of the package with enforced input reads. The build identity includes the compiler, target, profile, features, source inputs, and dependency outputs. The signer binds that identity to the output tree. The reader checks the trusted signer, namespace, tree, and blob digests before using the library. Keep the workspace's dependency checks in CI when sharing outputs. [Dependency policy](/docs/guides/dependency-policy)
 
+## Choose storage [#storage]
+
+The record endpoint holds signed build records. By default it also holds the output files. Each reader verifies their digests.
+
+| Storage              | Endpoint                                                | Access                                       |
+| -------------------- | ------------------------------------------------------- | -------------------------------------------- |
+| S3-compatible        | `https://BUCKET.s3.REGION.amazonaws.com`                | AWS credentials and `AWS_REGION`             |
+| Azure Blob           | `azure+https://ACCOUNT.blob.core.windows.net/CONTAINER` | `SUBROSA_AZURE_TOKEN`                        |
+| Google Cloud Storage | `gcs+https://storage.googleapis.com/BUCKET`             | `SUBROSA_GCS_TOKEN`                          |
+| Shared directory     | `dir:/absolute/path`                                    | Filesystem permissions and atomic hard links |
+
+Set `SUBROSA_REMOTE_BLOBS` on readers and signers to store outputs separately. For OCI, use `oci+https://HOST/REPOSITORY` and `SUBROSA_OCI_TOKEN`. Keep signed records at the record endpoint.
+
 ## Connect readers and a protected signer [#setup]
 
 1. Create a 32-byte Ed25519 seed in your secret manager. Store its 64 lowercase hexadecimal digits as `SUBROSA_REMOTE_SIGNING_KEY`.
 2. On the signing machine, run `sr store publish --verifier acme-ci` with that secret in the environment. Copy the printed public verifier.
-3. Set the repository variable `SUBROSA_REMOTE` to the bucket URL, a space, and that verifier. Give developers the same setting.
+3. Set the repository variable `SUBROSA_REMOTE` to the record endpoint, a space, and that verifier. Give developers the same setting.
 4. Grant readers permission to read objects and detect missing keys. Grant only the signer permission to create objects under `team-v1/acme-ci/`.
 5. Restrict the GitHub environment `team-signing` to protected branches. Store the seed and write credentials there. Pin the action to a full release commit.
 

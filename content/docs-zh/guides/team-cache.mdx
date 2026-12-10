@@ -3,7 +3,7 @@ title: 与团队共享 CI 构建产物
 description: 在一台新 Mac 上恢复签名的发布库。配置读取方与受保护的签名作业，然后测量编译器启动次数和传输开销。
 ---
 
-同一台机器上的工作树已经共用本地存储。团队还可以通过兼容 S3 的存储桶跨机器共享发布库。新的运行器或开发者 Mac 可以验证受保护 CI 编译的库，省去这次编译。当库已在本地且输入不变时，下一次构建不发送远程请求。[工作树复用](/docs/guides/parallel-work)
+同一台机器上的工作树已经共用本地存储。团队还可以通过共享目录或对象存储跨机器共享发布库。新的运行器或开发者 Mac 可以验证受保护 CI 编译的库，省去这次编译。当库已在本地且输入不变时，下一次构建不发送远程请求。[工作树复用](/docs/guides/parallel-work)
 
 ## 选择可共享的构建 [#eligibility]
 
@@ -11,11 +11,24 @@ v0.1 团队存储支持来自工作区或注册表的 macOS Arm64 原生发布�
 
 构建作业在包的私有副本中编译，只允许读取规定的输入。构建标识包含编译器、目标、构建配置、特性、源码输入以及依赖的产物。签名作业将该标识与输出树绑定。读取方在使用库前会验证受信任的签名者、命名空间、输出树和各对象的摘要。共享产物时，CI 仍应执行工作区的依赖检查。[依赖策略](/docs/guides/dependency-policy)
 
+## 选择存储 [#storage]
+
+记录端点保存已签名的构建记录。默认情况下，它也保存输出文件。每个读取方都会验证文件摘要。
+
+| 存储                 | 端点                                                    | 访问方式                 |
+| -------------------- | ------------------------------------------------------- | ------------------------ |
+| 兼容 S3 的存储       | `https://BUCKET.s3.REGION.amazonaws.com`                | AWS 凭据及 `AWS_REGION`  |
+| Azure Blob           | `azure+https://ACCOUNT.blob.core.windows.net/CONTAINER` | `SUBROSA_AZURE_TOKEN`    |
+| Google Cloud Storage | `gcs+https://storage.googleapis.com/BUCKET`             | `SUBROSA_GCS_TOKEN`      |
+| 共享目录             | `dir:/absolute/path`                                    | 文件系统权限和原子硬链接 |
+
+在读取方和签名方设置 `SUBROSA_REMOTE_BLOBS`，即可单独存放输出。使用 OCI 时，请指定 `oci+https://HOST/REPOSITORY` 和 `SUBROSA_OCI_TOKEN`。签名记录仍保存在记录端点。
+
 ## 配置读取方与受保护的签名作业 [#setup]
 
 1. 在密钥管理器中生成 32 字节的 Ed25519 种子。将其 64 位小写十六进制表示存为 `SUBROSA_REMOTE_SIGNING_KEY`。
 2. 在签名机器的环境中设置该密钥，运行 `sr store publish --verifier acme-ci`。复制输出的公开验证密钥。
-3. 将仓库变量 `SUBROSA_REMOTE` 设为存储桶 URL、一个空格和公开验证密钥。开发者使用相同设置。
+3. 将仓库变量 `SUBROSA_REMOTE` 设为记录端点、一个空格和公开验证密钥。开发者使用相同设置。
 4. 允许读取方读取对象并判断键是否存在。只允许签名作业在 `team-v1/acme-ci/` 下创建对象。
 5. 将 GitHub 环境 `team-signing` 限定于受保护分支，并在该环境中保存种子和写入凭据。将操作固定到发行版的完整提交号。
 

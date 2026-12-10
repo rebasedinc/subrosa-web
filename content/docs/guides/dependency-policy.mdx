@@ -35,6 +35,10 @@ Update `snapshot.source` and `snapshot.sha256` together when adopting new adviso
 
 Use `sr ci --locked --format json` to inspect the snapshot digest, stored bytes, and check times. On a one-package fixture, a warm run took 21 ms and read zero advisory archive bytes.
 
+## Check the entire lock [#full-lock]
+
+Set `scope = "full-lock"` under `[policy.supply-chain]`. Run `sr ci --locked`. It checks each domain lock and the original `Cargo.lock`, including optional packages and packages for other targets. Feature rules still use the selected plans. The default `scope = "plans"` checks the packages your project builds.
+
 ## Migrate an existing check [#migrate]
 
 1. Run `sr import` in a clean worktree. It reads `deny.toml` and `.cargo/audit.toml`.
@@ -43,4 +47,4 @@ Use `sr ci --locked --format json` to inspect the snapshot digest, stored bytes,
 
 Subrosa runs the native rules inside `sr ci`. Developers and CI runners can enforce those rules with a single tool.
 
-`cargo audit` reports known advisories for dependencies in `Cargo.lock`. Keep it if you also need whole-lock or auditable-binary coverage. `cargo deny` checks a configured dependency graph for advisories, licenses, bans, and sources. Keep any rule the import reports for separate review until you cover it. [RustSec tools](https://rustsec.org/) · [cargo-deny checks](https://embarkstudios.github.io/cargo-deny/checks/index.html)
+`cargo audit` reports known advisories for dependencies in `Cargo.lock`. Keep its binary audit when you need to check dependencies embedded in an executable. `cargo deny` checks a configured dependency graph for advisories, licenses, bans, and sources. Keep any rule the import reports for separate review until you cover it. [RustSec tools](https://rustsec.org/) · [cargo-deny checks](https://embarkstudios.github.io/cargo-deny/checks/index.html)

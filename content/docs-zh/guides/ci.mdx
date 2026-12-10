@@ -27,10 +27,16 @@ sr ci
 | --------------------- | ------------------------- | -------------------------------------------------------------------------------------- |
 | `run`                 | `ci`                      | 传给 `sr` 的参数，以空格分隔。不要使用通配符或引号。                                   |
 | `version`             | 操作提交所对应的发行版    | 发行版本号，例如 `0.1.0`。                                                             |
-| `remote`              | 仓库变量 `SUBROSA_REMOTE` | 用于共享签名发布库的 S3 存储桶 URL 和公开验证密钥。                                    |
+| `remote`              | 仓库变量 `SUBROSA_REMOTE` | 签名记录的存储端点和公开验证密钥。                                                     |
 | `submit-dependencies` | `false`                   | 设为 `true` 时，向默认分支推送会将依赖快照提交给 GitHub。需要 `contents: write` 权限。 |
 
-该操作支持 Linux x86_64 和 AArch64（glibc 2.39 或更高版本）、Apple 芯片 macOS 和 Windows x86_64。每条诊断都会在对应位置生成注释。测试失败时会给出 `SR5077` 和重新运行的命令。
+该操作支持 Linux x86_64 和 AArch64（glibc 2.17 或更高版本）、Apple 芯片 macOS 和 Windows x86_64。每条诊断都会在对应位置生成注释。测试失败时会给出 `SR5077` 和重新运行的命令。
+
+## 定期更新依赖 [#scheduled-dependency-updates]
+
+可复用的 `dependency-updates.yml` 工作流读取原生锁文件和经过验证的 RustSec 快照。它为每个发生变化的包组和每个公告修复分别创建拉取请求。请将工作流固定到发行提交。每个包组必须先通过 `sr ci --locked --since`，作业才会创建拉取请求。
+
+运行 `sr update --list` 查看锁定的包和公告。用 `sr update --advisory <id>` 应用单项修复。[工作流和所需权限](https://github.com/rebasedinc/subrosa/blob/888d0934acfcb45a108f1c474d3f870c1d3d8aa7/docs/guides/ci.md#scheduled-dependency-updates)
 
 ## 必需检查 [#required-checks]
 

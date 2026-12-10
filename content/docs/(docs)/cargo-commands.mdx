@@ -34,6 +34,13 @@ description: The sr command for each Cargo command.
 | `cargo yank`                          | [`sr yank`](/docs/reference/commands/sr-yank)                     |                                                           |
 | `cargo clean`                         | [`sr clean`](/docs/reference/commands/sr-clean)                   | Keeps each output that the store shares.                  |
 
-Subrosa v0.1 has no `cargo rustc`, `cargo rustdoc`, or `cargo locate-project`. Set compiler flags in `rustflags` of a profile. `sr doc` takes `--no-deps`, `--document-private-items`, and `--open`. `sr query --field dir` gives the directory of each package.
+For tools that invoke `$CARGO`, point `CARGO` at the absolute path of `sr`. The native project answers `metadata`, `locate-project`, and `--version`. A build with `--message-format=json` reports output paths and whether the build reused them. Keep Cargo for `rustc` invocations that pass extra compiler arguments. [Qualified tools](https://github.com/rebasedinc/subrosa/blob/888d0934acfcb45a108f1c474d3f870c1d3d8aa7/docs/guides/reference/tools.md)
+
+Full metadata includes optional packages that Cargo resolves for references such as `plugin?/active`. Use `metadata --no-deps` for workspace declarations alone.
+
+```sh
+export CARGO="$(command -v sr)"
+"$CARGO" metadata --format-version 1
+```
 
 `sr` also has commands that Cargo lacks. `sr why rebuild <crate>` shows why each action of a crate ran. `sr ci` runs the required checks. `sr import` and `sr export` move a project between Cargo and Subrosa.

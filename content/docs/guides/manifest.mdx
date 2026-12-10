@@ -36,9 +36,11 @@ Set `[policy.supply-chain]` in the root manifest to apply dependency rules durin
 
 `[deps]` holds the dependencies of the crates, `[test-deps]` those of tests, benches, and examples, and `[build-deps]` those of the build script. An entry is a version, a table, or `true`. `true` takes the workspace member or the shared requirement of `[workspace.deps]` of that name.
 
+Use `member` to select a workspace package explicitly. Set `version` to preserve the Cargo requirement on that path dependency.
+
 ```toml
 [deps]
-parser = true
+parser = { member = "parser", version = "=1.2.3" }
 serde = { version = "1.0.229", features = ["derive"] }
 
 [test-deps]

@@ -8,8 +8,11 @@ sr import — Write native manifests for a Cargo workspace
 Usage: sr import [options]
 
 Options
-      --check            Write nothing: import into a private copy, build it,
-                         and report
+      --check            Build once in a private copy with the machine store
+      --trial            Measure fetch, builds, reuse, and a leaf edit in a
+                         private copy with an empty store
+      --apply-fixes      Apply supported task commands and dependency schedules
+                         without a terminal prompt
   -h, --help             Show help
   -V, --version          Show version
       --format <format>  human or json

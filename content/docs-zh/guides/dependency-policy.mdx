@@ -35,6 +35,10 @@ registries = ["crates-io"]
 
 使用 `sr ci --locked --format json` 查看快照摘要、存储字节数和检查耗时。在单包测试项目中，一次热运行耗时 21 毫秒，从公告归档读取了 0 字节。
 
+## 检查整个锁文件 [#full-lock]
+
+在 `[policy.supply-chain]` 下设置 `scope = "full-lock"`。运行 `sr ci --locked`。它会检查各个域的锁文件和原始 `Cargo.lock`，包括可选包和面向其他目标的包。特性规则仍使用选定的构建计划。默认的 `scope = "plans"` 检查项目实际构建的包。
+
 ## 迁移现有检查 [#migrate]
 
 1. 在干净的工作树中运行 `sr import`。它会读取 `deny.toml` 和 `.cargo/audit.toml`。
@@ -43,4 +47,4 @@ registries = ["crates-io"]
 
 Subrosa 在 `sr ci` 内执行原生规则。开发者和 CI 运行器都可以用这一个工具执行这些规则。
 
-`cargo audit` 根据已知安全公告检查 `Cargo.lock` 中的依赖。需要检查整个锁文件或带有依赖信息的二进制文件时，请保留它。`cargo deny` 会在配置的依赖图上检查安全公告、许可证、禁用项和来源。对于导入报告中需要单独审查的规则，在落实替代检查之前请保留原有规则。[RustSec 工具](https://rustsec.org/) · [cargo-deny 检查](https://embarkstudios.github.io/cargo-deny/checks/index.html)
+`cargo audit` 根据已知安全公告检查 `Cargo.lock` 中的依赖。需要检查嵌入可执行文件的依赖信息时，请保留它的二进制审计。`cargo deny` 会在配置的依赖图上检查安全公告、许可证、禁用项和来源。对于导入报告中需要单独审查的规则，在落实替代检查之前请保留原有规则。[RustSec 工具](https://rustsec.org/) · [cargo-deny 检查](https://embarkstudios.github.io/cargo-deny/checks/index.html)

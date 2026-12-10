@@ -13,6 +13,8 @@ const archives = [
   "subrosa-aarch64-unknown-linux-gnu.tar.gz",
   "subrosa-aarch64-apple-darwin.tar.gz",
   "subrosa-x86_64-pc-windows-msvc.zip",
+  "subrosa-x86_64-unknown-linux-musl.tar.gz",
+  "subrosa-aarch64-unknown-linux-musl.tar.gz",
 ];
 const paths = [
   "docs/guides/install.md",
@@ -106,13 +108,16 @@ test("a private repository or an unpublished release leaves installation pending
   ).toEqual({ release: { tag: "", revision: "", guides: [] } });
 });
 
-test("one missing platform signature blocks the website release update", async () => {
-  const incomplete = {
-    ...published,
-    assets: assets.filter((asset) => asset.name !== archives[3] + ".sha256.sig"),
-  };
-  await expect(publishedRelease(requests(incomplete))).rejects.toThrow(archives[3] + ".sha256.sig");
-});
+test.each(archives)(
+  "a missing signature for %s blocks the website release update",
+  async (archive) => {
+    const incomplete = {
+      ...published,
+      assets: assets.filter((asset) => asset.name !== archive + ".sha256.sig"),
+    };
+    await expect(publishedRelease(requests(incomplete))).rejects.toThrow(archive + ".sha256.sig");
+  },
+);
 
 test("a GitHub outage fails the update without reporting a missing release", async () => {
   await expect(

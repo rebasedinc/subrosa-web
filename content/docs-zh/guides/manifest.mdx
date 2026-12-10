@@ -36,9 +36,11 @@ default-members = ["editor"]
 
 `[deps]` 指定 crate 的依赖。`[test-deps]` 指定测试、基准测试和示例的依赖。`[build-deps]` 指定构建脚本的依赖。每个条目可以是版本号、表或 `true`。`true` 选择同名的工作区成员或 `[workspace.deps]` 中的共享版本要求。
 
+使用 `member` 显式选择工作区成员。设置 `version` 可保留 Cargo 对该路径依赖的版本要求。
+
 ```toml
 [deps]
-parser = true
+parser = { member = "parser", version = "=1.2.3" }
 serde = { version = "1.0.229", features = ["derive"] }
 
 [test-deps]

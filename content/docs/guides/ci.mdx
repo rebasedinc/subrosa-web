@@ -27,10 +27,16 @@ Pin the action to the full commit of a release. The tag `subrosa-v<version>` nam
 | --------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | `run`                 | `ci`                                 | The arguments of `sr`, separated by spaces. No globs and no quotes.                                              |
 | `version`             | The release of the action's commit   | A release version, such as `0.1.0`.                                                                              |
-| `remote`              | Repository variable `SUBROSA_REMOTE` | S3 bucket URL and public verifier for signed release libraries.                                                  |
+| `remote`              | Repository variable `SUBROSA_REMOTE` | Signed record endpoint and public verifier.                                                                      |
 | `submit-dependencies` | `false`                              | When `true`, a push to the default branch submits the dependency snapshot to GitHub. It needs `contents: write`. |
 
-The action runs on Linux x86_64 and AArch64 (glibc 2.39 or later), Apple silicon macOS, and Windows x86_64. Each diagnostic becomes an annotation at its location. A failed test gives `SR5077` with the command that runs it again.
+The action runs on Linux x86_64 and AArch64 (glibc 2.17 or later), Apple silicon macOS, and Windows x86_64. Each diagnostic becomes an annotation at its location. A failed test gives `SR5077` with the command that runs it again.
+
+## Scheduled dependency updates [#scheduled-dependency-updates]
+
+The reusable `dependency-updates.yml` workflow reads native locks and the verified RustSec snapshot. It opens a pull request for each changed package group and each advisory fix. Pin the workflow to a release commit. Each group must pass `sr ci --locked --since` before the job opens its pull request.
+
+Run `sr update --list` to see locked packages and advisories. Apply a single fix with `sr update --advisory <id>`. [Workflow and required permissions](https://github.com/rebasedinc/subrosa/blob/888d0934acfcb45a108f1c474d3f870c1d3d8aa7/docs/guides/ci.md#scheduled-dependency-updates)
 
 ## Required checks
 

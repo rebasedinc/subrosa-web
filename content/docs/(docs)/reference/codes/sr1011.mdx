@@ -2,4 +2,4 @@
 title: "SR1011: invalid workspace members"
 description: "invalid workspace members"
 ---
-The `members` list has a problem. A pattern must be relative path segments of names or `*`. A listed member must have a `subrosa.toml`. Two members cannot share a name, and a member cannot be in two domains. A `*` cannot take a member whose path is not UTF-8, because rustc takes no such argument. Rename the directory that the help names.
+Check the member paths in the workspace manifest. Native member patterns accept names and `*` in relative path segments. Each native member needs a `subrosa.toml`, a unique package name, and one domain. A wildcard can select only paths that rustc can read as UTF-8. In a Cargo workspace, each selected directory needs a `Cargo.toml`. An unsupported selection stops the command.

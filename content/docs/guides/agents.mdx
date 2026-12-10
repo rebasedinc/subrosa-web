@@ -26,6 +26,12 @@ Read [Parallel work](/docs/guides/parallel-work) for resource waits and workspac
 
 Use `--format json`. Each command writes one JSON object per line to standard output. Check the exit code too: a build failure can stop a command before any record of its results.
 
+## Report a Subrosa failure [#report-a-problem]
+
+1. Run `sr --format json report <code>` with the diagnostic code.
+2. Draft an issue with the command, expected result, actual result, `rustc -V`, and the JSON record.
+3. Remove private paths and names. Ask the developer to approve the draft before submitting it.
+
 ## Import a project
 
 1. Run `sr import --check` in the Cargo workspace. Check each unsupported setting against how the project uses it.

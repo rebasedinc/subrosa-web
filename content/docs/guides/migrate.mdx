@@ -3,7 +3,7 @@ title: Migrate from Cargo
 description: Try, preview, and import a Cargo project.
 ---
 
-Run `sr import --check` in your Cargo workspace for a migration preview and a performance report on your own code. It measures fetching, a cold build, a warm build, a second worktree, and a leaf edit in an isolated copy. Use that report to decide whether to adopt Subrosa. The sample output below comes from `semver` 1.0.28.
+Run `sr import --check` to preview migration in a private copy of your Cargo workspace. It builds once with the machine store. Your checkout keeps its files.
 
 ## Try
 
@@ -13,16 +13,11 @@ A trial reads your Cargo files and keeps its workspace outputs under `target/.su
 
 ## Preview
 
-```console
-$ sr import --check
-  fetch             1.08s   56 sources, 0 toolchain components
-  cold build        900ms   3 compiled
-  warm no-op         47ms   0 compiled
-  second worktree   134ms   1 compiled, 2 reused
-  leaf edit         425ms   1 compiled · src/lib.rs
+```sh
+sr import --check
 ```
 
-The preview imports into a private copy with an empty store. Your checkout stays intact. Each time is a phase on your machine.
+To measure performance, run `sr import --trial`. It uses an empty store and reports fetch, cold build, warm build, a second worktree, and a leaf edit.
 
 Read each diagnostic that names a file or a setting. `sr explain <code>` gives its cause and its correction. These codes are the common ones:
 

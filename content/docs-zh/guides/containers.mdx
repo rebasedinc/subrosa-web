@@ -20,15 +20,30 @@ sr build --deps
 
 - 包含 `Cargo.lock` 的 Cargo 工作区，或已导入的项目。
 - 启用了 BuildKit 的 Docker。
-- 包含 glibc 2.39 或更高版本、C 链接器和项目所用 Rust 版本的基础镜像。Debian 13（`trixie`）的 `rust` 镜像提供这三项。
+- 包含 C 链接器和项目所用 Rust 版本的构建镜像。Debian 13（`trixie`）的 `rust` 镜像提供这两项。
 - 对应目标镜像的 `sr` 压缩包，以及从已签名的校验和获得的 SHA-256。参阅[安装](/docs/install)。将压缩包保存在项目外，例如 `../dist`。
+
+## 使用已发布的镜像 [#release-image]
+
+从首个公开发行版起，镜像索引提供 AMD64 和 Arm64 的静态可执行文件。运行 `docker buildx imagetools inspect ghcr.io/rebasedinc/subrosa:<version>` 读取索引摘要。使用发行工作流验证该摘要。
+
+```sh
+gh attestation verify oci://ghcr.io/rebasedinc/subrosa@sha256:<index-digest> \
+  --repo rebasedinc/subrosa --signer-workflow rebasedinc/subrosa/.github/workflows/release-image.yml
+```
+
+在下面的 Dockerfile 中，用这条指令替换归档解压步骤。请使用经验证的摘要。
+
+```dockerfile
+COPY --from=ghcr.io/rebasedinc/subrosa@sha256:<index-digest> /sr /usr/local/bin/sr
+```
 
 ## Dockerfile [#dockerfile]
 
 ```dockerfile
 # syntax=docker/dockerfile:1
 FROM rust:1.100.1-trixie AS sr
-ARG SR_TARGET=x86_64-unknown-linux-gnu
+ARG SR_TARGET=x86_64-unknown-linux-musl
 ARG SR_SHA256
 COPY --from=dist subrosa-${SR_TARGET}.tar.gz /tmp/
 RUN cd /tmp && echo "${SR_SHA256}  subrosa-${SR_TARGET}.tar.gz" | sha256sum -c - && \
@@ -62,7 +77,7 @@ ENTRYPOINT ["/usr/local/bin/app"]
 docker build --build-context dist=../dist --build-arg SR_SHA256=<digest> -t app .
 ```
 
-对于 AArch64，请添加 `--build-arg SR_TARGET=aarch64-unknown-linux-gnu` 并使用相应压缩包。
+对于 AArch64，请添加 `--build-arg SR_TARGET=aarch64-unknown-linux-musl` 并使用相应压缩包。
 
 修改源码后，Docker 从缓存复用依赖阶段，`sr` 只编译项目自己的单元。为 `sr build --deps` 和最终构建指定相同的构建配置、目标、特性和包。其他选项会选择其他单元，使最终构建重新编译它们。
 

@@ -3,7 +3,7 @@ title: 从 Cargo 迁移
 description: 试用 Subrosa、预览变更并导入现有的 Cargo 项目。
 ---
 
-在现有 Cargo 工作区中运行 `sr import --check`。它在隔离的副本中预览迁移，并测量依赖下载、冷构建、热构建、第二个工作树及一次改动的耗时。根据自己项目的报告，决定是否继续迁移。下文的示例来自 `semver` 1.0.28。
+在 Cargo 工作区运行 `sr import --check`，即可在私有副本中预览迁移。它使用本机存储构建一次，原工作区保留原有文件。
 
 ## 试用 [#try]
 
@@ -13,16 +13,11 @@ description: 试用 Subrosa、预览变更并导入现有的 Cargo 项目。
 
 ## 预览 [#preview]
 
-```console
-$ sr import --check
-  fetch             1.08s   56 sources, 0 toolchain components
-  cold build        900ms   3 compiled
-  warm no-op         47ms   0 compiled
-  second worktree   134ms   1 compiled, 2 reused
-  leaf edit         425ms   1 compiled · src/lib.rs
+```sh
+sr import --check
 ```
 
-预览会在一个临时副本中使用空的共享存储进行导入，原工作区不会改变。输出中的时间对应本机上各阶段的耗时。
+要测量性能，请运行 `sr import --trial`。它从空存储开始，报告获取依赖、冷构建、热构建、第二个工作树和叶节点改动五个阶段的耗时。
 
 请检查指出具体文件或设置的诊断信息。`sr explain <code>` 可以查看原因和处理方式。下表列出了常见的诊断代码。
 

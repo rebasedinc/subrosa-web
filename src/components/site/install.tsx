@@ -43,8 +43,8 @@ export function Installer({ chinese = false }: { chinese?: boolean }) {
     <SitePage title={chinese ? "安装 Subrosa" : "Install Subrosa"}>
       <p>
         {chinese
-          ? "sr 是独立的可执行文件。支持 Apple 芯片 Mac、Linux x64 和 Arm64（glibc 2.39 或更高版本），以及 Windows x64。"
-          : "Install the standalone sr executable on Apple Silicon macOS, Linux x64 or Arm64 with glibc 2.39 or later, or Windows x64."}
+          ? "sr 是独立的可执行文件。支持 Apple 芯片 Mac、Linux x64 和 Arm64（glibc 2.17 或更高版本，或 musl），以及 Windows x64。"
+          : "Install the standalone sr executable on Apple Silicon macOS, Linux x64 or Arm64 with glibc 2.17 or later, or musl, or Windows x64."}
       </p>
       {version ? (
         <>

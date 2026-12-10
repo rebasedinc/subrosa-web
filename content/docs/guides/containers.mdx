@@ -20,15 +20,30 @@ sr build --deps
 
 - A Cargo checkout with `Cargo.lock`, or an imported project.
 - Docker with BuildKit.
-- A base image with glibc 2.39 or later, a C linker, and the project's Rust release. The `rust` images of Debian 13 (`trixie`) have all three.
+- A build image with a C linker and the project's Rust release. The `rust` images of Debian 13 (`trixie`) provide both.
 - The archive of `sr` for the image, and its SHA-256 from the signed checksum ([Install](/docs/install)). Keep it outside the project, such as in `../dist`.
+
+## Use the published image [#release-image]
+
+From the first published release, the image index supplies static AMD64 and Arm64 executables. Read the index digest with `docker buildx imagetools inspect ghcr.io/rebasedinc/subrosa:<version>`. Verify it against the release workflow.
+
+```sh
+gh attestation verify oci://ghcr.io/rebasedinc/subrosa@sha256:<index-digest> \
+  --repo rebasedinc/subrosa --signer-workflow rebasedinc/subrosa/.github/workflows/release-image.yml
+```
+
+In the Dockerfile below, replace the archive extraction with this instruction. Use the verified digest.
+
+```dockerfile
+COPY --from=ghcr.io/rebasedinc/subrosa@sha256:<index-digest> /sr /usr/local/bin/sr
+```
 
 ## Dockerfile
 
 ```dockerfile
 # syntax=docker/dockerfile:1
 FROM rust:1.100.1-trixie AS sr
-ARG SR_TARGET=x86_64-unknown-linux-gnu
+ARG SR_TARGET=x86_64-unknown-linux-musl
 ARG SR_SHA256
 COPY --from=dist subrosa-${SR_TARGET}.tar.gz /tmp/
 RUN cd /tmp && echo "${SR_SHA256}  subrosa-${SR_TARGET}.tar.gz" | sha256sum -c - && \
@@ -62,7 +77,7 @@ Replace `app` with your binary name and `1.100.1` with your Rust release. Add `t
 docker build --build-context dist=../dist --build-arg SR_SHA256=<digest> -t app .
 ```
 
-For AArch64, add `--build-arg SR_TARGET=aarch64-unknown-linux-gnu` and use that archive.
+For AArch64, add `--build-arg SR_TARGET=aarch64-unknown-linux-musl` and use that archive.
 
 After a source edit, Docker takes the dependency stage from its cache and `sr` compiles only your units. Give `sr build --deps` the same profile, target, features, and packages as the final build. Other options plan other units, and the final build compiles them.
 
