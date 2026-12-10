@@ -1,3 +1,4 @@
+import campaign from "../../content/benchmark-campaign.json";
 import report from "../../content/benchmark-report.json";
 import release from "../../content/release.json";
 import {
@@ -37,6 +38,7 @@ export const benchmarkToolNames = {
 } satisfies Record<BenchmarkTool, string>;
 
 const qualified = qualifiedHeroBenchmarks(report.hero, release.revision);
+const archived = campaign.runs.flatMap((entry) => qualifiedHeroBenchmarks([entry], entry.subrosaRevision, true));
 
 export type HeroBenchmarkRow = { key: BenchmarkTool; ms?: number };
 
@@ -47,7 +49,9 @@ function subrosaValue(pair?: string, scale = 1) {
 }
 
 export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPlatform) {
-  const run = qualified.find((entry) => entry.workflow === workflow && entry.platform === platform);
+  const matches = (entry: (typeof qualified)[number]) => entry.workflow === workflow && entry.platform === platform;
+  const published = qualified.find(matches);
+  const run = published ?? archived.find(matches);
   const host = platformNames[platform];
   const retained =
     workflow === "worktrees" && !run
@@ -80,7 +84,7 @@ export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPl
 
   return {
     rows,
-    verified: Boolean(run),
+    verified: Boolean(published),
     pairs: run?.trials ?? retained?.pairs ?? (daily ? Number(daily[3]) : undefined),
     revision: run?.subrosaRevision ?? (daily ? report.revision : undefined),
     projectRevision: run?.projectRevision,
