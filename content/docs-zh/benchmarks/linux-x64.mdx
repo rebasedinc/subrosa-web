@@ -57,6 +57,20 @@ import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 [下载补充样本和命令记录](/benchmark-evidence/2026-12-10/additional-linux-x64.jsonl.gz)
 
+## 原生基准复测 [#native-benchmark-follow-up]
+
+冷构建使用项目固定的 Rust 版本。Wasmtime 的原生构建选择 `wasmtime-cli`，完整工作区还包含仅面向 WebAssembly 的适配器。
+
+运行时唤醒延迟的第 99 百分位数为 7,982 ns，目标上限为 20,000 ns。
+
+| 项目     | 工作负载     | 对比工具 | 对比耗时（ms） | `888d0934`（ms） |
+| -------- | ------------ | -------- | -------------- | ---------------- |
+| uv       | 工作区       | Cargo    | 105,520.9      | 109,896.4        |
+| iggy     | 工作区       | Cargo    | 297,626.8      | 313,012.6        |
+| wasmtime | wasmtime-cli | Cargo    | 99,234.3       | 101,675.2        |
+
+[下载命令记录与测量数据](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
+
 ## 构建与文档耗时 [#build-and-documentation-timings]
 
 比较 ripgrep 的五个并发冷构建、第二个工作树复用、首次修改后构建，以及修改后的文档重建耗时。耗时越短越好。

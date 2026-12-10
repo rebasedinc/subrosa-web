@@ -31,6 +31,20 @@ import {
 
 12 月 10 日的首页测量覆盖四个平台，分别测试了第二个 ripgrep 工作树和五个并行的 Tokio 构建。[测量结果、原始数据与复现命令](/zh/docs/benchmarks/methodology#december-10)
 
+### 冷构建与 Cargo 的对比 [#native-cold-builds]
+
+测试集包含十个项目。统计排除了编译器版本不符或项目编译参数被覆盖的测量。10% 波动区间以各项目的 Cargo 耗时为基准。
+
+| 平台        | 已配对项目 | 快逾 10% | 相差不超过 10% | 慢逾 10% |
+| ----------- | ---------- | -------- | -------------- | -------- |
+| Linux x64   | 9 / 10     | 2        | 7              | 0        |
+| Linux Arm64 | 8 / 10     | 4        | 4              | 0        |
+| Windows x64 | 5 / 10     | 2        | 3              | 0        |
+
+当前结果尚未达到 95% 的冷构建胜率目标。
+
+[下载复测记录](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
+
 ## 工作树之间的复用 [#worktree-performance]
 
 在第二个工作树中构建同一版本时，Subrosa 可以复用共享存储中的构建产物。Cargo 在这项测试中使用独立的目标目录。首次改动源码后的表现见[首次修改](#first-edit-in-a-new-worktree)。

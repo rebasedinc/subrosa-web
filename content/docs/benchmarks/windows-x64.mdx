@@ -54,6 +54,33 @@ This host completed 18 of 33 additional commands. The download includes the stat
 
 [Download the additional samples and command receipts](/benchmark-evidence/2026-12-10/additional-windows-x64.jsonl.gz)
 
+## Native benchmark follow-up
+
+The earlier archive, `d64127b8`, included a changing compiler-service endpoint in its cache key. All 38 ripgrep cases passed, and the next run reused zero. The Windows scheduling baseline is now `3a6f697`.
+
+The previous driver suppressed Zed’s static runtime flag. MSVC reported LNK2038 while linking WebRTC. The corrected driver preserves the project flags.
+
+Stock Cargo reached the MSVC limit of 65,535 library members while linking Bevy’s optional dynamic library.
+
+Stock Cargo reported E0425 in Iggy’s Kafka gateway. Its pinned source uses `libc::SOMAXCONN`, which is unavailable on Windows.
+
+Runtime wake latency at the 99th percentile was 10,500 ns. The limit was 20,000 ns.
+
+| Project  | Workload       | Comparison | Comparison (ms) | `888d0934` (ms) |
+| -------- | -------------- | ---------- | --------------- | --------------- |
+| ripgrep  | Reuse          | `3a6f697`  | 67.9            | 68.7            |
+| ripgrep  | Verify         | `3a6f697`  | 862.1           | 864.9           |
+| ripgrep  | Five worktrees | `3a6f697`  | 510.2           | 498.6           |
+| uv       | Reuse          | `3a6f697`  | 494.4           | 494.1           |
+| uv       | Verify         | `3a6f697`  | 1,614.6         | 1,870.8         |
+| uv       | Five worktrees | `3a6f697`  | 1,062.5         | 1,069.8         |
+| wasmtime | wasmtime-cli   | Cargo      | 129,541.3       | 124,326.8       |
+| zed      | Reuse          | `3a6f697`  | 186.6           | 185.2           |
+| zed      | Verify         | `3a6f697`  | 330.5           | 354.8           |
+| zed      | Five worktrees | `3a6f697`  | 1,007.7         | 938.2           |
+
+[Download command receipts and measurements](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
+
 ## Build and documentation timings
 
 Elapsed times for five concurrent cold ripgrep builds, reuse in a second worktree, a first edit, and a docs rebuild after an edit. Shorter is better.

@@ -54,6 +54,33 @@ import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 [下载补充样本和命令记录](/benchmark-evidence/2026-12-10/additional-windows-x64.jsonl.gz)
 
+## 原生基准复测 [#native-benchmark-follow-up]
+
+旧版本 `d64127b8` 将每次运行都会变化的编译器服务端点计入缓存键。ripgrep 的 38 项测试全部通过，第二次运行复用了 0 项。Windows 的对比基线现为 `3a6f697`。
+
+旧测试程序忽略了 Zed 的静态运行库编译参数。MSVC 在链接 WebRTC 时报告 LNK2038。修正后的测试程序保留项目配置的编译参数。
+
+原版 Cargo 在链接 Bevy 的可选动态库时达到 MSVC 的 65,535 个库成员上限。
+
+原版 Cargo 在构建 Iggy 的 Kafka 网关时报告 E0425。该版本使用的 `libc::SOMAXCONN` 在 Windows 上不可用。
+
+运行时唤醒延迟的第 99 百分位数为 10,500 ns，目标上限为 20,000 ns。
+
+| 项目     | 工作负载     | 对比工具  | 对比耗时（ms） | `888d0934`（ms） |
+| -------- | ------------ | --------- | -------------- | ---------------- |
+| ripgrep  | 复用         | `3a6f697` | 67.9           | 68.7             |
+| ripgrep  | 验证         | `3a6f697` | 862.1          | 864.9            |
+| ripgrep  | 五个工作树   | `3a6f697` | 510.2          | 498.6            |
+| uv       | 复用         | `3a6f697` | 494.4          | 494.1            |
+| uv       | 验证         | `3a6f697` | 1,614.6        | 1,870.8          |
+| uv       | 五个工作树   | `3a6f697` | 1,062.5        | 1,069.8          |
+| wasmtime | wasmtime-cli | Cargo     | 129,541.3      | 124,326.8        |
+| zed      | 复用         | `3a6f697` | 186.6          | 185.2            |
+| zed      | 验证         | `3a6f697` | 330.5          | 354.8            |
+| zed      | 五个工作树   | `3a6f697` | 1,007.7        | 938.2            |
+
+[下载命令记录与测量数据](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
+
 ## 构建与文档耗时 [#build-and-documentation-timings]
 
 比较 ripgrep 的五个并发冷构建、第二个工作树复用、首次修改后构建，以及修改后的文档重建耗时。耗时越短越好。

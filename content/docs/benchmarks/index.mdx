@@ -30,6 +30,20 @@ import {
 
 The December 10 homepage runs measured a second ripgrep worktree and five concurrent Tokio builds on four platforms. [Results, raw data, and reproduction commands](/docs/benchmarks/methodology#december-10)
 
+### Cold builds against Cargo [#native-cold-builds]
+
+The corpus contains ten projects. Counts exclude trials with the wrong compiler or suppressed project flags. The 10% band uses each project’s Cargo wall time.
+
+| Platform    | Paired projects | Over 10% faster | Within 10% | Over 10% slower |
+| ----------- | --------------- | --------------- | ---------- | --------------- |
+| Linux x64   | 9 / 10          | 2               | 7          | 0               |
+| Linux Arm64 | 8 / 10          | 4               | 4          | 0               |
+| Windows x64 | 5 / 10          | 2               | 3          | 0               |
+
+The measured corpus falls short of the 95% cold-build win target.
+
+[Download the follow-up records](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
+
 ## Worktree performance
 
 Building the same revision in a second worktree can reuse outputs from Subrosa’s shared store. Cargo uses a separate target in this setup. See [first edits](#first-edit-in-a-new-worktree) for the cost after a source change.

@@ -14,6 +14,14 @@ The compressed archive for this revision measured 10.84 MiB. [Release rehearsal]
 
 [Download the raw samples (gzipped JSON Lines)](/benchmark-evidence/2026-12-10/macos-arm64.jsonl.gz)
 
+## Native benchmark follow-up
+
+Cold builds use each project’s pinned Rust compiler. Wasmtime’s native build selects `wasmtime-cli`. The full workspace also contains a WebAssembly-only adapter.
+
+Cargo and Subrosa both built the native Wasmtime CLI. A separate local gate ran at the same time, so this result verifies build completion only.
+
+[Download command receipts and measurements](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
+
 ## Build and documentation timings
 
 Elapsed times for five concurrent cold ripgrep builds, reuse in a second worktree, a first edit, and a docs rebuild after an edit. Shorter is better.

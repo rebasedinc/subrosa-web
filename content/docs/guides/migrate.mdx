@@ -19,6 +19,8 @@ sr import --check
 
 To measure performance, run `sr import --trial`. It uses an empty store and reports fetch, cold build, warm build, a second worktree, and a leaf edit.
 
+Use the same Rust compiler, target, packages, and project flags for both tools. Record any unsupported settings that import reports. [Native cold-build measurements](/docs/benchmarks#native-cold-builds)
+
 Read each diagnostic that names a file or a setting. `sr explain <code>` gives its cause and its correction. These codes are the common ones:
 
 | Code     | What to do                                                                          |

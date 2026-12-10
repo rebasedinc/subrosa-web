@@ -14,6 +14,14 @@ import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 [下载原始样本（gzip 压缩的 JSON Lines）](/benchmark-evidence/2026-12-10/macos-arm64.jsonl.gz)
 
+## 原生基准复测 [#native-benchmark-follow-up]
+
+冷构建使用项目固定的 Rust 版本。Wasmtime 的原生构建选择 `wasmtime-cli`，完整工作区还包含仅面向 WebAssembly 的适配器。
+
+Cargo 与 Subrosa 均完成了 Wasmtime CLI 的原生构建。由于另一项本地检查同时运行，这次记录仅用于验证构建成功。
+
+[下载命令记录与测量数据](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
+
 ## 构建与文档耗时 [#build-and-documentation-timings]
 
 比较 ripgrep 的五个并发冷构建、第二个工作树复用、首次修改后构建，以及修改后的文档重建耗时。耗时越短越好。

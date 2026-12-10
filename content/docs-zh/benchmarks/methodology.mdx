@@ -88,4 +88,8 @@ Subrosa 可执行文件的 SHA-256
 
 ## 证据与报告 [#evidence-and-reporting]
 
+冷构建对比使用每个项目固定的 Rust 工具链，并为两个工具选择相同的包。Wasmtime 的原生构建选择 `wasmtime-cli`。Windows 的测试调度对比使用基线 `3a6f697`。
+
+旧测试程序覆盖了 Cargo 的项目编译参数。冷构建统计排除了受影响的测量。运行单项原生基准时，向 `benchmarks.yml` 传入完整提交 ID、平台和工作负载，例如 `workload=cold-iggy`。按单个项目的 Cargo 耗时计算 10% 波动区间。
+
 [性能基准总览](/docs/benchmarks)跟随最新验证的报告。[报告存档](/docs/benchmarks/archive)保留按日期固定的快照。原始数据链接指向固定的 Git 版本，其中记录了命令、样本顺序和工具版本。<a href={currentBenchmarkRun.workflowResults}>完整测试（英文）</a>还涵盖检查、测试、提交回放、CPU 时间、内存与设备写入。

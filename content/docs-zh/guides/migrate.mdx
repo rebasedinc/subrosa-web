@@ -19,6 +19,8 @@ sr import --check
 
 要测量性能，请运行 `sr import --trial`。它从空存储开始，报告获取依赖、冷构建、热构建、第二个工作树和叶节点改动五个阶段的耗时。
 
+比较 Cargo 和 Subrosa 时，请使用相同的 Rust 编译器、目标、包和项目编译参数。记录导入时报告的所有不支持设置。[原生冷构建测量](/docs/benchmarks#native-cold-builds)
+
 请检查指出具体文件或设置的诊断信息。`sr explain <code>` 可以查看原因和处理方式。下表列出了常见的诊断代码。
 
 | 代码     | 处理方式                                               |

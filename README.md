@@ -48,6 +48,8 @@ The final workflow step reports any editorial translations that still need an up
 
 The [December 10 benchmark methods](content/docs/benchmarks/methodology.mdx#december-10) identify the measured revision and the commands for the worktree and parallel results.
 
+The [native cold-build table](content/docs/benchmarks/index.mdx#native-cold-builds) counts completed comparisons and the 10% band. The [follow-up records](public/benchmark-evidence/2026-12-10/follow-up.jsonl.gz) include compiler versions and executable digests.
+
 The homepage accepts optional qualified results from the published Subrosa commit at `benchmarks/hero.json`. This file is an array with one record per measured workflow and platform. The workflow, project revision, platform, and configuration keys are defined in `src/lib/hero-benchmark-results.ts`. A record includes `workflow`, `platform`, `projectRevision`, `subrosaRevision`, `trials`, `verified`, `reproduce` (a repository-relative Markdown path with an optional anchor), and `mediansMs` (each configured setup mapped to positive medians). CI values use total runner time in milliseconds. The optional `supporting` object maps the workflow’s supporting metric IDs to measurements for Subrosa. Set `verified` after completing the checks in the homepage benchmark protocols and retaining the raw evidence. Incomplete campaigns can publish qualified platform records as they finish.
 
 The homepage uses measured archive rows until the release supplies a matching row. The public `/benchmark-data.json` includes each archived sample and output check.

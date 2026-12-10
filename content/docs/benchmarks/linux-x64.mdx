@@ -57,6 +57,20 @@ This host completed 29 of 32 additional commands. The download includes the stat
 
 [Download the additional samples and command receipts](/benchmark-evidence/2026-12-10/additional-linux-x64.jsonl.gz)
 
+## Native benchmark follow-up
+
+Cold builds use each project’s pinned Rust compiler. Wasmtime’s native build selects `wasmtime-cli`. The full workspace also contains a WebAssembly-only adapter.
+
+Runtime wake latency at the 99th percentile was 7,982 ns. The limit was 20,000 ns.
+
+| Project  | Workload     | Comparison | Comparison (ms) | `888d0934` (ms) |
+| -------- | ------------ | ---------- | --------------- | --------------- |
+| uv       | workspace    | Cargo      | 105,520.9       | 109,896.4       |
+| iggy     | workspace    | Cargo      | 297,626.8       | 313,012.6       |
+| wasmtime | wasmtime-cli | Cargo      | 99,234.3        | 101,675.2       |
+
+[Download command receipts and measurements](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
+
 ## Build and documentation timings
 
 Elapsed times for five concurrent cold ripgrep builds, reuse in a second worktree, a first edit, and a docs rebuild after an edit. Shorter is better.

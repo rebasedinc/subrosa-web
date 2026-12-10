@@ -88,4 +88,8 @@ Sizes use the executable's on-disk byte count and 1 MiB = 1,048,576 bytes. Combi
 
 ## Evidence and reporting
 
+Cold build comparisons use each project’s pinned compiler and the same package selection for both tools. The native Wasmtime build selects `wasmtime-cli`. Windows test scheduling uses baseline `3a6f697`.
+
+Previous driver versions cleared Cargo’s project compiler flags. The cold-build counts exclude affected trials. To run one native benchmark, dispatch `benchmarks.yml` with a full commit ID, a platform, and a workload such as `cold-iggy`. The 10% band uses each project’s Cargo wall time.
+
 The [current overview](/docs/benchmarks) points to the latest reviewed report. The [archive](/docs/benchmarks/archive) preserves dated snapshots. The December 6 candidate includes new runs and retained measurements. Raw links point to pinned commits and hold the commands, sample order, and tool versions. <a href={currentBenchmarkRun.workflowResults}>The full suite</a> includes checks, tests, commit replay, CPU time, memory, and device writes.

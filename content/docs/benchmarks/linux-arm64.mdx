@@ -55,6 +55,18 @@ This host completed 25 of 29 additional commands. The download includes the stat
 
 [Download the additional samples and command receipts](/benchmark-evidence/2026-12-10/additional-linux-arm64.jsonl.gz)
 
+## Native benchmark follow-up
+
+Cold builds use each project’s pinned Rust compiler. Wasmtime’s native build selects `wasmtime-cli`. The full workspace also contains a WebAssembly-only adapter.
+
+| Project  | Workload     | Comparison | Comparison (ms) | `888d0934` (ms) |
+| -------- | ------------ | ---------- | --------------- | --------------- |
+| bevy     | workspace    | Cargo      | 891,638.2       | 158,057.7       |
+| wasmtime | wasmtime-cli | Cargo      | 108,613.7       | 102,108.0       |
+| iggy     | workspace    | Cargo      | 320,908.0       | 303,497.0       |
+
+[Download command receipts and measurements](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
+
 ## Build and documentation timings
 
 Elapsed times for five concurrent cold ripgrep builds, reuse in a second worktree, a first edit, and a docs rebuild after an edit. Shorter is better.
