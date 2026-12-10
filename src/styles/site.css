@@ -1560,3 +1560,52 @@
     animation: none;
   }
 }
+
+/* The docs home shows a Markdown list of links as cards; the Markdown copy stays a list. */
+.path-cards ul {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1.25rem 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 40rem) {
+  .path-cards ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.path-cards li {
+  position: relative;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--color-fd-border);
+  border-radius: var(--radius);
+  background: var(--color-fd-card);
+  transition: border-color var(--motion-control) var(--ease-control);
+}
+.path-cards li:hover {
+  border-color: color-mix(in oklab, var(--color-fd-foreground) 30%, transparent);
+}
+.path-cards li:has(a:focus-visible) {
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: 2px;
+}
+.path-cards li p {
+  margin: 0;
+}
+.path-cards li a {
+  color: var(--color-fd-foreground);
+  font-weight: 500;
+  text-decoration: none;
+  outline: none;
+}
+.path-cards li a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.path-cards li p + p {
+  margin-top: 0.25rem;
+  color: var(--color-fd-muted-foreground);
+  font-size: 0.875rem;
+}

@@ -6,7 +6,6 @@ import { getSlugs } from "fumadocs-core/source";
 import mdx from "fumadocs-mdx/vite";
 import { defineConfig } from "vite";
 import release from "./content/release.json" with { type: "json" };
-import { markdownPages } from "./src/lib/markdown-pages.ts";
 import { site } from "./src/lib/site.ts";
 
 const docsPages = [
@@ -15,6 +14,15 @@ const docsPages = [
 ].flatMap(([cwd, base]) =>
   globSync("**/*.{md,mdx}", { cwd }).map((file) => ({ path: [base, ...getSlugs(file)].join("/") })),
 );
+
+// Every English docs page also has a Markdown copy for agents, listed in /llms.txt.
+const markdownCopies = globSync("**/*.{md,mdx}", { cwd: "content/docs" }).map((file) => {
+  const slugs = getSlugs(file);
+  return {
+    path: `/docs-text/${slugs.length ? slugs.join("/") : "index"}.md`,
+    sitemap: { exclude: true },
+  };
+});
 
 export default defineConfig({
   preview: { host: "127.0.0.1" },
@@ -37,10 +45,7 @@ export default defineConfig({
         { path: "/contact" },
         { path: "/llms.txt" },
         { path: "/benchmark-data.json", sitemap: { exclude: true } },
-        ...markdownPages.map((path) => ({
-          path: `/docs-text/${path}.md`,
-          sitemap: { exclude: true },
-        })),
+        ...markdownCopies,
         { path: "/search-index.json", sitemap: { exclude: true } },
         { path: "/zh/search-index.json", sitemap: { exclude: true } },
         ...docsPages,

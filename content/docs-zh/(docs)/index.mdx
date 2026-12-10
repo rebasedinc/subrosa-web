@@ -1,12 +1,40 @@
 ---
-title: 开始使用 Subrosa
-description: 安装 Subrosa，打开项目，运行第一次构建。
+title: 概览
+description: subrosa 是什么、支持哪些平台，以及从哪里开始。
 ---
 
-import { DocPaths } from "../../../src/components/site/doc-paths";
+import { PathCards } from "../../../src/components/site/doc-paths";
 
-<DocPaths />
+subrosa 是 Rust 的构建系统和包管理器，命令为 `sr`。
 
-[安装 Subrosa](/docs/install)。如果你已有 Cargo 工作区，[快速入门](/docs/quickstart)会带你完成第一次构建，并查看哪些结果得到了复用。
+- **直接在现有 Cargo 项目上试用。** `sr build` 和 `sr test` 读取你的 Cargo 文件，并把输出保存在 `target/.subrosa/` 中。Cargo 照常可用。
+- **一台机器，共享工作。** 同一台机器上的所有终端、工作树、编辑器和智能体共用一个存储，以及一份 CPU 和内存预算。两个命令需要同一项工作时，一个执行，另一个复用结果。
+- **原版 Rust。** subrosa 运行官方 `rustc`。只有编译器、编译选项和输入都一致时才复用构建结果；只有测试读取的输入未变时才复用已通过的测试。
 
-[支持范围和限制](/docs/support)介绍支持的平台、试用方式和测试复用。[性能基准](/docs/benchmarks)提供与 Cargo 的实测对比及复现步骤。
+subrosa 0.x 仍处于实验阶段，支持 macOS（Apple 芯片）、Linux x64 和 ARM64，以及 Windows x64。参见[支持范围和限制](/docs/support)。
+
+## 开始
+
+先[安装](/docs/install) `sr`，再选择起点。[subrosa 的工作原理](/docs/concepts)介绍存储和复用。
+
+<PathCards>
+
+- [我已有 Rust 项目](/docs/quickstart)
+
+  在现有 Cargo 工作区中试用，无需迁移。
+
+- [我使用编程智能体](/docs/guides/agents)
+
+  在不同终端和工作树之间共享构建结果。
+
+- [我管理 Rust CI](/docs/guides/ci)
+
+  了解存储恢复、任务分片和测试策略。
+
+- [我要创建新项目](/docs/new-project)
+
+  使用原生 subrosa 清单创建一个包。
+
+</PathCards>
+
+**智能体：**请阅读[智能体](/docs/guides/agents)。使用 `sr --format json`；遇到任何错误，运行 `sr explain <code>`。
