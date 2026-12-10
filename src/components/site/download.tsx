@@ -180,7 +180,7 @@ export function Download({
         <a href={`${docs}/install#check-an-archive-by-hand`} className={footLink}>
           {chinese ? "手动验证压缩包" : "Verify an archive by hand"}
         </a>
-        <a href={`${docs}/install#update`} className={footLink}>
+        <a href={`${docs}/install#update-and-roll-back`} className={footLink}>
           {chinese ? "更新、回滚和卸载" : "Update, roll back, and uninstall"}
         </a>
         <Link
