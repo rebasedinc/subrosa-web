@@ -1,0 +1,281 @@
+{
+  "project": "Bun",
+  "revision": "b3072c3a40d5169b12617042107c0fdf6bab10b1",
+  "platform": "macos-arm64",
+  "toolchain": "nightly-2026-11-14",
+  "compilerRevision": "5f4effd579500175af844241eb179e756190f1e7",
+  "package": "bun_hpack",
+  "target": "codec",
+  "caseNames": [
+    "appendix_c::decodes",
+    "appendix_c::encodes",
+    "appendix_c::single_fields",
+    "decoder::agrees_with_the_model",
+    "decoder::allowed_size_takes_an_update",
+    "decoder::entries_outlast_a_long_field",
+    "decoder::eviction",
+    "decoder::indexes_and_lengths_of_every_width",
+    "decoder::integers",
+    "decoder::literal_names_have_no_static_index",
+    "decoder::longest_field",
+    "decoder::longest_field_of_long_codes",
+    "decoder::longest_field_with_the_name_of_an_entry",
+    "decoder::names_of_entries_on_their_way_out",
+    "decoder::representations",
+    "decoder::scratch_is_for_compressed_strings",
+    "decoder::scratch_with_spare_capacity",
+    "decoder::setting_limits_size_updates",
+    "decoder::size_updates",
+    "decoder::static_entries",
+    "decoder::truncated_fields",
+    "encoder::appends",
+    "encoder::equal_hashes_do_not_make_equal_fields",
+    "encoder::evicted_entries_stay_lost",
+    "encoder::eviction",
+    "encoder::fields_larger_than_the_table_stay_out_of_it",
+    "encoder::finds_entries_while_their_numbers_wrap",
+    "encoder::finds_every_entry",
+    "encoder::history_counts_indexed_fields",
+    "encoder::history_follows_indexing",
+    "encoder::history_holds_the_latest_fields",
+    "encoder::history_length_follows_the_table_size",
+    "encoder::history_outlasts_a_setting_that_changes_nothing",
+    "encoder::history_remembers_indexed_fields",
+    "encoder::history_tells_names_apart",
+    "encoder::indexing",
+    "encoder::link_that_has_come_to_lead_to_a_newer_entry_ends_the_search",
+    "encoder::model_decodes_the_result",
+    "encoder::name_and_value_are_told_apart",
+    "encoder::names_that_resemble_static_ones",
+    "encoder::no_history_for_a_tiny_table",
+    "encoder::short_codes_make_up_for_long_ones",
+    "encoder::size_update_after_a_raise",
+    "encoder::size_updates",
+    "encoder::static_entries",
+    "encoder::strings_of_every_length",
+    "encoder::values_that_resemble_static_ones",
+    "encoder::very_long_string",
+    "error_messages",
+    "huffman::densest_strings",
+    "huffman::end_of_string_symbol_within_a_string",
+    "huffman::endings",
+    "huffman::every_pair_of_symbols",
+    "huffman::every_short_string",
+    "huffman::every_symbol_at_every_position",
+    "huffman::full_lookups_after_the_longest_code",
+    "huffman::random_strings"
+  ],
+  "trial": {
+    "evidence": "/benchmark-evidence/bun-contributor.json.gz",
+    "date": "2026-12-09",
+    "subrosaRevision": "040d1a6f93b26da9511f900882902f64130fc301",
+    "binarySha256": "d86cf052f5526411fb0a0cd7bd5e255dd1fdf32334e05153194da91d249c4dc6",
+    "mode": "Cargo trial with no import",
+    "command": "sr test --locked -p bun_hpack crate:codec",
+    "caseMarks": {
+      "P": "executed and passed",
+      "R": "reused earlier pass",
+      "F": "executed and failed",
+      "-": "filtered out"
+    },
+    "phases": {
+      "cold": {
+        "marks": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+        "executed": 57,
+        "reused": 0,
+        "passed": 57,
+        "failed": 0,
+        "filtered": 0,
+        "verified": 0,
+        "differed": 0,
+        "compiledUnits": 15,
+        "reusedBuildUnits": 0
+      },
+      "unchanged": {
+        "marks": "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+        "executed": 0,
+        "reused": 57,
+        "passed": 57,
+        "failed": 0,
+        "filtered": 0,
+        "verified": 0,
+        "differed": 0,
+        "compiledUnits": 3,
+        "reusedBuildUnits": 12
+      },
+      "verifyReuse": {
+        "marks": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+        "executed": 57,
+        "reused": 0,
+        "passed": 57,
+        "failed": 0,
+        "filtered": 0,
+        "verified": 57,
+        "differed": 0,
+        "compiledUnits": 0,
+        "reusedBuildUnits": 15
+      },
+      "codecEdit": {
+        "marks": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPFPPPPPPPPPPPPPP",
+        "executed": 57,
+        "reused": 0,
+        "passed": 56,
+        "failed": 1,
+        "filtered": 0,
+        "verified": 0,
+        "differed": 0,
+        "compiledUnits": 1,
+        "reusedBuildUnits": 14
+      },
+      "restored": {
+        "marks": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+        "executed": 57,
+        "reused": 0,
+        "passed": 57,
+        "failed": 0,
+        "filtered": 0,
+        "verified": 0,
+        "differed": 0,
+        "compiledUnits": 0,
+        "reusedBuildUnits": 15
+      },
+      "histogramEdit": {
+        "marks": "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+        "executed": 0,
+        "reused": 57,
+        "passed": 57,
+        "failed": 0,
+        "filtered": 0,
+        "verified": 0,
+        "differed": 0,
+        "compiledUnits": 0,
+        "reusedBuildUnits": 15
+      },
+      "repeatCodecEdit": {
+        "marks": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPFPPPPPPPPPPPPPP",
+        "executed": 57,
+        "reused": 0,
+        "passed": 56,
+        "failed": 1,
+        "filtered": 0,
+        "verified": 0,
+        "differed": 0,
+        "compiledUnits": 0,
+        "reusedBuildUnits": 15
+      },
+      "failedOnly": {
+        "marks": "------------------------------------------F--------------",
+        "executed": 1,
+        "reused": 0,
+        "passed": 0,
+        "failed": 1,
+        "filtered": 56,
+        "verified": 0,
+        "differed": 0,
+        "compiledUnits": 0,
+        "reusedBuildUnits": 15
+      },
+      "fixFailedOnly": {
+        "marks": "------------------------------------------P--------------",
+        "executed": 1,
+        "reused": 0,
+        "passed": 1,
+        "failed": 0,
+        "filtered": 56,
+        "verified": 0,
+        "differed": 0,
+        "compiledUnits": 0,
+        "reusedBuildUnits": 15
+      },
+      "final": {
+        "marks": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPRPPPPPPPPPPPPPP",
+        "executed": 56,
+        "reused": 1,
+        "passed": 57,
+        "failed": 0,
+        "filtered": 0,
+        "verified": 0,
+        "differed": 0,
+        "compiledUnits": 0,
+        "reusedBuildUnits": 15
+      }
+    },
+    "cargo": {
+      "original": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+      "codecEdit": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPFPPPPPPPPPPPPPP"
+    },
+    "edits": {
+      "histogram": {
+        "file": "src/histogram/lib.rs",
+        "from": "const CHUNK_LEN: usize = 512;",
+        "to": "const CHUNK_LEN: usize = 256;"
+      },
+      "codec": {
+        "file": "src/hpack/tests/codec.rs",
+        "case": "encoder::size_update_after_a_raise",
+        "from": "3fa901",
+        "to": "3fa902"
+      }
+    }
+  },
+  "roundTrip": {
+    "evidence": "/benchmark-evidence/bun-comparison.json.gz",
+    "date": "2026-12-07",
+    "sourceRevision": "3f3f2b1cc8eae02a820a50dc455d22d921710794",
+    "sourceFile": "benchmarks/bun/comparison.json",
+    "sourceSha256": "a43fd1551cc37fa13f6938723330928c776a9c7c37a73ff6c77a6532fbc9e64b",
+    "subrosaRevision": "56c2617f41704155888518c12b4b13470cd59ce6",
+    "binarySha256": "026a8d10f5faa943c87bbe8bf8ba09af6b844174f4568787e479184cb92f0569",
+    "members": 145,
+    "resolvedNodes": 326,
+    "checks": {
+      "members_equal": true,
+      "publication_settings_equal": true,
+      "toolchain_settings_equal": true,
+      "default_members_equal": true,
+      "targets_equal": true,
+      "resolved_nodes_equal": true,
+      "native_tests_equal": true,
+      "cargo_tests_equal": true
+    },
+    "lockOriginalSha256": "52c0aea382039a5f655f346805136ef27697d87d2cc95e7affb69c1f33e8d9ad",
+    "lockExportedSha256": "52c0aea382039a5f655f346805136ef27697d87d2cc95e7affb69c1f33e8d9ad",
+    "codecPasses": {
+      "originalCargo": 57,
+      "subrosa": 57,
+      "exportedCargo": 57
+    },
+    "requirements": {
+      "evidence": "/benchmark-evidence/bun-requirements.jsonl.gz",
+      "changed": 1022,
+      "reported": 1022,
+      "packages": 131,
+      "example": {
+        "package": "bun_runtime",
+        "dependency": "bun_histogram",
+        "kind": "normal",
+        "target": "",
+        "original": "*",
+        "exported": "^0.0.0",
+        "reported": true
+      }
+    },
+    "runtime": {
+      "version": "1.4.6-debug",
+      "suites": [
+        "test/js/bun/util/cookie.test.js",
+        "test/js/bun/util/escapeHTML.test.js",
+        "test/js/bun/util/concat.test.js"
+      ],
+      "original": {
+        "pass": 116,
+        "skip": 18
+      },
+      "exported": {
+        "pass": 116,
+        "skip": 18
+      },
+      "namedResultsSha256": "8fe4d8bbc9f3a3ced48cc528f98cf23778b75c6ac3013a3049ffbb5b72e34f71"
+    }
+  }
+}

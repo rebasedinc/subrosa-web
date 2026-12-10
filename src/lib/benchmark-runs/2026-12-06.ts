@@ -7,7 +7,7 @@ const archivedEvidence = "/benchmark-evidence/2026-12-06";
 // The December 6 report includes retained samples and new candidate runs.
 const workflowHosts: BenchmarkRun["workflowHosts"] = [
   {
-    host: "macOS Arm64",
+    host: "macOS (Apple Silicon)",
     slug: "macos-arm64",
     concurrent: {
       cargoMs: 23507,
@@ -74,7 +74,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
     },
   },
   {
-    host: "Linux Arm64",
+    host: "Linux ARM64",
     slug: "linux-arm64",
     concurrent: {
       cargoMs: 23957,
@@ -139,7 +139,7 @@ const workflowHosts: BenchmarkRun["workflowHosts"] = [
 
 const docsRebuildRuns = [
   {
-    host: "macOS Arm64",
+    host: "macOS (Apple Silicon)",
     cargoMs: 777,
     subrosaMs: 750,
     revision: "f1532abab5409610a41edfc24f1b6b5f21e51c87",
@@ -155,7 +155,7 @@ const docsRebuildRuns = [
     evidence: `${archivedEvidence}/linux-x64-docs-rebuild.json`,
   },
   {
-    host: "Linux Arm64",
+    host: "Linux ARM64",
     cargoMs: 788,
     subrosaMs: 685,
     revision: "f1532abab5409610a41edfc24f1b6b5f21e51c87-dirty",

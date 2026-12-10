@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/table";
 import report from "../../../content/benchmark-report.json";
 import release from "../../../content/release.json";
+import { platformLabel } from "@/lib/platforms";
 import { site } from "@/lib/site";
 
 function Measurements({ labels, rows }: { labels: string[]; rows: string[][] }) {
@@ -96,7 +97,9 @@ export function DailyBenchmarks() {
           key={host.name}
           className="not-prose my-2 max-w-full min-w-0 rounded-lg border border-border px-3"
         >
-          <summary className="cursor-pointer py-2.5 text-sm font-medium">{host.name}</summary>
+          <summary className="cursor-pointer py-2.5 text-sm font-medium">
+            {platformLabel(host.name)}
+          </summary>
           <Measurements labels={columns} rows={host.samples} />
           <Measurements labels={disk} rows={host.disk} />
         </details>

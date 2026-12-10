@@ -20,11 +20,13 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WhyRouteImport } from './routes/why'
 import { Route as DocsTextSplatRouteImport } from './routes/docs-text/$'
 import { Route as DocsSplatRouteImport } from './routes/docs/$'
+import { Route as InstallWindowsRouteImport } from './routes/install_.windows'
 import { Route as ZhIndexRouteImport } from './routes/zh/index'
 import { Route as ZhInstallRouteImport } from './routes/zh/install'
 import { Route as ZhSearchIndexDotjsonRouteImport } from './routes/zh/search-index[.]json'
 import { Route as ZhWhyRouteImport } from './routes/zh/why'
 import { Route as ZhDocsSplatRouteImport } from './routes/zh/docs/$'
+import { Route as ZhInstallWindowsRouteImport } from './routes/zh/install_.windows'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -81,6 +83,11 @@ const DocsSplatRoute = DocsSplatRouteImport.update({
   path: '/docs/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InstallWindowsRoute = InstallWindowsRouteImport.update({
+  id: '/install_/windows',
+  path: '/install/windows',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ZhIndexRoute = ZhIndexRouteImport.update({
   id: '/zh/',
   path: '/zh/',
@@ -106,6 +113,11 @@ const ZhDocsSplatRoute = ZhDocsSplatRouteImport.update({
   path: '/zh/docs/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ZhInstallWindowsRoute = ZhInstallWindowsRouteImport.update({
+  id: '/zh/install_/windows',
+  path: '/zh/install/windows',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -119,11 +131,13 @@ export interface FileRoutesByFullPath {
   '/why': typeof WhyRoute
   '/docs-text/$': typeof DocsTextSplatRoute
   '/docs/$': typeof DocsSplatRoute
+  '/install/windows': typeof InstallWindowsRoute
   '/zh/install': typeof ZhInstallRoute
   '/zh/search-index.json': typeof ZhSearchIndexDotjsonRoute
   '/zh/why': typeof ZhWhyRoute
   '/zh/': typeof ZhIndexRoute
   '/zh/docs/$': typeof ZhDocsSplatRoute
+  '/zh/install/windows': typeof ZhInstallWindowsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -137,11 +151,13 @@ export interface FileRoutesByTo {
   '/why': typeof WhyRoute
   '/docs-text/$': typeof DocsTextSplatRoute
   '/docs/$': typeof DocsSplatRoute
+  '/install/windows': typeof InstallWindowsRoute
   '/zh/install': typeof ZhInstallRoute
   '/zh/search-index.json': typeof ZhSearchIndexDotjsonRoute
   '/zh/why': typeof ZhWhyRoute
   '/zh': typeof ZhIndexRoute
   '/zh/docs/$': typeof ZhDocsSplatRoute
+  '/zh/install/windows': typeof ZhInstallWindowsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -156,11 +172,13 @@ export interface FileRoutesById {
   '/why': typeof WhyRoute
   '/docs-text/$': typeof DocsTextSplatRoute
   '/docs/$': typeof DocsSplatRoute
+  '/install_/windows': typeof InstallWindowsRoute
   '/zh/install': typeof ZhInstallRoute
   '/zh/search-index.json': typeof ZhSearchIndexDotjsonRoute
   '/zh/why': typeof ZhWhyRoute
   '/zh/': typeof ZhIndexRoute
   '/zh/docs/$': typeof ZhDocsSplatRoute
+  '/zh/install_/windows': typeof ZhInstallWindowsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -176,11 +194,13 @@ export interface FileRouteTypes {
     | '/why'
     | '/docs-text/$'
     | '/docs/$'
+    | '/install/windows'
     | '/zh/install'
     | '/zh/search-index.json'
     | '/zh/why'
     | '/zh/'
     | '/zh/docs/$'
+    | '/zh/install/windows'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -194,11 +214,13 @@ export interface FileRouteTypes {
     | '/why'
     | '/docs-text/$'
     | '/docs/$'
+    | '/install/windows'
     | '/zh/install'
     | '/zh/search-index.json'
     | '/zh/why'
     | '/zh'
     | '/zh/docs/$'
+    | '/zh/install/windows'
   id:
     | '__root__'
     | '/'
@@ -212,11 +234,13 @@ export interface FileRouteTypes {
     | '/why'
     | '/docs-text/$'
     | '/docs/$'
+    | '/install_/windows'
     | '/zh/install'
     | '/zh/search-index.json'
     | '/zh/why'
     | '/zh/'
     | '/zh/docs/$'
+    | '/zh/install_/windows'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -231,11 +255,13 @@ export interface RootRouteChildren {
   WhyRoute: typeof WhyRoute
   DocsTextSplatRoute: typeof DocsTextSplatRoute
   DocsSplatRoute: typeof DocsSplatRoute
+  InstallWindowsRoute: typeof InstallWindowsRoute
   ZhInstallRoute: typeof ZhInstallRoute
   ZhSearchIndexDotjsonRoute: typeof ZhSearchIndexDotjsonRoute
   ZhWhyRoute: typeof ZhWhyRoute
   ZhIndexRoute: typeof ZhIndexRoute
   ZhDocsSplatRoute: typeof ZhDocsSplatRoute
+  ZhInstallWindowsRoute: typeof ZhInstallWindowsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -317,6 +343,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/install_/windows': {
+      id: '/install_/windows'
+      path: '/install/windows'
+      fullPath: '/install/windows'
+      preLoaderRoute: typeof InstallWindowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/zh/': {
       id: '/zh/'
       path: '/zh'
@@ -352,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ZhDocsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/zh/install_/windows': {
+      id: '/zh/install_/windows'
+      path: '/zh/install/windows'
+      fullPath: '/zh/install/windows'
+      preLoaderRoute: typeof ZhInstallWindowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -367,11 +407,13 @@ const rootRouteChildren: RootRouteChildren = {
   WhyRoute: WhyRoute,
   DocsTextSplatRoute: DocsTextSplatRoute,
   DocsSplatRoute: DocsSplatRoute,
+  InstallWindowsRoute: InstallWindowsRoute,
   ZhInstallRoute: ZhInstallRoute,
   ZhSearchIndexDotjsonRoute: ZhSearchIndexDotjsonRoute,
   ZhWhyRoute: ZhWhyRoute,
   ZhIndexRoute: ZhIndexRoute,
   ZhDocsSplatRoute: ZhDocsSplatRoute,
+  ZhInstallWindowsRoute: ZhInstallWindowsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

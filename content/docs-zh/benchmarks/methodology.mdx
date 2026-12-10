@@ -7,7 +7,11 @@ import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 ## 首页性能基准的测试方案 [#homepage-benchmark-protocols]
 
-同一组对比中的各工具使用同一台主机，以及固定的项目源码、工具链、构建配置、功能、并发预算和正确性检查。固定编译缓存设置，记录文件系统与运行器镜像，轮换或随机排列工具的执行顺序。每种工具在每台主机上运行一次，并公布每次测量。在每种配置都完成验证之前，首页展示已有的测量数据。原始结果要说明失败及不受支持的配置。
+同一组对比中的各工具使用同一台主机，以及固定的项目源码、工具链、构建配置、功能、并发预算和正确性检查。固定编译缓存设置，记录文件系统与运行器镜像，轮换工具的执行顺序。每个工具在每个平台上运行一次，并公布每次测量。在每种配置都完成验证之前，首页展示已有的测量数据。原始结果要说明失败及不受支持的配置。
+
+首页默认展示 Linux x64 上的五个 Tokio 并行构建。单次试验只代表一次观察。12 月 8 至 9 日的归档保留了各配置的产物校验及样本，详见[报告 JSON](/benchmark-data.json) 中的 `archivedCampaign`。共享 Cargo 目标目录的五个工作树中有四个收到了其他修改的警告，该配置的耗时已排除。采用日常测试数据时，卡片会标明实际测量的项目。
+
+各配置的耗时共用从零开始的时间轴。每行资源数据使用各自的刻度，并列出两个实测值。CPU 时间按核心累加，内存峰值取自主机的进程或作业计数器。独立的编译缓存服务可能超出客户端计量范围，因此资源表会标明计量范围一致的对照组。磁盘分配量表示构建结束后文件占用的空间。设备写入量统计试验期间主机的 I/O，可能包含延迟写入或其他进程的写入。
 
 ### 2026 年 12 月 10 日的测量 [#december-10]
 
@@ -29,7 +33,34 @@ import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 ### CI [#hero-ci]
 
-**Nushell 0.117.0**。在每个平台的全新运行器上，将固定的必需检查和测试分成八个分片。比较使用测试包及分配验证的 Subrosa、Cargo 矩阵、使用 Rust Cache 的 Cargo 矩阵，以及[在各分片分发同一个 Nextest 存档](https://www.nexte.st/docs/ci-features/archiving/)。统计包含准备、文件传输及验证的运行器总分钟数，同时报告端到端耗时与传输量。所有必需测试都实际执行，各配置采用相同的缓存准备策略。
+**Bevy 0.19.1**（`b56fc29d`）。在每个平台的新运行器上用两个分片检查并测试全部 89 个工作区包。固定版本的 Cargo 元数据显示 539 个目标。各配置使用相同的依赖锁和 Rust 1.100.1，并关闭调试信息和增量编译。比较使用测试包及分配验证的 Subrosa、Cargo 矩阵、使用 Rust Cache 的 Cargo 矩阵，以及[在各分片分发同一个 Nextest 存档](https://www.nexte.st/docs/ci-features/archiving/)。统计包含准备、文件传输及验证的运行器总分钟数，同时报告端到端耗时与传输量。缓存配置在计时前预热，单独报告此项开销，并核验复用的测试结果。
+
+### Bun 工作区的 Cargo 兼容性 [#hero-bun]
+
+实测在 Apple Silicon 上使用 Bun `b3072c3a`、Subrosa `040d1a6f` 和 Bun 指定的 Rust `nightly-2026-11-14`。在原有 Cargo 工作区直接测试 HPACK 编解码器，无需导入。卡片上的每个点对应一个具名用例。报告的 `bunWorkspace` 字段列出源码版本、二进制哈希、用例名称和各阶段结果。[下载报告](/benchmark-data.json) · [Cargo 与 Subrosa 的原始测试记录（gzip JSON）](/benchmark-evidence/bun-contributor.json.gz)
+
+在临时目录中检出固定的 Bun 版本，按其 `scripts/build/deps` 中的版本和补丁准备 `vendor/lolhtml` 与 `vendor/rust-argon2`。使用新的 Subrosa 存储，在工作区根目录运行以下命令。这个编解码器套件可独立于 WebKit 构建。
+
+```sh
+cargo +nightly-2026-11-14 test --locked -p bun_hpack --test codec
+bun_toolchain=$(rustc +nightly-2026-11-14 --print sysroot)
+bun_store=$(mktemp -d)
+sr_bun() { sr --set "store=$bun_store" --set "toolchains.nightly-2026-11-14=$bun_toolchain" test --locked -p bun_hpack crate:codec "$@"; }
+sr_bun
+sr_bun
+sr_bun --verify-reuse
+```
+
+| 修改或操作                                                                                              | 实测结果                                                            |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 重复执行                                                                                                | 复用全部 57 个通过结果。强制验证重新执行全部用例，结果无差异。      |
+| 在 `src/histogram/lib.rs` 中将 `CHUNK_LEN` 从 512 改为 256                                              | 复用全部 57 个 HPACK 通过结果和 15 个构建单元。下一步前请恢复常量。 |
+| 在 `src/hpack/tests/codec.rs` 的 `encoder::size_update_after_a_raise` 中将期望值 `3fa901` 改为 `3fa902` | Subrosa 执行全部 57 个用例。Cargo 和 Subrosa 均发现这一个失败。     |
+| 执行 `sr_bun --failed`，恢复原值，再次执行 `sr_bun --failed`                                            | 同一用例先失败后通过。每次只执行该用例，筛除其余 56 个。            |
+
+12 月 7 日的迁移试验在同一 Bun 版本上使用 Subrosa `56c2617f`。原始 Cargo、导入后的 Subrosa 和导出后的 Cargo 均通过相同的 57 个编解码用例。两个 Cargo 工作区都有 145 个成员、相同的 326 个解析节点，锁文件逐字节一致。Bun 自身的构建流程生成两个运行时可执行文件。在 cookie、escapeHTML 和 concat 三组测试中，两者均通过 116 个、跳过 18 个。运行时检查比较 JavaScript 用例的结果，贡献者试验记录 Rust 测试执行与复用的次数。[原始命令与具名结果（gzip JSON）](/benchmark-evidence/bun-comparison.json.gz)
+
+导出改变了 131 个包中的 1,022 项路径依赖版本约束，迁移诊断逐项报告。例如，`bun_runtime` 对 `bun_histogram` 的要求从 `*` 变成 `^0.0.0`。把该成员升级至 `0.0.1` 时也要更新导出后的约束。[全部 1,022 项变更（gzip JSON Lines）](/benchmark-evidence/bun-requirements.jsonl.gz)
 
 ## 复现日常工作流 [#daily-workflows]
 

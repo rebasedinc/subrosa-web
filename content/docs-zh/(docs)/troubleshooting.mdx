@@ -12,12 +12,19 @@ description: 查看常见错误、出现原因和处理方法。
 | 每项操作都报出 `SR5014`         | 工具链与 `sr` 的目标平台不同，例如通过 Rosetta 运行 x86_64 工具链。                                                                      | 选择与 `sr` 平台一致的工具链。                                                                                                   |
 | 一次性警告 `SR5078`             | 当前主机无法限制构建脚本和过程宏的写入，构建结果仍有效。                                                                                 | Linux 上使用支持 Landlock 的 5.19 或更高版本内核。在容器中允许 Landlock 系统调用。                                               |
 | `SR5029`，命令等待              | 其他命令正占用 CPU 或内存。诊断中会说明原因及占用者。                                                                                    | 等待资源释放，或停止占用者。资源恢复后，任务会继续运行。                                                                         |
+| `SR5032`                        | Subrosa 使用某个构建输入时，另一个进程修改了它，例如工具链或 SDK 更新。Subrosa 不保留这次结果的任何部分。                                | 等待该进程结束，然后重新运行命令。                                                                                               |
 | `sr ci` 报出 `SR5030`           | 必需检查失败或缺少输入。                                                                                                                 | 查看前面的诊断。遇到 `SR6019` 时恢复已验证的快照。遇到 `SR6020` 时审查所列规则。[依赖策略](/docs/guides/dependency-policy#check) |
 | 使用 `--locked` 时出现 `SR6008` | 锁文件与清单不一致。                                                                                                                     | 运行 `sr lock` 并提交锁文件。试用时可用 Cargo 更新 `Cargo.lock`。                                                                |
 | `SR4008`                        | Cargo 缓存中的压缩包已损坏。                                                                                                             | 联网运行 `sr fetch --locked`。                                                                                                   |
 | 更新时报出 `SR7016`             | 压缩包与已签名的校验和不符。`sr` 未替换文件。                                                                                            | 重新运行 `sr self update`，或指定版本。                                                                                          |
 
-其他代码请查阅[诊断代码参考](/docs/reference/codes)。报告问题时，请附上 `sr --version` 的输出、主机平台、执行命令和诊断代码。
+其他代码请查阅[诊断代码参考](/docs/reference/codes)。
+
+## 报告问题 [#report-a-problem]
+
+请附上项目提交号、操作系统、`sr --version` 的输出及运行的命令，并说明预期和实际结果。运行失败时请附上 `SR` 诊断代码。遇到性能问题时，请给出两组耗时，并注明是冷启动、热缓存还是首次修改后的构建。
+
+有仓库访问权限的测试者可填写 [GitHub 问题报告](https://github.com/rebasedinc/subrosa/issues/new?template=problem.yml)。
 
 ## Windows 重新编译了未改动的 crate [#windows-rebuild]
 
@@ -30,3 +37,13 @@ description: 查看常见错误、出现原因和处理方法。
 在原生工作区中，`sr query timings` 和 `sr why rebuild <crate>` 读取最近一次构建的事件日志。如果该次构建在写入日志前结束，查询会报告 `SR5007`。在同一工作区中完成一次 `sr build` 或 `sr check`，再重复查询。[SR5007](/docs/reference/codes/sr5007)
 
 如果构建报告 `SR5006`，说明 Subrosa 未能写入日志或维护构建标记。构建产物仍然有效。请查看警告中的文件系统错误。[SR5006](/docs/reference/codes/sr5006)
+
+## 构建脚本读不到环境变量 [#undeclared-variable]
+
+只有当构建脚本用 `cargo::rerun-if-env-changed=NAME` 声明某个环境变量时，Subrosa 才会把这个变量传给它。脚本随后会得到准确的值，值变化时 Subrosa 会重新构建。Cargo 会把完整的环境传给每个构建脚本，所以读取未声明变量的脚本可能在 Cargo 下正常，在 Subrosa 下停止。脚本通常会把缺失的变量报告为 `NotPresent`。
+
+请声明构建脚本读取的每个变量。过程宏同样拿不到未声明的变量。
+
+## 没有修改源码的提交也触发了重新构建 [#commit-rebuild]
+
+有些构建脚本会读取仓库的当前提交，例如用 `git rev-parse HEAD` 生成版本字符串。Subrosa 会观察到这次读取。每次提交后，它会重新运行该脚本，并重新构建使用这个值的 crate，所以二进制文件报告的是当前提交。Cargo 只在声明的输入变化时才重新运行这类脚本，因此它构建的二进制文件可能报告较早的提交。这种重新构建是预期行为。

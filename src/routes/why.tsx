@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Why } from "@/components/site/why";
 import { pageHead } from "@/lib/metadata";
 
 export const Route = createFileRoute("/why")({
@@ -11,5 +10,5 @@ export const Route = createFileRoute("/why")({
       description:
         "Try Subrosa in your Cargo workspace and share Rust build work across terminals, agents, and worktrees.",
     }),
-  component: () => <Why />,
+  component: () => null,
 });

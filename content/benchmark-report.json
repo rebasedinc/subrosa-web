@@ -1827,6 +1827,12 @@
       "total": 387507
     }
   },
+  "compatibility": {
+    "revision": "3530ef3a32b8cc5a63eb60fef1498a561a46b0d8",
+    "matched": 854,
+    "judged": 867,
+    "selected": 1000
+  },
   "distribution": {
     "revision": "ba27fda6ad1478e3b4aca5b95e0a1c93092f9a77",
     "sizes": [
@@ -1871,7 +1877,27 @@
         "subrosa": 1310
       },
       "cpuMs": 83,
-      "memoryMiB": 8
+      "memoryMiB": 8,
+      "resources": {
+        "cargo": {
+          "cpuMs": 26952,
+          "memoryMiB": 733.8
+        },
+        "subrosa": {
+          "cpuMs": 83,
+          "memoryMiB": 8
+        }
+      },
+      "editResources": {
+        "cargo": {
+          "cpuMs": 1090,
+          "memoryMiB": 188.1
+        },
+        "subrosa": {
+          "cpuMs": 2900,
+          "memoryMiB": 241
+        }
+      }
     },
     {
       "host": "Linux Arm64",
@@ -1886,7 +1912,27 @@
         "subrosa": 2031
       },
       "cpuMs": 51,
-      "memoryMiB": 31.6
+      "memoryMiB": 31.6,
+      "resources": {
+        "cargo": {
+          "cpuMs": 29408,
+          "memoryMiB": 686.8
+        },
+        "subrosa": {
+          "cpuMs": 51,
+          "memoryMiB": 31.6
+        }
+      },
+      "editResources": {
+        "cargo": {
+          "cpuMs": 1225,
+          "memoryMiB": 388.8
+        },
+        "subrosa": {
+          "cpuMs": 3893,
+          "memoryMiB": 285.7
+        }
+      }
     }
   ]
 }

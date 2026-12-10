@@ -3,6 +3,7 @@ import { ComparisonChart, ExactResults } from "@/components/benchmarks/charts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import report from "../../../content/benchmark-report.json";
 import release from "../../../content/release.json";
+import { platformLabel, platformNames } from "@/lib/platforms";
 import { site } from "@/lib/site";
 
 type Host = (typeof report.platforms)[number];
@@ -10,7 +11,9 @@ type Pair = { cargo: number; subrosa: number; pairs: number };
 
 const worktree = "ripgrep worktree 2 build";
 const concurrent = "ripgrep cold, 5 clients of each";
-const mac = report.platforms.find(({ name }) => name === "macOS Arm64");
+const mac = report.platforms.find(
+  ({ name }) => platformLabel(name) === platformNames["macos-arm64"],
+);
 const linux = report.platforms.find(({ name }) => name === "Linux x64");
 
 function measurement(host: Host | undefined, name: string, metric: number): Pair | undefined {
@@ -50,8 +53,8 @@ export function BenchmarkOverview() {
             value: `${Math.round((1 - cpu.subrosa / cpu.cargo) * 100)}%`,
             title: zh ? "五个并发构建节省的 CPU 时间" : "Less CPU time for five builds",
             detail: zh
-              ? `macOS Arm64 · ${cpu.pairs} 组配对试验`
-              : `macOS Arm64 · ${cpu.pairs} paired ${cpu.pairs === 1 ? "trial" : "trials"}`,
+              ? `${platformNames["macos-arm64"]} · ${cpu.pairs} 组配对试验`
+              : `${platformNames["macos-arm64"]} · ${cpu.pairs} paired ${cpu.pairs === 1 ? "trial" : "trials"}`,
             href: "#concurrent-resources",
           },
         ]
@@ -174,7 +177,7 @@ export function WorkflowComparison({ workflow }: { workflow: keyof typeof workfl
   const data = hosts.flatMap((host) =>
     rows.flatMap(([name, en, chinese]) => {
       const pair = measurement(host, name, metric);
-      return pair ? [{ label: (zh ? chinese : en) || host.name, ...pair }] : [];
+      return pair ? [{ label: (zh ? chinese : en) || platformLabel(host.name), ...pair }] : [];
     }),
   );
   if (!data.length) return null;
@@ -269,10 +272,37 @@ export function ResolutionComparison() {
   );
 }
 
+export function BuildCompatibility() {
+  const zh = useChinese();
+  const { matched, judged, selected, revision } = report.compatibility;
+  const number = new Intl.NumberFormat(zh ? "zh-CN" : "en-US");
+  const percentage = `${((matched / judged) * 100).toFixed(2)}%`;
+  return (
+    <p>
+      {zh
+        ? `在 crates.io 热度排名前 ${number.format(selected)} 的 crate 中，Subrosa 在 Linux x64 上与 Cargo 的构建结果一致率为 ${percentage}（${number.format(matched)} / ${number.format(judged)} 个可判定的 crate）。分母不计入 Cargo 构建失败、缺少前置条件或没有结果的 crate。`
+        : `On Linux x64, Subrosa agreed with Cargo on ${number.format(matched)} of ${number.format(judged)} judged crates (${percentage}) from the top ${number.format(selected)} on crates.io. The denominator excludes Cargo failures, missing prerequisites, and any crates without a result.`}{" "}
+      {zh ? "测量版本" : "Measured revision"} <code title={revision}>{revision.slice(0, 12)}</code>.
+      {release.revision && (
+        <>
+          {" "}
+          <a href={`${site.repo}/blob/${release.revision}/benchmarks/compatibility/README.md`}>
+            {zh ? "查看完整构建报告" : "Read the full build report"}
+          </a>
+        </>
+      )}
+    </p>
+  );
+}
+
 export function DistributionComparison() {
   const zh = useChinese();
   const { sizes, revision } = report.distribution;
-  const data = sizes.map(({ name, cargo, subrosa }) => ({ label: name, cargo, subrosa }));
+  const data = sizes.map(({ name, cargo, subrosa }) => ({
+    label: platformLabel(name),
+    cargo,
+    subrosa,
+  }));
   return (
     <>
       <ComparisonChart
@@ -303,7 +333,7 @@ export function DistributionComparison() {
             {sizes.map(({ name, cargo, subrosa, download }) => (
               <tr key={name} className="border-t border-border">
                 <th className="py-1 font-normal" scope="row">
-                  {name}
+                  {platformLabel(name)}
                 </th>
                 <td>{subrosa} MiB</td>
                 <td>{cargo} MiB</td>

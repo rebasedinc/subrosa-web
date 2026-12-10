@@ -30,6 +30,8 @@ export default defineConfig({
         { path: "/zh/why" },
         { path: "/zh/install", sitemap: { exclude: true } },
         { path: "/install", sitemap: { exclude: true } },
+        { path: "/install/windows", sitemap: { exclude: true } },
+        { path: "/zh/install/windows", sitemap: { exclude: true } },
         { path: "/terms", sitemap: { exclude: true } },
         { path: "/privacy", sitemap: { exclude: true } },
         { path: "/llms.txt" },

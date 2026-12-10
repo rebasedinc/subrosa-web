@@ -30,11 +30,8 @@ export async function publishedRelease(request = fetch) {
   const { tag_name: tag, draft, prerelease, assets, published_at: published } = await latest.json();
   if (draft || prerelease || !published || !/^subrosa-v\d+\.\d+\.\d+$/.test(tag))
     throw new Error("Expected a published, stable Subrosa version");
-  const files = new Set(
-    assets
-      .filter((asset) => asset.state === "uploaded" && asset.size > 0)
-      .map((asset) => asset.name),
-  );
+  const uploaded = assets.filter((asset) => asset.state === "uploaded" && asset.size > 0);
+  const files = new Set(uploaded.map((asset) => asset.name));
   const required = [
     "install.sh",
     "install.ps1",
@@ -56,11 +53,12 @@ export async function publishedRelease(request = fetch) {
   const revision = commit.sha;
   if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error("Missing release commit");
   const base = `https://raw.githubusercontent.com/${repository}/${revision}/benchmarks`;
-  const [tree, markdown, resolution, distribution] = await Promise.all([
+  const [tree, markdown, resolution, distribution, compatibility] = await Promise.all([
     read(`${api}/git/trees/${revision}?recursive=1`).then((result) => result.json()),
     read(`${base}/README.md`).then((result) => result.text()),
     read(`${base}/resolution/README.md`).then((result) => result.text()),
     read(`${base}/release/README.md`).then((result) => result.text()),
+    read(`${base}/compatibility/README.md`).then((result) => result.text()),
   ]);
   if (tree.truncated) throw new Error("Incomplete release source tree");
   const paths = new Set(
@@ -75,13 +73,13 @@ export async function publishedRelease(request = fetch) {
   const guides = [...paths]
     .filter((path) => /^docs\/guides\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.md$/.test(path))
     .sort();
+  // The hero results are a release asset: a file in the release commit cannot name the SHA of that commit.
+  const heroAsset = uploaded.find((asset) => asset.name === "hero.json");
   const [supplemental, hero] = await Promise.all([
     paths.has("benchmarks/additional/README.md")
       ? read(`${base}/additional/README.md`).then((result) => result.text())
       : "",
-    paths.has("benchmarks/hero.json")
-      ? read(`${base}/hero.json`).then((result) => result.json())
-      : [],
+    heroAsset ? read(heroAsset.browser_download_url).then((result) => result.json()) : [],
   ]);
   const qualified = qualifiedHeroBenchmarks(hero, revision);
   for (const { reproduce } of qualified) {
@@ -90,7 +88,14 @@ export async function publishedRelease(request = fetch) {
   }
   return {
     release: { tag, revision, guides },
-    benchmarks: benchmarkReport(markdown, resolution, distribution, supplemental, qualified),
+    benchmarks: benchmarkReport(
+      markdown,
+      resolution,
+      distribution,
+      compatibility,
+      supplemental,
+      qualified,
+    ),
   };
 }
 

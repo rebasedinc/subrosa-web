@@ -62,6 +62,8 @@ function LanguageLinks({ locale }: { locale: SiteLocale }) {
       if (current === "" || current === "/zh") return { currentHref, alternateHref: prefix || "/" };
       if (current === "/install" || current === "/zh/install")
         return { currentHref, alternateHref: `${prefix}/install` };
+      if (current === "/install/windows" || current === "/zh/install/windows")
+        return { currentHref, alternateHref: `${prefix}/install/windows` };
       if (current === "/why" || current === "/zh/why")
         return { currentHref, alternateHref: `${prefix}/why` };
       return { currentHref, alternateHref: `${prefix}/docs` };
@@ -155,7 +157,7 @@ export function SiteHeader({ locale }: { locale: SiteLocale }) {
     <header className="page-gutter shrink-0">
       <nav
         aria-label={isChinese ? "主导航" : "Primary"}
-        className="mx-auto flex min-h-16 max-w-(--breakpoint-2xl) items-center justify-between gap-4 lg:min-h-18"
+        className="mx-auto flex min-h-(--site-header-height) max-w-(--breakpoint-2xl) items-center justify-between gap-4"
       >
         <HomeLink locale={locale} className="h-6.5 lg:h-8" />
         <div className="flex items-center gap-1 md:gap-5 lg:gap-7">

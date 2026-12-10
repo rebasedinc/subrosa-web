@@ -5,16 +5,16 @@ description: 了解试用模式、测试正确性、支持的平台及回滚方�
 
 Subrosa 0.x 仍处于实验阶段。可以用下表评估它是否适合现有项目。
 
-| 问题                    | 说明                                                                                                                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 试用会改动什么？        | 试用产物位于 `target/.subrosa/` 下。Cargo 清单保留原样，构建脚本仍会执行。[试用流程](/docs/quickstart#try)                                                                     |
-| 还能继续使用 Cargo 吗？ | 可以。试用期间可继续使用 Cargo。导入后，如需 Cargo 文件，可按指南导出并验证。[导出并验证](/docs/guides/export)                                                                 |
-| 哪些操作需要原生清单？  | Cargo 试用支持构建、检查、测试、运行、文档和不分片的 CI。工具链查询和项目策略需要原生清单。[迁移指南](/docs/guides/migrate)                                                    |
-| 什么时候会复用测试？    | 只有符合条件且已观测输入一致的通过结果才能复用。项目策略或正确性要求仍可能规定重新执行。[测试复用验证](/docs/guides/ci#verify-reuse)                                           |
-| 怎样重新执行测试？      | 在原生清单的 `[test]` 节中设置 `reuse = false`。用 `sr test --verify-reuse` 重新执行本来会复用的已通过测试，并比较结果。[测试](/docs/development#testing)                      |
-| 如何回滚可执行文件？    | 更新后可运行 `sr self rollback` 恢复保留的可执行文件。[更新与回滚](/docs/install#update)                                                                                       |
-| 支持哪些平台和工具链？  | 发行版支持 Apple 芯片 Mac、Linux x64 和 Arm64（glibc 2.17 或更高版本，也支持 musl），以及 Windows x64。构建使用标准 Rust 编译器。[平台与工具链](/docs/reference/support#hosts) |
-| 哪些现有工具应保留？    | 未支持的命令继续使用 Cargo。用 `scope = "full-lock"` 检查整个锁文件。对原生策略未覆盖的规则保留单独的检查。[依赖策略](/docs/guides/dependency-policy#migrate)                  |
+| 问题                    | 说明                                                                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 试用会改动什么？        | 试用产物位于 `target/.subrosa/` 下。Cargo 清单保留原样，构建脚本仍会执行。[试用流程](/docs/quickstart#try)                                                                            |
+| 还能继续使用 Cargo 吗？ | 可以。试用期间可继续使用 Cargo。导入后，如需 Cargo 文件，可按指南导出并验证。[导出并验证](/docs/guides/export)                                                                        |
+| 哪些操作需要原生清单？  | Cargo 试用支持构建、检查、测试、运行、文档和不分片的 CI。工具链查询和项目策略需要原生清单。[迁移指南](/docs/guides/migrate)                                                           |
+| 什么时候会复用测试？    | 只有符合条件且已观测输入一致的通过结果才能复用。项目策略或正确性要求仍可能规定重新执行。[测试复用验证](/docs/guides/ci#verify-reuse)                                                  |
+| 怎样重新执行测试？      | 在原生清单的 `[test]` 节中设置 `reuse = false`。用 `sr test --verify-reuse` 重新执行本来会复用的已通过测试，并比较结果。[测试](/docs/development#testing)                             |
+| 如何回滚可执行文件？    | 更新后可运行 `sr self rollback` 恢复保留的可执行文件。[更新与回滚](/docs/install#update)                                                                                              |
+| 支持哪些平台和工具链？  | 发行版支持 macOS (Apple Silicon)、Linux x64 和 Arm64（glibc 2.17 或更高版本，也支持 musl），以及 Windows x64。构建使用标准 Rust 编译器。[平台与工具链](/docs/reference/support#hosts) |
+| 哪些现有工具应保留？    | 未支持的命令继续使用 Cargo。用 `scope = "full-lock"` 检查整个锁文件。对原生策略未覆盖的规则保留单独的检查。[依赖策略](/docs/guides/dependency-policy#migrate)                         |
 
 [完整支持参考](/docs/reference/support)列出了各平台、工具链和版本的详细限制。
 

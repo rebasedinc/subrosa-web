@@ -1,6 +1,6 @@
 import { createRootRoute, HeadContent, Scripts, useLocation } from "@tanstack/react-router";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
-import { Fragment, lazy, type ReactNode } from "react";
+import { Fragment, lazy, Suspense, type ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { socialImages } from "@/lib/metadata";
 import { chineseUi, languageTags, localeForPath } from "@/lib/locales";
@@ -8,6 +8,9 @@ import { site } from "@/lib/site";
 import stylesheet from "@/styles/site.css?url";
 
 const DocsSearchDialog = lazy(() => import("@/components/site/search-dialog"));
+const HomeSpotlight = lazy(() =>
+  import("@/components/ui/spotlight-new").then(({ Spotlight }) => ({ default: Spotlight })),
+);
 
 export const Route = createRootRoute({
   head: () => ({
@@ -33,7 +36,9 @@ export const Route = createRootRoute({
 });
 
 function SiteDocument({ children }: { children: ReactNode }) {
-  const locale = localeForPath(useLocation({ select: (location) => location.pathname }));
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const locale = localeForPath(pathname);
+  const isHome = pathname === "/" || pathname === "/zh" || pathname === "/zh/";
   return (
     <html
       lang={languageTags[locale]}
@@ -61,11 +66,20 @@ function SiteDocument({ children }: { children: ReactNode }) {
           i18n={{ locale, translations: locale === "zh" ? chineseUi : undefined }}
           search={{ SearchDialog: DocsSearchDialog, preload: false }}
         >
-          <div className="flex min-h-svh flex-col">
-            <SiteHeader locale={locale} />
-            {children}
+          <div className={isHome ? "relative isolate" : "contents"}>
+            {isHome && (
+              <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+                <Suspense fallback={null}>
+                  <HomeSpotlight />
+                </Suspense>
+              </div>
+            )}
+            <div className="flex min-h-svh flex-col">
+              <SiteHeader locale={locale} />
+              {children}
+            </div>
+            <SiteFooter locale={locale} />
           </div>
-          <SiteFooter locale={locale} />
         </RootProvider>
         <Scripts />
       </body>

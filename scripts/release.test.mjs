@@ -1,10 +1,66 @@
 import { guideBody } from "./sync-guides.mjs";
 import { expect, test } from "bun:test";
+import { createHash } from "node:crypto";
+import { gunzipSync } from "node:zlib";
+import bunWorkspace from "../content/bun-workspace.json";
 import { publishedRelease } from "./sync-release.mjs";
 import {
   benchmarkProjectRevisions,
   qualifiedHeroBenchmarks,
 } from "../src/lib/hero-benchmark-results.ts";
+
+test("the Bun chart uses named observations from its Cargo controls and migration record", async () => {
+  const { caseNames, trial, roundTrip } = bunWorkspace;
+  async function readEvidence(path) {
+    const file = Bun.file(new URL(`../public${path}`, import.meta.url));
+    return gunzipSync(await file.arrayBuffer());
+  }
+  const raw = await readEvidence(roundTrip.evidence);
+  expect(createHash("sha256").update(raw).digest("hex")).toBe(roundTrip.sourceSha256);
+  const archive = JSON.parse(raw.toString());
+  const events = JSON.parse((await readEvidence(trial.evidence)).toString());
+  expect(caseNames).toEqual(archive.cargo_tests_original.map(([name]) => name).sort());
+  expect(trial.phases.cold.marks).toBe(trial.cargo.original);
+  expect(trial.phases.codecEdit.marks).toBe(trial.cargo.codecEdit);
+  for (const [name, marks] of Object.entries(trial.cargo)) {
+    const outcomes = new Map(
+      events.cargo[name]
+        .filter((r) => r.type === "test" && r.event !== "started")
+        .map((r) => [r.name, r.event]),
+    );
+    expect(caseNames.map((test) => ({ ok: "P", failed: "F" })[outcomes.get(test)]).join("")).toBe(
+      marks,
+    );
+  }
+  for (const [name, phase] of Object.entries(trial.phases)) {
+    const cases = new Map(
+      events.subrosa[name].filter((r) => r.type === "case").map((r) => [r.name, r]),
+    );
+    const marks = caseNames
+      .map((test) => {
+        const record = cases.get(test);
+        if (record.outcome === "passed") return record.reused === null ? "P" : "R";
+        return { failed: "F", filtered: "-" }[record.outcome];
+      })
+      .join("");
+    expect(phase.marks).toBe(marks);
+    expect(phase.marks).toMatch(/^[PRF-]+$/);
+    expect(phase.marks.length).toBe(caseNames.length);
+    expect(phase.executed).toBe(
+      [...phase.marks].filter((mark) => mark === "P" || mark === "F").length,
+    );
+    expect(phase.reused).toBe([...phase.marks].filter((mark) => mark === "R").length);
+    expect(phase.passed + phase.failed + phase.filtered).toBe(caseNames.length);
+  }
+  const failedCase = caseNames.indexOf(trial.edits.codec.case);
+  expect(trial.phases.codecEdit.marks[failedCase]).toBe("F");
+  expect(trial.phases.fixFailedOnly.marks[failedCase]).toBe("P");
+  expect(roundTrip.codecPasses.exportedCargo).toBe(
+    archive.cargo_tests_exported.filter(([, outcome]) => outcome === "ok").length,
+  );
+  expect(roundTrip.members).toBe(archive.workspace_members);
+  expect(roundTrip.lockExportedSha256).toBe(archive["cargo_lock_sha256_bun"]);
+});
 
 const tag = "subrosa-v0.1.0";
 const revision = "1".repeat(40);
@@ -73,6 +129,20 @@ const distribution = [
   ),
 ].join("\n");
 
+const compatibility = [
+  `Linux x64 measured Subrosa \`${"6".repeat(40)}\`.`,
+  "",
+  "| Result | Crates |",
+  "| --- | --- |",
+  "| `equal` | 854 |",
+  "| `subrosa` | 10 |",
+  "| `boundary` | 1 |",
+  "| `timeout` | 2 |",
+  "| `cargo` | 126 |",
+  "| `prerequisite` | 6 |",
+  "| No result | 1 |",
+].join("\n");
+
 function requests(latest) {
   const root = "https://api.github.com/repos/rebasedinc/subrosa";
   const responses = new Map([
@@ -93,6 +163,10 @@ function requests(latest) {
     [
       `https://raw.githubusercontent.com/rebasedinc/subrosa/${revision}/benchmarks/release/README.md`,
       new Response(distribution),
+    ],
+    [
+      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revision}/benchmarks/compatibility/README.md`,
+      new Response(compatibility),
     ],
   ]);
   return (url) => {
@@ -144,12 +218,50 @@ test("a published release links its own guides and preserves the benchmark revis
   ]);
   expect(result.benchmarks.platforms[0].disk).toEqual([["worktree", "cargo", "1 / 2", "3 / 4"]]);
   expect(result.benchmarks.resolution.exact).toEqual({ count: 800, total: 979 });
+  expect(result.benchmarks.compatibility).toEqual({
+    revision: "6".repeat(40),
+    matched: 854,
+    judged: 867,
+    selected: 1000,
+  });
   expect(result.benchmarks.distribution.sizes[0]).toEqual({
     name: "macOS Arm64",
     subrosa: 20,
     cargo: 30,
     download: 10,
   });
+});
+
+// Contract: the importer reads the hero results from the `hero.json` asset of the release, and checks them against the
+// release commit. Defect: a file inside the release commit cannot name that commit, so the old source never qualified.
+test("hero results come from the release asset and must name the release commit", async () => {
+  const url = `https://github.com/rebasedinc/subrosa/releases/download/${tag}/hero.json`;
+  const run = {
+    workflow: "ci",
+    platform: "linux-x64",
+    projectRevision: benchmarkProjectRevisions.ci,
+    subrosaRevision: revision,
+    trials: 1,
+    verified: true,
+    reproduce: "benchmarks/README.md",
+    mediansMs: { subrosa: 1, "cargo-matrix": 2, "rust-cache": 3, "nextest-archive": 4 },
+  };
+  const withHero = (body) => {
+    const release = {
+      ...published,
+      assets: [
+        ...assets,
+        { name: "hero.json", size: 120, state: "uploaded", browser_download_url: url },
+      ],
+    };
+    const base = requests(release);
+    return (request) => (request === url ? Promise.resolve(Response.json(body)) : base(request));
+  };
+  const result = await publishedRelease(withHero([run]));
+  expect(result.benchmarks.hero).toEqual([run]);
+  await expect(
+    publishedRelease(withHero([{ ...run, subrosaRevision: "6".repeat(40) }])),
+  ).rejects.toThrow("Invalid hero benchmark ci/linux-x64");
 });
 
 test("released guides preserve command examples and link to the reviewed source revision", () => {
@@ -194,4 +306,22 @@ test("hero results require the pinned project, signed release, and each qualifie
   expect(() =>
     qualifiedHeroBenchmarks([{ ...run, supporting: { testsReused: 10 } }], revision),
   ).toThrow("Invalid supporting metrics");
+});
+
+test("a recorded fast time cannot qualify a failed comparator", async () => {
+  const { excludedSetups } = await import("../src/lib/hero-benchmark-results.ts");
+  const { default: archive } = await import("../content/benchmark-campaign.json");
+  const parallel = archive.runs.find(
+    (run) => run.workflow === "parallel" && run.platform === "linux-x64",
+  );
+  const checked = qualifiedHeroBenchmarks([parallel], parallel.subrosaRevision, true)[0];
+  expect(checked.mediansMs["cargo-shared"]).toBeLessThan(checked.mediansMs.subrosa);
+  expect(excludedSetups(checked)).toEqual(["cargo-shared"]);
+  const { raw, ...summary } = checked;
+  expect(excludedSetups(summary)).toBeUndefined();
+  expect(excludedSetups({ ...summary, invalid: raw.invalid })).toEqual(["cargo-shared"]);
+  expect(excludedSetups({ ...summary, invalid: [] })).toEqual([]);
+  expect(() =>
+    qualifiedHeroBenchmarks([{ ...summary, invalid: ["subrosa"] }], parallel.subrosaRevision),
+  ).toThrow("Invalid comparison checks");
 });

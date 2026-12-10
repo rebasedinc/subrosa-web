@@ -7,7 +7,11 @@ import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 ## Homepage benchmark protocols
 
-Each comparison uses one host, pinned project sources and toolchains, and the same build profile, features, job budget, and correctness checks for every tool. Pin compiler-cache settings and record the filesystem and runner image. Alternate or randomize the tool order. Run each tool once on each host and publish each sample. The card reports retained evidence until a comparison with each setup qualifies. Report failures and unsupported configurations with the raw results.
+Each comparison uses one host, pinned project sources and toolchains, and the same build profile, features, job budget, and correctness checks for every tool. Pin compiler-cache settings and record the filesystem and runner image. Rotate the tool order. Run each tool once on each host, and publish each sample. The card reports retained evidence until a comparison with each setup qualifies. Report failures and unsupported configurations with the raw results.
+
+The card opens on five parallel builds of Tokio on Linux x64. A single trial is one observation. The December 8–9 archived runs retain each setup’s output checks and individual samples in the [report JSON](/benchmark-data.json) under `archivedCampaign`. The shared Cargo target in these Tokio runs returned another edit’s warning in four of five worktrees. Its timing is excluded. On hosts with daily workloads the card names the project actually measured.
+
+Elapsed time shares a zero-based axis across setups. Each resource row has its own scale and prints both absolute readings. CPU is cumulative across cores. Peak memory uses the host’s process or job counter. Standalone compiler-cache services can fall outside the client measurement, so the resource table names a comparator with matching coverage. Allocated disk is the space occupied after a build. Device writes count host I/O during the run and can include delayed or unrelated writes.
 
 ### December 10, 2026 measurements [#december-10]
 
@@ -29,7 +33,34 @@ Compare tools within the same workflow and host. The daily tables and the repeat
 
 ### CI [#hero-ci]
 
-**Nushell 0.117.0**. Execute a fixed inventory of required checks and tests across eight shards on fresh runners per platform. Compare Subrosa bundles and verified assignments with a Cargo matrix, a Cargo matrix with Rust Cache, and [one Nextest archive distributed across shards](https://www.nexte.st/docs/ci-features/archiving/). Record total runner-minutes including setup, artifact transfer, and verification. Publish end-to-end latency and transferred bytes alongside runner-minutes. Run every required test and use the same cache-preparation policy.
+**Bevy 0.19.1** (`b56fc29d`). Check and test all 89 workspace packages on two fresh runners per platform. The pinned Cargo metadata declares 539 targets. Use the same dependency lock, Rust 1.100.1 and profiles on every setup. The benchmark disables debug information and incremental compilation. Compare Subrosa bundles and verified assignments with a Cargo matrix, a Cargo matrix with Rust Cache, and [one Nextest archive distributed across shards](https://www.nexte.st/docs/ci-features/archiving/). Record total runner-minutes including setup, artifact transfer, and verification. Publish end-to-end latency and transferred bytes alongside runner-minutes. The cached setups seed their caches before timing. Report that cost separately. Include reused passes in the verified assignments.
+
+### Cargo fit on Bun [#hero-bun]
+
+The contributor trial used Bun `b3072c3a`, Subrosa `040d1a6f` and Bun’s `nightly-2026-11-14` Rust compiler on Apple Silicon. It exercised the HPACK codec in the original Cargo checkout, with no import. Each dot on the card represents one named test. Source revisions, binary hashes, case names and outcomes for every phase are in the `bunWorkspace` object. [Download the report](/benchmark-data.json) · [Original Cargo and Subrosa test events (gzipped JSON)](/benchmark-evidence/bun-contributor.json.gz)
+
+Start with a disposable checkout of the pinned Bun revision. Prepare `vendor/lolhtml` and `vendor/rust-argon2` using the revisions and patches in Bun’s `scripts/build/deps`. Run the following from the workspace root with a new Subrosa store. The targeted codec suite builds independently of WebKit.
+
+```sh
+cargo +nightly-2026-11-14 test --locked -p bun_hpack --test codec
+bun_toolchain=$(rustc +nightly-2026-11-14 --print sysroot)
+bun_store=$(mktemp -d)
+sr_bun() { sr --set "store=$bun_store" --set "toolchains.nightly-2026-11-14=$bun_toolchain" test --locked -p bun_hpack crate:codec "$@"; }
+sr_bun
+sr_bun
+sr_bun --verify-reuse
+```
+
+| Change to the checkout                                                                                          | What the trial observed                                                                       |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Repeat the original run                                                                                         | All 57 passes reused. Forced verification executed all 57 and found zero differences.         |
+| Change `CHUNK_LEN` from 512 to 256 in `src/histogram/lib.rs`                                                    | All 57 HPACK passes and all 15 build units reused. Restore the constant before the next edit. |
+| In `src/hpack/tests/codec.rs`, change the expected `3fa901` to `3fa902` in `encoder::size_update_after_a_raise` | Subrosa executed 57 cases. Both it and Cargo reported this one failure.                       |
+| Run `sr_bun --failed`, restore the byte, then run `sr_bun --failed` again                                       | The same case failed and then passed. Each invocation executed one case and filtered out 56.  |
+
+The December 7 migration trial used Subrosa `56c2617f` on the same Bun revision. Original Cargo, imported Subrosa and exported Cargo each passed the same 57 codec tests. Both Cargo workspaces had 145 members, the same 326 resolved nodes and byte-identical lockfiles. Bun’s own build produced both runtime executables. Each passed 116 cases and skipped 18 across the cookie, escapeHTML and concat suites. These runtime checks compare JavaScript outcomes. The contributor trial counts Rust test executions and reused passes. [Original run, commands and named outcomes (gzipped JSON)](/benchmark-evidence/bun-comparison.json.gz)
+
+Export changed 1,022 path requirements across 131 packages. The migration diagnostics identified every change. For example, the requirement from `bun_runtime` to `bun_histogram` went from `*` to `^0.0.0`. Bumping that member to `0.0.1` requires updating the exported requirement. [All 1,022 changes (gzipped JSON Lines)](/benchmark-evidence/bun-requirements.jsonl.gz)
 
 ## Reproduce a daily workflow [#daily-workflows]
 

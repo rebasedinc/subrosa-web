@@ -36,7 +36,7 @@ const resolutionRows = {
 
 function resolutionReport(markdown) {
   const revision =
-    /^Subrosa `([a-f0-9]{40})` and Cargo read crates\.io index `([a-f0-9]{40})`/m.exec(markdown);
+    /^Subrosa `([a-f0-9]{40})` and Cargo read crates\.io index `([a-f0-9]{40})`/im.exec(markdown);
   if (!revision) throw new Error("Missing resolver or registry index revision");
   const table = parser
     .parse(markdown)
@@ -44,11 +44,13 @@ function resolutionReport(markdown) {
       (node) => node.type === "table" && toString(node.children[0].children[0]) === "Measure",
     );
   const rows = new Map(
-    table?.children.slice(1).map((row) => row.children.map((cell) => toString(cell))),
+    table?.children
+      .slice(1)
+      .map((row) => [toString(row.children[0]).toLowerCase(), toString(row.children[1])]),
   );
   const counts = Object.fromEntries(
     Object.entries(resolutionRows).map(([key, label]) => {
-      const match = /^([\d,]+) \/ ([\d,]+) \([\d.]+%\)$/.exec(rows.get(label) ?? "");
+      const match = /^([\d,]+) \/ ([\d,]+) \([\d.]+%\)$/.exec(rows.get(label.toLowerCase()) ?? "");
       if (!match) throw new Error(`Missing resolution counts for ${label}`);
       const count = Number(match[1].replaceAll(",", ""));
       const total = Number(match[2].replaceAll(",", ""));
@@ -81,7 +83,8 @@ function distributionReport(markdown) {
     .parse(markdown)
     .children.find(
       (node) =>
-        node.type === "table" && toString(node.children[0].children[1]) === "Subrosa executable",
+        node.type === "table" &&
+        toString(node.children[0].children[1]).toLowerCase() === "subrosa executable",
     );
   const rows = table?.children.slice(1).map((row) => row.children.map((cell) => toString(cell)));
   if (
@@ -100,6 +103,38 @@ function distributionReport(markdown) {
     return { name, subrosa: values[0], cargo: values[1], download: values[2] };
   });
   return { revision: revision[1], sizes };
+}
+
+function compatibilityReport(markdown) {
+  const revision = /\bmeasured subrosa `([a-f0-9]{40})`\./i.exec(markdown);
+  const table = parser.parse(markdown).children.find((node) => {
+    if (node.type !== "table") return false;
+    const [result, count] = node.children[0].children.map((cell) => toString(cell));
+    return result === "Result" && count === "Crates";
+  });
+  const classes = ["equal", "subrosa", "boundary", "timeout", "cargo", "prerequisite", "No result"];
+  const rows = table?.children.slice(1).map((row) => row.children.map((cell) => toString(cell)));
+  const counts = new Map(
+    rows?.map(([key, value]) => [
+      key,
+      /^\d+(?:,\d{3})*$/.test(value ?? "") ? Number(value.replaceAll(",", "")) : NaN,
+    ]),
+  );
+  if (
+    !revision ||
+    rows?.length !== classes.length ||
+    classes.some((key) => {
+      const count = counts.get(key);
+      return !Number.isSafeInteger(count) || count < 0;
+    })
+  )
+    throw new Error("Invalid build compatibility report");
+  const matched = counts.get("equal");
+  const judged = matched + counts.get("subrosa") + counts.get("boundary") + counts.get("timeout");
+  const selected =
+    judged + counts.get("cargo") + counts.get("prerequisite") + counts.get("No result");
+  if (!judged) throw new Error("No judged builds in compatibility report");
+  return { revision: revision[1], matched, judged, selected };
 }
 
 function retainedWorktrees(markdown) {
@@ -129,6 +164,22 @@ function retainedWorktrees(markdown) {
     const cargo = timings("ripgrep worktree 2 build", "cargo");
     const sccache = timings("ripgrep worktree 2 build", "cargo+sccache");
     const firstEdit = timings("ripgrep worktree 2, first edit in a new worktree", "cargo");
+    const resources = ({ row }) => {
+      const readings = { cargo: {}, subrosa: {} };
+      for (const [index, metric, scale] of [
+        [4, "cpuMs", 1000],
+        [5, "memoryMiB", 1],
+        [6, "writesMiB", 1],
+      ]) {
+        const values = row[index]?.split(" / ");
+        if (values?.length !== 2 || !values.every((value) => /^\d+(?:\.\d+)?$/.test(value)))
+          continue;
+        [readings.cargo[metric], readings.subrosa[metric]] = values.map(
+          (value) => +(Number(value) * scale).toFixed(3),
+        );
+      }
+      return readings;
+    };
     if (cargo && sccache && cargo.pairs === sccache.pairs && cargo.subrosa === sccache.subrosa) {
       results.push({
         host,
@@ -137,6 +188,8 @@ function retainedWorktrees(markdown) {
         firstEdit: firstEdit ? { cargo: firstEdit.baseline, subrosa: firstEdit.subrosa } : null,
         cpuMs: Math.round(Number(cargo.row[4]?.split(" / ")[1]) * 1000) || null,
         memoryMiB: Number(cargo.row[5]?.split(" / ")[1]) || null,
+        resources: resources(cargo),
+        ...(firstEdit?.pairs === cargo.pairs && { editResources: resources(firstEdit) }),
       });
       host = undefined;
     }
@@ -144,7 +197,14 @@ function retainedWorktrees(markdown) {
   return results;
 }
 
-export function benchmarkReport(markdown, resolution, distribution, supplemental = "", hero = []) {
+export function benchmarkReport(
+  markdown,
+  resolution,
+  distribution,
+  compatibility,
+  supplemental = "",
+  hero = [],
+) {
   const revision = /Daily workflow revision `([a-f0-9]{40})` on ([^\n]+?) UTC\./.exec(markdown);
   if (!revision) throw new Error("Missing daily benchmark revision or date");
   const platforms = [];
@@ -188,6 +248,7 @@ export function benchmarkReport(markdown, resolution, distribution, supplemental
     machines,
     platforms,
     resolution: resolutionReport(resolution),
+    compatibility: compatibilityReport(compatibility),
     distribution: distributionReport(distribution),
     hero,
     retainedWorktrees: retainedWorktrees(supplemental),
@@ -204,6 +265,7 @@ if (import.meta.main) {
       await readFile(process.argv[2], "utf8"),
       await readFile(join(dirname(process.argv[2]), "resolution/README.md"), "utf8"),
       await readFile(join(dirname(process.argv[2]), "release/README.md"), "utf8"),
+      await readFile(join(dirname(process.argv[2]), "compatibility/README.md"), "utf8"),
       await readFile(join(dirname(process.argv[2]), "additional/README.md"), "utf8").catch(
         (error) => {
           if (error.code === "ENOENT") return "";

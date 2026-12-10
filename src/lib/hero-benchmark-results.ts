@@ -16,7 +16,7 @@ export const benchmarkProjectRevisions = {
   worktrees: "e89fff89ac9af12e8d4ce9d5fd07beb408ca730f",
   parallel: "75fef53d0a8590c2d1dbb63672aa7b7d1ef51155",
   tests: "caa8b108a545eebbb9e7425a501660f464389a82",
-  ci: "a4819256a2d875ca42c8600242388da291f3beaa",
+  ci: "b56fc29d3016e641754765244b5ba3f9cc504671",
 } as const;
 
 export const benchmarkSupportingMetrics = {
@@ -30,6 +30,16 @@ export type BenchmarkWorkflow = keyof typeof benchmarkMatrix;
 export type BenchmarkPlatform = (typeof benchmarkPlatforms)[number];
 export type BenchmarkTool = (typeof benchmarkMatrix)[BenchmarkWorkflow][number];
 export type BenchmarkMetric = (typeof benchmarkSupportingMetrics)[BenchmarkWorkflow][number];
+export type BenchmarkSample = {
+  tool: BenchmarkTool;
+  step: string;
+  wall_ns?: number;
+  cpu_ns?: number | null;
+  cpu_counter?: string;
+  peak_bytes?: number | null;
+  memory?: string;
+  allocated_bytes?: number;
+};
 export type QualifiedBenchmark = {
   workflow: BenchmarkWorkflow;
   platform: BenchmarkPlatform;
@@ -41,7 +51,12 @@ export type QualifiedBenchmark = {
   mediansMs: Record<string, number>;
   supporting?: Partial<Record<BenchmarkMetric, number>>;
   invalid?: BenchmarkTool[];
-  raw?: { invalid?: BenchmarkTool[] };
+  raw?: {
+    invalid?: BenchmarkTool[];
+    samples?: BenchmarkSample[];
+    checks?: { tool?: string; setup?: string; check: string; passed: boolean }[];
+    unix_seconds?: number;
+  };
 };
 
 // verified covers Subrosa. Each competing setup has its own correctness checks.
@@ -93,6 +108,17 @@ export function qualifiedHeroBenchmarks(
       )
         throw new Error(`Invalid comparison checks for ${key}`);
     }
+    if (
+      run.raw?.samples !== undefined &&
+      (!Array.isArray(run.raw.samples) ||
+        run.raw.samples.some(
+          (sample: BenchmarkSample) =>
+            !sample ||
+            typeof sample.step !== "string" ||
+            !(tools as readonly string[]).includes(sample.tool),
+        ))
+    )
+      throw new Error(`Invalid samples for ${key}`);
     if (
       Object.keys(run.mediansMs).length !== tools.length ||
       tools.some((tool) => !Number.isFinite(run.mediansMs[tool]) || run.mediansMs[tool] <= 0)

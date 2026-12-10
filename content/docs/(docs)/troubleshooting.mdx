@@ -12,12 +12,19 @@ Each error has a code. `sr explain <code>` gives its full cause. After a fix, ru
 | `SR5014` on every action      | The toolchain runs on another host than `sr`, such as an x86_64 toolchain under Rosetta.                                                                                       | Select a toolchain for the host of `sr`.                                                                                                                                   |
 | `SR5078` warning, once        | The host has no write rule for build scripts and proc macros. The build is correct.                                                                                            | On Linux, use kernel 5.19 or later with Landlock. In a container, allow the Landlock system calls.                                                                         |
 | `SR5029` wait                 | Another command holds CPU slots or memory. The note names the reason and the holders.                                                                                          | Wait, or stop a holder. The work continues when capacity returns.                                                                                                          |
+| `SR5032`                      | Another process changed an input of the build while Subrosa used it, such as a toolchain or SDK update. Subrosa keeps no part of that result.                                  | Wait until the other process ends. Run the command again.                                                                                                                  |
 | `SR5030` from `sr ci`         | A required check failed or lacks an input.                                                                                                                                     | Read the preceding diagnostic. For `SR6019`, restore the verified snapshot. For `SR6020`, review the named rule. [Dependency policy](/docs/guides/dependency-policy#check) |
 | `SR6008` with `--locked`      | A lock differs from its manifests.                                                                                                                                             | Run `sr lock` and commit the lock. In a trial, update `Cargo.lock` with Cargo.                                                                                             |
 | `SR4008`                      | An archive in the Cargo cache is damaged.                                                                                                                                      | Run `sr fetch --locked` online.                                                                                                                                            |
 | `SR7016` on update            | The archive does not match its signed checksum. `sr` replaced nothing.                                                                                                         | Run `sr self update` again, or give a version.                                                                                                                             |
 
-If the code is not here, look it up in the [diagnostic codes](/docs/reference/codes). To report a defect, give the version from `sr --version`, the host, the command, and the code.
+If the code is not here, look it up in the [diagnostic codes](/docs/reference/codes).
+
+## Report a problem [#report-a-problem]
+
+Include the project revision, operating system, output of `sr --version`, and the command you ran. Describe the expected result and what happened. For a failure, include the `SR` code. For a slowdown, include both timings and whether the checkout was cold, warm, or freshly edited.
+
+Beta testers with repository access can use the [GitHub problem report](https://github.com/rebasedinc/subrosa/issues/new?template=problem.yml).
 
 ## An unchanged crate recompiles on Windows [#windows-rebuild]
 
@@ -30,3 +37,19 @@ On Windows x64, Rust `nightly-2026-11-25` could exit while a compiler worker was
 In a native workspace, `sr query timings` and `sr why rebuild <crate>` read the latest build's event log. If that build ends before writing its log, the query reports `SR5007`. Complete `sr build` or `sr check` in the same workspace, then repeat the query. [SR5007](/docs/reference/codes/sr5007)
 
 A build that reports `SR5006` could not write its log or maintain its build marker. Its build outputs remain valid. Check the filesystem error in the warning. [SR5006](/docs/reference/codes/sr5006)
+
+## A build script cannot read an environment variable [#undeclared-variable]
+
+Subrosa gives a build script an environment variable only when the script declares it with
+`cargo::rerun-if-env-changed=NAME`. The script then gets the exact value, and Subrosa builds again when the value
+changes. Cargo gives each build script the whole environment, so a script that reads an undeclared variable can work
+under Cargo and stop under Subrosa. The script usually reports the missing variable as `NotPresent`.
+
+Declare each variable that the build script reads. A proc macro gets no undeclared variable either.
+
+## A commit with no source change builds again [#commit-rebuild]
+
+Some build scripts read the commit of the repository, such as `git rev-parse HEAD` for a version string. Subrosa
+observes that read. After each commit, it runs the script again and builds each crate that uses the value, so the
+binary reports the current commit. Cargo runs such a script again only when a declared input changes, so its binary
+can report an older commit. This rebuild is expected.
