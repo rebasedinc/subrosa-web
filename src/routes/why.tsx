@@ -9,6 +9,7 @@ export const Route = createFileRoute("/why")({
       title: "Why Subrosa",
       description:
         "Try Subrosa in your Cargo workspace and share Rust build work across terminals, agents, and worktrees.",
+      index: false,
     }),
   component: () => null,
 });

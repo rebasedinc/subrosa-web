@@ -432,96 +432,6 @@
   line-height: 1.7143;
 }
 
-/* The copy and the benchmark share the space between the navigation and the fold. */
-.home-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  align-items: center;
-  flex: 1;
-  width: min(100%, 82rem);
-  margin-inline: auto;
-  gap: clamp(2.5rem, 5.4vw, 5rem);
-  padding: clamp(2rem, 5svh, 4rem) clamp(1.25rem, 4vw, 3.5rem);
-}
-.home-hero-copy {
-  min-width: 0;
-}
-.home-hero h1 {
-  margin-inline-start: -0.055em;
-  font-size: clamp(3.15rem, 4.9vw, 4.6rem);
-  font-weight: 510;
-  line-height: 1.015;
-  letter-spacing: -0.065em;
-}
-.home-hero h1 span {
-  color: var(--brand-text);
-}
-.home-hero-copy > p {
-  max-width: 37ch;
-  margin-top: 1.45rem;
-  color: var(--muted-foreground);
-  font-size: clamp(1rem, 1.35vw, 1.15rem);
-  line-height: 1.6;
-  text-wrap: pretty;
-}
-.home-hero-copy code {
-  color: var(--foreground);
-  font: 0.94em var(--font-mono);
-}
-.home-hero-actions,
-.home-hero-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-.home-hero-actions {
-  gap: 0.55rem;
-  margin-top: 1.8rem;
-}
-.home-hero-actions a {
-  min-height: 2.75rem;
-  gap: 0.5rem;
-  padding-inline: 0.9rem;
-}
-.home-hero-links {
-  gap: 1.2rem;
-  margin-top: 0.85rem;
-}
-.home-hero-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  min-height: 2rem;
-  color: var(--muted-foreground);
-  font-size: 0.8rem;
-}
-.home-hero-links svg {
-  width: 0.78rem;
-  height: 0.78rem;
-}
-.home-hero-links a:is(:hover, :focus-visible) {
-  color: var(--foreground);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-@media (max-width: 57rem) {
-  .home-hero {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    width: min(100%, 44rem);
-    gap: 2.1rem;
-    padding-block: 2.65rem;
-  }
-  .home-hero h1 {
-    font-size: clamp(2.8rem, 8vw, 4.2rem);
-  }
-  .home-hero-copy > p {
-    margin-top: 1rem;
-  }
-  .home-hero-actions {
-    margin-top: 1.3rem;
-  }
-}
 /* The timing plot shares a zero origin across all the measured builds. */
 .bench-card {
   --bench-pad: clamp(1.15rem, 2.4vw, 1.85rem);
@@ -1408,8 +1318,7 @@
 }
 @media (pointer: coarse) {
   .bench-info,
-  .bench-phases button,
-  .home-hero-links a {
+  .bench-phases button {
     min-height: 2.75rem;
   }
 }

@@ -22,23 +22,18 @@ const sections = [
 
 function SectionLinks({ locale, className }: { locale: SiteLocale; className: string }) {
   const docsRoute = locale === "zh" ? "/zh/docs/$" : "/docs/$";
-  return [
-    <Link key="why" to={locale === "zh" ? "/zh/why" : "/why"} reloadDocument className={className}>
-      {locale === "zh" ? "为何选择" : "Why"}
-    </Link>,
-    ...sections.map(({ slug, ...labels }) => (
-      <Link
-        key={slug}
-        to={docsRoute}
-        params={{ _splat: slug }}
-        activeOptions={{ exact: slug !== "benchmarks" }}
-        reloadDocument
-        className={className}
-      >
-        {labels[locale]}
-      </Link>
-    )),
-  ];
+  return sections.map(({ slug, ...labels }) => (
+    <Link
+      key={slug}
+      to={docsRoute}
+      params={{ _splat: slug }}
+      activeOptions={{ exact: slug !== "benchmarks" }}
+      reloadDocument
+      className={className}
+    >
+      {labels[locale]}
+    </Link>
+  ));
 }
 
 const languageNames = { en: "English", zh: "简体中文" } as const;
@@ -60,10 +55,8 @@ function LanguageLinks({ locale }: { locale: SiteLocale }) {
         return { currentHref, alternateHref: page.alternatePath };
       }
       if (current === "" || current === "/zh") return { currentHref, alternateHref: prefix || "/" };
-      if (current === "/install" || current === "/zh/install")
-        return { currentHref, alternateHref: `${prefix}/install` };
-      if (current === "/install/windows" || current === "/zh/install/windows")
-        return { currentHref, alternateHref: `${prefix}/install/windows` };
+      if (current === "/download" || current === "/zh/download")
+        return { currentHref, alternateHref: `${prefix}/download` };
       if (current === "/why" || current === "/zh/why")
         return { currentHref, alternateHref: `${prefix}/why` };
       return { currentHref, alternateHref: `${prefix}/docs` };
@@ -104,11 +97,11 @@ function LanguageSwitcher({ locale }: { locale: SiteLocale }) {
   );
 }
 
-function InstallLink({ locale, className }: { locale: SiteLocale; className: string }) {
+function DownloadLink({ locale, className }: { locale: SiteLocale; className: string }) {
   const chinese = locale === "zh";
   return (
-    <Link to={chinese ? "/zh/install" : "/install"} reloadDocument className={className}>
-      {chinese ? "安装" : "Install"}
+    <Link to={chinese ? "/zh/download" : "/download"} reloadDocument className={className}>
+      {chinese ? "下载" : "Download"}
     </Link>
   );
 }
@@ -132,7 +125,7 @@ function MobileNavigation({ locale }: { locale: SiteLocale }) {
           locale={locale}
           className={cn(navLink, "type-navigation min-h-11 px-2.5 hover:bg-muted")}
         />
-        <InstallLink locale={locale} className={cn(buttonVariants({ size: "lg" }), "mt-1")} />
+        <DownloadLink locale={locale} className={cn(buttonVariants({ size: "lg" }), "mt-1")} />
       </PopoverContent>
     </Popover>
   );
@@ -179,7 +172,7 @@ export function SiteHeader({ locale }: { locale: SiteLocale }) {
                 <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
               </svg>
             </a>
-            <InstallLink
+            <DownloadLink
               locale={locale}
               className={cn(buttonVariants({ size: "lg" }), "hidden md:inline-flex")}
             />
@@ -219,18 +212,21 @@ export function SiteFooter({ locale }: { locale: SiteLocale }) {
               <a href={site.repo} className={footerLink}>
                 GitHub
               </a>
-              <InstallLink locale={locale} className={footerLink} />
+              <DownloadLink locale={locale} className={footerLink} />
             </FooterGroup>
             <FooterGroup title={isChinese ? "公司" : "Company"}>
+              <a href={site.company} className={footerLink}>
+                Rebased, Inc.
+              </a>
+              <Link to="/contact" hrefLang="en" className={footerLink}>
+                {isChinese ? "联系（英文）" : "Contact"}
+              </Link>
               <Link to="/privacy" hrefLang="en" className={footerLink}>
                 {isChinese ? "隐私（英文）" : "Privacy"}
               </Link>
               <Link to="/terms" hrefLang="en" className={footerLink}>
                 {isChinese ? "条款（英文）" : "Terms"}
               </Link>
-              <a href="https://www.rebasedinc.com/contact" className={footerLink}>
-                {isChinese ? "联系" : "Contact"}
-              </a>
             </FooterGroup>
           </nav>
           <p className="text-xs text-muted-foreground sm:text-sm">

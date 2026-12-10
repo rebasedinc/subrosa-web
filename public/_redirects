@@ -4,3 +4,9 @@
 /benchmarks /docs/benchmarks 301
 /benchmarks/ /docs/benchmarks 301
 /benchmarks/* /docs/benchmarks/:splat 301
+/install /download 301
+/install/ /download 301
+/install/windows /download 301
+/zh/install /zh/download 301
+/zh/install/ /zh/download 301
+/zh/install/windows /zh/download 301

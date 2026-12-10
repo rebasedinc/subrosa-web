@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BenchmarkDataDotjsonRouteImport } from './routes/benchmark-data[.]json'
 import { Route as BenchmarksRouteImport } from './routes/benchmarks'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DownloadRouteImport } from './routes/download'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -22,6 +24,7 @@ import { Route as DocsTextSplatRouteImport } from './routes/docs-text/$'
 import { Route as DocsSplatRouteImport } from './routes/docs/$'
 import { Route as InstallWindowsRouteImport } from './routes/install_.windows'
 import { Route as ZhIndexRouteImport } from './routes/zh/index'
+import { Route as ZhDownloadRouteImport } from './routes/zh/download'
 import { Route as ZhInstallRouteImport } from './routes/zh/install'
 import { Route as ZhSearchIndexDotjsonRouteImport } from './routes/zh/search-index[.]json'
 import { Route as ZhWhyRouteImport } from './routes/zh/why'
@@ -41,6 +44,16 @@ const BenchmarkDataDotjsonRoute = BenchmarkDataDotjsonRouteImport.update({
 const BenchmarksRoute = BenchmarksRouteImport.update({
   id: '/benchmarks',
   path: '/benchmarks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DownloadRoute = DownloadRouteImport.update({
+  id: '/download',
+  path: '/download',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InstallRoute = InstallRouteImport.update({
@@ -93,6 +106,11 @@ const ZhIndexRoute = ZhIndexRouteImport.update({
   path: '/zh/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ZhDownloadRoute = ZhDownloadRouteImport.update({
+  id: '/zh/download',
+  path: '/zh/download',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ZhInstallRoute = ZhInstallRouteImport.update({
   id: '/zh/install',
   path: '/zh/install',
@@ -123,6 +141,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/benchmark-data.json': typeof BenchmarkDataDotjsonRoute
   '/benchmarks': typeof BenchmarksRoute
+  '/contact': typeof ContactRoute
+  '/download': typeof DownloadRoute
   '/install': typeof InstallRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/privacy': typeof PrivacyRoute
@@ -132,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/docs-text/$': typeof DocsTextSplatRoute
   '/docs/$': typeof DocsSplatRoute
   '/install/windows': typeof InstallWindowsRoute
+  '/zh/download': typeof ZhDownloadRoute
   '/zh/install': typeof ZhInstallRoute
   '/zh/search-index.json': typeof ZhSearchIndexDotjsonRoute
   '/zh/why': typeof ZhWhyRoute
@@ -143,6 +164,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/benchmark-data.json': typeof BenchmarkDataDotjsonRoute
   '/benchmarks': typeof BenchmarksRoute
+  '/contact': typeof ContactRoute
+  '/download': typeof DownloadRoute
   '/install': typeof InstallRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/privacy': typeof PrivacyRoute
@@ -152,6 +175,7 @@ export interface FileRoutesByTo {
   '/docs-text/$': typeof DocsTextSplatRoute
   '/docs/$': typeof DocsSplatRoute
   '/install/windows': typeof InstallWindowsRoute
+  '/zh/download': typeof ZhDownloadRoute
   '/zh/install': typeof ZhInstallRoute
   '/zh/search-index.json': typeof ZhSearchIndexDotjsonRoute
   '/zh/why': typeof ZhWhyRoute
@@ -164,6 +188,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/benchmark-data.json': typeof BenchmarkDataDotjsonRoute
   '/benchmarks': typeof BenchmarksRoute
+  '/contact': typeof ContactRoute
+  '/download': typeof DownloadRoute
   '/install': typeof InstallRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/privacy': typeof PrivacyRoute
@@ -173,6 +199,7 @@ export interface FileRoutesById {
   '/docs-text/$': typeof DocsTextSplatRoute
   '/docs/$': typeof DocsSplatRoute
   '/install_/windows': typeof InstallWindowsRoute
+  '/zh/download': typeof ZhDownloadRoute
   '/zh/install': typeof ZhInstallRoute
   '/zh/search-index.json': typeof ZhSearchIndexDotjsonRoute
   '/zh/why': typeof ZhWhyRoute
@@ -186,6 +213,8 @@ export interface FileRouteTypes {
     | '/'
     | '/benchmark-data.json'
     | '/benchmarks'
+    | '/contact'
+    | '/download'
     | '/install'
     | '/llms.txt'
     | '/privacy'
@@ -195,6 +224,7 @@ export interface FileRouteTypes {
     | '/docs-text/$'
     | '/docs/$'
     | '/install/windows'
+    | '/zh/download'
     | '/zh/install'
     | '/zh/search-index.json'
     | '/zh/why'
@@ -206,6 +236,8 @@ export interface FileRouteTypes {
     | '/'
     | '/benchmark-data.json'
     | '/benchmarks'
+    | '/contact'
+    | '/download'
     | '/install'
     | '/llms.txt'
     | '/privacy'
@@ -215,6 +247,7 @@ export interface FileRouteTypes {
     | '/docs-text/$'
     | '/docs/$'
     | '/install/windows'
+    | '/zh/download'
     | '/zh/install'
     | '/zh/search-index.json'
     | '/zh/why'
@@ -226,6 +259,8 @@ export interface FileRouteTypes {
     | '/'
     | '/benchmark-data.json'
     | '/benchmarks'
+    | '/contact'
+    | '/download'
     | '/install'
     | '/llms.txt'
     | '/privacy'
@@ -235,6 +270,7 @@ export interface FileRouteTypes {
     | '/docs-text/$'
     | '/docs/$'
     | '/install_/windows'
+    | '/zh/download'
     | '/zh/install'
     | '/zh/search-index.json'
     | '/zh/why'
@@ -247,6 +283,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BenchmarkDataDotjsonRoute: typeof BenchmarkDataDotjsonRoute
   BenchmarksRoute: typeof BenchmarksRoute
+  ContactRoute: typeof ContactRoute
+  DownloadRoute: typeof DownloadRoute
   InstallRoute: typeof InstallRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -256,6 +294,7 @@ export interface RootRouteChildren {
   DocsTextSplatRoute: typeof DocsTextSplatRoute
   DocsSplatRoute: typeof DocsSplatRoute
   InstallWindowsRoute: typeof InstallWindowsRoute
+  ZhDownloadRoute: typeof ZhDownloadRoute
   ZhInstallRoute: typeof ZhInstallRoute
   ZhSearchIndexDotjsonRoute: typeof ZhSearchIndexDotjsonRoute
   ZhWhyRoute: typeof ZhWhyRoute
@@ -285,6 +324,20 @@ declare module '@tanstack/react-router' {
       path: '/benchmarks'
       fullPath: '/benchmarks'
       preLoaderRoute: typeof BenchmarksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/download': {
+      id: '/download'
+      path: '/download'
+      fullPath: '/download'
+      preLoaderRoute: typeof DownloadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/install': {
@@ -357,6 +410,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ZhIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/zh/download': {
+      id: '/zh/download'
+      path: '/zh/download'
+      fullPath: '/zh/download'
+      preLoaderRoute: typeof ZhDownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/zh/install': {
       id: '/zh/install'
       path: '/zh/install'
@@ -399,6 +459,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BenchmarkDataDotjsonRoute: BenchmarkDataDotjsonRoute,
   BenchmarksRoute: BenchmarksRoute,
+  ContactRoute: ContactRoute,
+  DownloadRoute: DownloadRoute,
   InstallRoute: InstallRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   PrivacyRoute: PrivacyRoute,
@@ -408,6 +470,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocsTextSplatRoute: DocsTextSplatRoute,
   DocsSplatRoute: DocsSplatRoute,
   InstallWindowsRoute: InstallWindowsRoute,
+  ZhDownloadRoute: ZhDownloadRoute,
   ZhInstallRoute: ZhInstallRoute,
   ZhSearchIndexDotjsonRoute: ZhSearchIndexDotjsonRoute,
   ZhWhyRoute: ZhWhyRoute,

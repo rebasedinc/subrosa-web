@@ -1,16 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Installer } from "@/components/site/install";
-import release from "../../content/release.json";
-import { pageHead } from "@/lib/metadata";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// The install page moved to the download page. public/_redirects sends the same redirect in production.
 export const Route = createFileRoute("/install_/windows")({
-  head: () =>
-    pageHead({
-      path: "/install/windows",
-      alternatePath: "/zh/install/windows",
-      title: "Install on Windows",
-      description: "Install the Windows x64 release of Subrosa with PowerShell.",
-      index: Boolean(release.tag),
-    }),
-  component: () => <Installer platform="windows" />,
+  beforeLoad: () => {
+    throw redirect({ to: "/download", replace: true });
+  },
 });

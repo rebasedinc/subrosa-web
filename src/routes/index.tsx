@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BenchmarkHero } from "@/components/site/benchmark-hero";
+import { HomeHero } from "@/components/site/home-hero";
 import { pageHead, websiteSchema } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
@@ -8,5 +8,5 @@ export const Route = createFileRoute("/")({
     ...pageHead({ path: "/", alternatePath: "/zh" }),
     scripts: [websiteSchema("/", "en", site.description)],
   }),
-  component: BenchmarkHero,
+  component: HomeHero,
 });
