@@ -29,6 +29,14 @@ The update makes the same checks. It keeps the old executable as `sr-previous`. 
 sr self rollback
 ```
 
+If an older update left several possible backups, `SR5074` lists each path and its BLAKE3 digest or read error.
+
+1. Place a trusted copy of `sr` in the installation directory under a different filename.
+2. Run that copy with `self update VERSION`. Replace `VERSION` with the exact signed release you want.
+3. If recovery stops partway through, repeat the same command.
+
+Recovery keeps the numbered backups with a `.legacy-N` suffix. A later `sr self rollback` restores the executable that recovery replaced.
+
 ## Remove
 
 Remove the executable while no `sr` runs.

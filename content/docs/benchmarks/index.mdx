@@ -28,6 +28,8 @@ import {
 
 [Methodology](/docs/benchmarks/methodology) · [Reproduce a row](/docs/benchmarks/methodology#daily-workflows) · [Raw samples](#raw-results) · [Hardware and measurements](#exact-measurements) · [Historical reports](/docs/benchmarks/archive)
 
+The December 10 homepage runs measured a second ripgrep worktree and five concurrent Tokio builds on four platforms. [Results, raw data, and reproduction commands](/docs/benchmarks/methodology#december-10)
+
 ## Worktree performance
 
 Building the same revision in a second worktree can reuse outputs from Subrosa’s shared store. Cargo uses a separate target in this setup. See [first edits](#first-edit-in-a-new-worktree) for the cost after a source change.

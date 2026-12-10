@@ -29,6 +29,8 @@ import {
 
 [测试方法](/docs/benchmarks/methodology) · [复现测量](/docs/benchmarks/methodology#daily-workflows) · [原始样本](#raw-results) · [主机详情](#exact-measurements) · [报告存档](/docs/benchmarks/archive)
 
+12 月 10 日的首页测量覆盖四个平台，分别测试了第二个 ripgrep 工作树和五个并行的 Tokio 构建。[测量结果、原始数据与复现命令](/zh/docs/benchmarks/methodology#december-10)
+
 ## 工作树之间的复用 [#worktree-performance]
 
 在第二个工作树中构建同一版本时，Subrosa 可以复用共享存储中的构建产物。Cargo 在这项测试中使用独立的目标目录。首次改动源码后的表现见[首次修改](#first-edit-in-a-new-worktree)。

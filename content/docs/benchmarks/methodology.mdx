@@ -9,13 +9,19 @@ import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 Each comparison uses one host, pinned project sources and toolchains, and the same build profile, features, job budget, and correctness checks for every tool. Pin compiler-cache settings and record the filesystem and runner image. Alternate or randomize the tool order. Run each tool once on each host and publish each sample. The card reports retained evidence until a comparison with each setup qualifies. Report failures and unsupported configurations with the raw results.
 
+### December 10, 2026 measurements [#december-10]
+
+Each setup ran once on macOS Arm64, Linux x64, Linux Arm64, and Windows x64. The runs used Subrosa `bef88a0`, Mitts 0.5.10, and mbx 1.32.0. On all four hosts, the shared Cargo target failed the output check for concurrent Tokio builds. The ranking excludes its time.
+
+Compare tools within the same workflow and host. The daily tables and the repeated trials use different Subrosa revisions. The `archivedCampaign` records include every timing and output check. [Download the benchmark data](/benchmark-data.json)
+
 ### New worktree [#hero-worktrees]
 
-**ripgrep 15.2.0**. Build one checkout, then time the same revision in a second worktree with an empty target directory. Warm eligible storage for each configuration using the first checkout. Compare Subrosa with stock Cargo, Cargo + sccache, Cargo + Kache, Cargo + mbx, and Mitts. Include the cost of materializing reusable outputs. Record [Kache’s executable caching setting](https://ninja.kunobi.com/docs/kache/getting-started/quick-start) explicitly on Windows. Run a first-edit control separately. The retained measurements can be reproduced with `cargo xtask lab worktree --runs 5`; use the [daily workflow method](#daily-workflows) for single-pair results.
+**ripgrep 15.2.0**. Build one checkout, then time the same revision in a second worktree with an empty target directory. Warm eligible storage for each configuration using the first checkout. Compare Subrosa with stock Cargo, Cargo + sccache, Cargo + Kache, Cargo + mbx, and Mitts. Include the cost of materializing reusable outputs. Record [Kache’s executable caching setting](https://ninja.kunobi.com/docs/kache/getting-started/quick-start) explicitly on Windows. Run a first-edit control separately. To reproduce the December 10 run, check out `bef88a0` and run `cargo xtask lab hero worktrees`. [Earlier repeated trials](#worktree-reuse-and-first-edits)
 
 ### Parallel builds [#hero-parallel]
 
-**Tokio 1.53.1**. Apply five distinct source edits to five worktrees from the same revision. Start all five builds together and verify the output for each edit. Compare Subrosa with Cargo using separate targets, Cargo using a shared target, Mitts, and Cargo + mbx. Tune global scheduling within the same CPU and memory budget. Record makespan, aggregate CPU time, peak memory, and allocated disk. The existing [ripgrep concurrency results](#five-concurrent-builds) measure an earlier workload.
+**Tokio 1.53.1**. Apply five distinct source edits to five worktrees from the same revision. Start all five builds together and verify the output for each edit. Compare Subrosa with Cargo using separate targets, Cargo using a shared target, Mitts, and Cargo + mbx. Tune global scheduling within the same CPU and memory budget. Record makespan, aggregate CPU time, peak memory, and allocated disk. At `bef88a0`, run `cargo xtask lab hero parallel` to reproduce the Tokio comparison. [Earlier ripgrep workload](#five-concurrent-builds)
 
 ### Test reuse [#hero-tests]
 

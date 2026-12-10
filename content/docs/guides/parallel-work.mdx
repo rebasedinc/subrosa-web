@@ -24,6 +24,8 @@ sr test
 
 Commands share a scheduler for CPU slots and memory. Resource waits report their cause with `SR5029`. Commands that write the workspace, such as `sr import`, acquire a workspace lock and may wait with `SR5048`. `SUBROSA_ADMISSION` selects a different admission directory.
 
+On Linux, if the kernel kills a build script for lack of memory, `SR5009` reports its peak memory use in MiB. [Build script errors](/docs/reference/codes/sr5009)
+
 Every worktree and project on a machine uses one store. `sr` reuses an output when it verifies the compiler, the configuration, and the inputs. `sr store stats` shows the store.
 
 For a teammate or CI runner on another machine, use the signed team store. A fresh Mac can restore eligible release libraries built by protected CI. [Share CI builds](/docs/guides/team-cache)
