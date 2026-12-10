@@ -81,7 +81,8 @@ export function qualifiedHeroBenchmarks(
     }
 
     const current = benchmarkMatrix[run.workflow as BenchmarkWorkflow];
-    const tools = archive && Object.keys(run.mediansMs).length === 4 ? current.slice(0, 4) : current;
+    const tools =
+      archive && Object.keys(run.mediansMs).length === 4 ? current.slice(0, 4) : current;
     for (const invalid of [run.invalid, run.raw?.invalid]) {
       if (
         invalid !== undefined &&

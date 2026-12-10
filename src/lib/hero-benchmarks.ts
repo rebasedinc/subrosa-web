@@ -38,7 +38,9 @@ export const benchmarkToolNames = {
 } satisfies Record<BenchmarkTool, string>;
 
 const qualified = qualifiedHeroBenchmarks(report.hero, release.revision);
-const archived = campaign.runs.flatMap((entry) => qualifiedHeroBenchmarks([entry], entry.subrosaRevision, true));
+const archived = campaign.runs.flatMap((entry) =>
+  qualifiedHeroBenchmarks([entry], entry.subrosaRevision, true),
+);
 
 export type HeroBenchmarkRow = { key: BenchmarkTool; ms?: number };
 
@@ -49,7 +51,8 @@ function subrosaValue(pair?: string, scale = 1) {
 }
 
 export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPlatform) {
-  const matches = (entry: (typeof qualified)[number]) => entry.workflow === workflow && entry.platform === platform;
+  const matches = (entry: (typeof qualified)[number]) =>
+    entry.workflow === workflow && entry.platform === platform;
   const published = qualified.find(matches);
   const run = published ?? archived.find(matches);
   const host = platformNames[platform];
