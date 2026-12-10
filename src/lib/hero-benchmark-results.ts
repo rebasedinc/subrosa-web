@@ -6,7 +6,7 @@ export const benchmarkPlatforms = [
 ] as const;
 
 export const benchmarkMatrix = {
-  worktrees: ["subrosa", "cargo", "sccache", "kache", "mbx"],
+  worktrees: ["subrosa", "cargo", "sccache", "kache", "mbx", "mitts"],
   parallel: ["subrosa", "cargo-isolated", "cargo-shared", "mitts", "mbx"],
   tests: ["subrosa", "cargo-test", "nextest", "kache-nextest"],
   ci: ["subrosa", "cargo-matrix", "rust-cache", "nextest-archive"],

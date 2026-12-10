@@ -167,7 +167,7 @@ test("hero results require the pinned project, signed release, and each qualifie
     trials: 5,
     verified: true,
     reproduce: "benches/README.md#quick-daily-benchmarks",
-    mediansMs: { subrosa: 60, cargo: 5480, sccache: 3900, kache: 3000, mbx: 2000 },
+    mediansMs: { subrosa: 60, cargo: 5480, sccache: 3900, kache: 3000, mbx: 2000, mitts: 70 },
     supporting: { cpuMs: 47, memoryMiB: 3.2, firstEditMs: 1610 },
   };
   expect(qualifiedHeroBenchmarks([run], revision)).toEqual([run]);

@@ -11,7 +11,7 @@ import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 ### 新工作树 [#hero-worktrees]
 
-**ripgrep 15.2.0**。在第一个工作树中构建，再在目标目录为空的第二个工作树中构建同一版本并计时。用第一个工作树为每种配置预热可复用的存储。比较 Subrosa、原版 Cargo、Cargo + sccache、Cargo + Kache、Cargo + mbx。计入将复用产物写到工作树的开销，另测首次修改后的构建。在 Windows 上明确记录 [Kache 的可执行文件缓存设置](https://ninja.kunobi.com/docs/kache/getting-started/quick-start)。已有的多次试验可用 `cargo xtask lab worktree --runs 5` 复现，单组试验见[日常工作流的测试方法](#daily-workflows)。
+**ripgrep 15.2.0**。在第一个工作树中构建，再在目标目录为空的第二个工作树中构建同一版本并计时。用第一个工作树为每种配置预热可复用的存储。比较 Subrosa、原版 Cargo、Cargo + sccache、Cargo + Kache、Cargo + mbx、Mitts。计入将复用产物写到工作树的开销，另测首次修改后的构建。在 Windows 上明确记录 [Kache 的可执行文件缓存设置](https://ninja.kunobi.com/docs/kache/getting-started/quick-start)。已有的多次试验可用 `cargo xtask lab worktree --runs 5` 复现，单组试验见[日常工作流的测试方法](#daily-workflows)。
 
 ### 并行构建 [#hero-parallel]
 

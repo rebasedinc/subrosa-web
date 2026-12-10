@@ -11,7 +11,7 @@ Each comparison uses one host, pinned project sources and toolchains, and the sa
 
 ### New worktree [#hero-worktrees]
 
-**ripgrep 15.2.0**. Build one checkout, then time the same revision in a second worktree with an empty target directory. Warm eligible storage for each configuration using the first checkout. Compare Subrosa with stock Cargo, Cargo + sccache, Cargo + Kache, and Cargo + mbx. Include the cost of materializing reusable outputs. Record [Kache’s executable caching setting](https://ninja.kunobi.com/docs/kache/getting-started/quick-start) explicitly on Windows. Run a first-edit control separately. The retained measurements can be reproduced with `cargo xtask lab worktree --runs 5`; use the [daily workflow method](#daily-workflows) for single-pair results.
+**ripgrep 15.2.0**. Build one checkout, then time the same revision in a second worktree with an empty target directory. Warm eligible storage for each configuration using the first checkout. Compare Subrosa with stock Cargo, Cargo + sccache, Cargo + Kache, Cargo + mbx, and Mitts. Include the cost of materializing reusable outputs. Record [Kache’s executable caching setting](https://ninja.kunobi.com/docs/kache/getting-started/quick-start) explicitly on Windows. Run a first-edit control separately. The retained measurements can be reproduced with `cargo xtask lab worktree --runs 5`; use the [daily workflow method](#daily-workflows) for single-pair results.
 
 ### Parallel builds [#hero-parallel]
 
