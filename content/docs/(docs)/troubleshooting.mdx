@@ -22,9 +22,9 @@ If the code is not here, look it up in the [diagnostic codes](/docs/reference/co
 
 ## Report a problem [#report-a-problem]
 
-Include the project revision, operating system, output of `sr --version`, and the command you ran. Describe the expected result and what happened. For a failure, include the `SR` code. For a slowdown, include both timings and whether the checkout was cold, warm, or freshly edited.
+Run `sr report <code>` with the `SR` code of the failure. It prints a report and a link. The report holds the version and the revision of `sr`, the target, the OS and its version, the CPUs, the memory, and the code. It holds no path, argument, name, or value of your project. Nothing leaves the machine until you open the link, which fills in the problem form on GitHub.
 
-Beta testers with repository access can use the [GitHub problem report](https://github.com/rebasedinc/subrosa/issues/new?template=problem.yml).
+Add the command that you ran, the result that you expected, and the result that you got. For a slowdown, add both timings and the state of the checkout: cold, warm, or edited.
 
 ## An unchanged crate recompiles on Windows [#windows-rebuild]
 

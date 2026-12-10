@@ -34,4 +34,4 @@ description: Write the Cargo files from the native files, and leave.
 
 `SR3004` names an item that Cargo reads with another meaning. Cargo unifies the features of a dependency over the packages one command selects. subrosa unifies them over each member of the domain.
 
-After a change of `subrosa.lock`, Cargo can refuse `--locked` until one plain `cargo` run completes `Cargo.lock`. `sr export` keeps what that run adds.
+After a dependency update, `sr export` writes a `Cargo.lock` that stock Cargo accepts with `--locked`.

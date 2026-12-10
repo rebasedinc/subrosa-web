@@ -101,23 +101,24 @@ Sharding and GitHub dependency submission require native manifests. A Cargo tria
 
 ### Shards
 
-1. Write the plan.
+1. Write the plan outside the checkout. A file in the checkout changes the inputs of the plan (`SR5036`).
 
    ```sh
-   sr --format json ci --plan --shards 2 > plan.json
+   ci_dir=$(mktemp -d)
+   sr --format json ci --plan --shards 2 > "$ci_dir/plan.json"
    ```
 
 2. Run each shard. Each one writes a record.
 
    ```sh
-   sr ci --partition 1/2 --plan-file plan.json --record record-1.json
-   sr ci --partition 2/2 --plan-file plan.json --record record-2.json
+   sr ci --partition 1/2 --plan-file "$ci_dir/plan.json" --record "$ci_dir/record-1.json"
+   sr ci --partition 2/2 --plan-file "$ci_dir/plan.json" --record "$ci_dir/record-2.json"
    ```
 
 3. Check that the records cover the plan.
 
    ```console
-   $ sr ci verify plan.json record-1.json record-2.json
+   $ sr ci verify "$ci_dir/plan.json" "$ci_dir/record-1.json" "$ci_dir/record-2.json"
    8 of 8 assignments verified
    ```
 
