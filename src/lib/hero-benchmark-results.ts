@@ -47,6 +47,7 @@ const fullRevision = /^[a-f0-9]{40}$/;
 export function qualifiedHeroBenchmarks(
   input: unknown,
   releaseRevision: string,
+  archive = false,
 ): QualifiedBenchmark[] {
   if (!Array.isArray(input)) throw new Error("Hero benchmarks must be an array");
   const seen = new Set<string>();
@@ -71,7 +72,8 @@ export function qualifiedHeroBenchmarks(
       throw new Error(`Invalid hero benchmark ${key}`);
     }
 
-    const tools = benchmarkMatrix[run.workflow as BenchmarkWorkflow];
+    const current = benchmarkMatrix[run.workflow as BenchmarkWorkflow];
+    const tools = archive && Object.keys(run.mediansMs).length === 4 ? current.slice(0, 4) : current;
     if (
       Object.keys(run.mediansMs).length !== tools.length ||
       tools.some((tool) => !Number.isFinite(run.mediansMs[tool]) || run.mediansMs[tool] <= 0)

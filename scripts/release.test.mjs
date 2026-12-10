@@ -171,6 +171,9 @@ test("hero results require the pinned project, signed release, and each qualifie
     supporting: { cpuMs: 47, memoryMiB: 3.2, firstEditMs: 1610 },
   };
   expect(qualifiedHeroBenchmarks([run], revision)).toEqual([run]);
+  const legacy = { ...run, mediansMs: { subrosa: 60, cargo: 5480, sccache: 3900, kache: 3000 } };
+  expect(() => qualifiedHeroBenchmarks([legacy], revision)).toThrow("Expected one positive median");
+  expect(qualifiedHeroBenchmarks([legacy], revision, true)).toEqual([legacy]);
   expect(() => qualifiedHeroBenchmarks([run, run], revision)).toThrow("Invalid hero benchmark");
   expect(() => qualifiedHeroBenchmarks([run], "2".repeat(40))).toThrow("Invalid hero benchmark");
   expect(() => qualifiedHeroBenchmarks([{ ...run, verified: false }], revision)).toThrow(
