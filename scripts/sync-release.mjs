@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { qualifiedHeroBenchmarks } from "../src/lib/hero-benchmark-results.ts";
+import campaign from "../content/benchmark-campaign.json";
+import { benchmarkMatrix, qualifiedHeroBenchmarks } from "../src/lib/hero-benchmark-results.ts";
 import { benchmarkReport, save } from "./release-data.mjs";
 
 const repository = "rebasedinc/subrosa";
@@ -44,6 +45,9 @@ export async function publishedRelease(request = fetch) {
   for (const file of required)
     if (!files.has(file)) throw new Error(`Missing release asset: ${file}`);
 
+  if (assets.length !== required.length)
+    throw new Error(`Expected exactly ${required.length} release assets`);
+
   async function read(url) {
     const response = await get(url);
     if (!response.ok) throw new Error(`${url} returned ${response.status}`);
@@ -73,15 +77,18 @@ export async function publishedRelease(request = fetch) {
   const guides = [...paths]
     .filter((path) => /^docs\/guides\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.md$/.test(path))
     .sort();
-  // The hero results are a release asset: a file in the release commit cannot name the SHA of that commit.
-  const heroAsset = uploaded.find((asset) => asset.name === "hero.json");
-  const [supplemental, hero] = await Promise.all([
-    paths.has("benchmarks/additional/README.md")
-      ? read(`${base}/additional/README.md`).then((result) => result.text())
-      : "",
-    heroAsset ? read(heroAsset.browser_download_url).then((result) => result.json()) : [],
-  ]);
-  const qualified = qualifiedHeroBenchmarks(hero, revision);
+  const supplemental = paths.has("benchmarks/additional/README.md")
+    ? await read(`${base}/additional/README.md`).then((result) => result.text())
+    : "";
+  const measured = qualifiedHeroBenchmarks(
+    campaign.runs.filter((run) => run.subrosaRevision === revision),
+    revision,
+    true,
+  );
+  // Older records can omit a comparison that the release now requires.
+  const qualified = measured.filter(
+    (run) => Object.keys(run.mediansMs).length === benchmarkMatrix[run.workflow].length,
+  );
   for (const { reproduce } of qualified) {
     if (!paths.has(reproduce.split("#")[0]))
       throw new Error(`Missing benchmark instructions: ${reproduce}`);

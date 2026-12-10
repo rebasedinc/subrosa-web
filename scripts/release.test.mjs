@@ -1,4 +1,4 @@
-import { guideBody } from "./sync-guides.mjs";
+import { renderGuide } from "./sync-guides.mjs";
 import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
@@ -143,29 +143,32 @@ const compatibility = [
   "| No result | 1 |",
 ].join("\n");
 
-function requests(latest) {
+function requests(latest, revisionForTag = revision, sourcePaths = paths) {
   const root = "https://api.github.com/repos/rebasedinc/subrosa";
   const responses = new Map([
     [root + "/releases/latest", Response.json(latest)],
-    [root + "/commits/" + tag, Response.json({ sha: revision })],
+    [root + "/commits/" + tag, Response.json({ sha: revisionForTag })],
     [
-      root + "/git/trees/" + revision + "?recursive=1",
-      Response.json({ tree: paths.map((path) => ({ type: "blob", path })), truncated: false }),
+      root + "/git/trees/" + revisionForTag + "?recursive=1",
+      Response.json({
+        tree: sourcePaths.map((path) => ({ type: "blob", path })),
+        truncated: false,
+      }),
     ],
     [
-      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revision}/benchmarks/README.md`,
+      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revisionForTag}/benchmarks/README.md`,
       new Response(markdown),
     ],
     [
-      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revision}/benchmarks/resolution/README.md`,
+      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revisionForTag}/benchmarks/resolution/README.md`,
       new Response(resolution),
     ],
     [
-      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revision}/benchmarks/release/README.md`,
+      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revisionForTag}/benchmarks/release/README.md`,
       new Response(distribution),
     ],
     [
-      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revision}/benchmarks/compatibility/README.md`,
+      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revisionForTag}/benchmarks/compatibility/README.md`,
       new Response(compatibility),
     ],
   ]);
@@ -232,45 +235,56 @@ test("a published release links its own guides and preserves the benchmark revis
   });
 });
 
-// Contract: the importer reads the hero results from the `hero.json` asset of the release, and checks them against the
-// release commit. Defect: a file inside the release commit cannot name that commit, so the old source never qualified.
-test("hero results come from the release asset and must name the release commit", async () => {
-  const url = `https://github.com/rebasedinc/subrosa/releases/download/${tag}/hero.json`;
-  const run = {
-    workflow: "ci",
-    platform: "linux-x64",
-    projectRevision: benchmarkProjectRevisions.ci,
-    subrosaRevision: revision,
-    trials: 1,
-    verified: true,
-    reproduce: "benchmarks/README.md",
-    mediansMs: { subrosa: 1, "cargo-matrix": 2, "rust-cache": 3, "nextest-archive": 4 },
-  };
-  const withHero = (body) => {
-    const release = {
-      ...published,
-      assets: [
-        ...assets,
-        { name: "hero.json", size: 120, state: "uploaded", browser_download_url: url },
-      ],
-    };
-    const base = requests(release);
-    return (request) => (request === url ? Promise.resolve(Response.json(body)) : base(request));
-  };
-  const result = await publishedRelease(withHero([run]));
-  expect(result.benchmarks.hero).toEqual([run]);
+// Qualification uses the measured commit even when the release has only its signed distribution files.
+test("the 21 release assets and exact-commit campaign records qualify independently", async () => {
   await expect(
-    publishedRelease(withHero([{ ...run, subrosaRevision: "6".repeat(40) }])),
-  ).rejects.toThrow("Invalid hero benchmark ci/linux-x64");
+    publishedRelease(
+      requests({
+        ...published,
+        assets: [...assets, { name: "hero.json", size: 120, state: "uploaded" }],
+      }),
+    ),
+  ).rejects.toThrow("Expected exactly 21 release assets");
+  const { default: campaign } = await import("../content/benchmark-campaign.json");
+  const measured = "bef88a072011b0f68437be352de137a26a55a973";
+  const result = await publishedRelease(
+    requests(published, measured, [...paths, "benchmarks/hero/README.md"]),
+  );
+  expect(
+    result.benchmarks.hero.map(({ workflow, platform }) => [workflow, platform]).sort(),
+  ).toEqual(
+    ["linux-x64", "linux-arm64", "macos-arm64", "windows-x64"]
+      .flatMap((platform) => ["parallel", "worktrees"].map((workflow) => [workflow, platform]))
+      .sort(),
+  );
+  expect(result.benchmarks.hero).toEqual(
+    campaign.runs.filter((run) => run.subrosaRevision === measured),
+  );
+  expect((await publishedRelease(requests(published))).benchmarks.hero).toEqual([]);
+  const earlier = campaign.runs.find(
+    (run) => run.workflow === "worktrees" && Object.keys(run.mediansMs).length === 4,
+  );
+  const legacy = await publishedRelease(
+    requests(published, earlier.subrosaRevision, [...paths, "benchmarks/hero/README.md"]),
+  );
+  expect(legacy.benchmarks.hero).toEqual([]);
 });
 
 test("released guides preserve command examples and link to the reviewed source revision", () => {
-  const body = guideBody(
-    "# Migration\n\n[Install](install.md) · [Source](../../Cargo.toml)\n\n```sh\nsr import --check\n```\n",
+  const { body } = renderGuide(
+    "# Migration\n\n[Install](install.md) · [Source](../../Cargo.toml) · [CI](ci.md#try-ci) · [Build](reference/commands.md#sr-build) · [Code](reference/codes.md#sr0003-missing-option-value)\n\n```sh\nsr import --check\n```\n",
     "migrate.md",
     revision,
+    new Set(
+      ["install.md", "migrate.md", "ci.md", "reference/commands.md", "reference/codes.md"].map(
+        (name) => "docs/guides/" + name,
+      ),
+    ),
   );
   expect(body).toContain("](/docs/install)");
+  expect(body).toContain("](/docs/reference/guides/ci#try-ci)");
+  expect(body).toContain("](/docs/reference/commands/sr-build)");
+  expect(body).toContain("](/docs/reference/codes/sr0003)");
   expect(body).toContain(`https://github.com/rebasedinc/subrosa/blob/${revision}/Cargo.toml`);
   expect(body).toContain("```sh\nsr import --check\n```");
 });

@@ -1,0 +1,29 @@
+---
+title: "sr cargo rustc"
+description: "Build as `sr cargo build`, for tools that run `cargo rustc`"
+---
+```text
+sr cargo rustc — Build as `sr cargo build`, for tools that run `cargo rustc`
+
+The command takes no argument for rustc after `--`.
+
+Usage: sr cargo rustc [options]
+
+Options
+      --message-format <format>  Print the build messages of Cargo in a JSON
+                                 form
+      --manifest-path <path>     The `Cargo.toml` of the project to answer for
+      --lib                      Build the library
+      --bins                     Build each binary
+      --examples                 Build each example
+      --bin <name>               Build this binary
+      --example <name>           Build this example
+      --frozen                   `--locked` and `--offline`
+  -q, --quiet                    Accepted, with no effect
+  -v, --verbose                  Accepted, with no effect
+  -h, --help                     Show help
+      --color <when>             auto, always, or never
+      --offline                  Use no network, and name what the store lacks
+
+Everything is experimental in 0.x.
+```

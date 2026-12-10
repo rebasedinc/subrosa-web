@@ -30,18 +30,19 @@ The five-worktree measurement includes two builds, two checks, and one test veri
 
 ### Cold development builds
 
-Each row measures one build with Cargo and one with subrosa.
+Each row measures one build with Cargo and one with subrosa. The Zed run omitted its project flags, so the table excludes it.
 
-| Project    | Cargo / subrosa (ms)  |
-| ---------- | --------------------- |
-| semver     | 453.1 / 249.7         |
-| image      | 10,634.4 / 10,197.8   |
-| serde_json | 1,614.0 / 1,455.2     |
-| ripgrep    | 4,903.9 / 4,712.1     |
-| tokio      | 5,421.4 / 3,173.8     |
-| uv         | 88,366.9 / 86,252.4   |
-| bevy       | 127,933.4 / 122,880.2 |
-| zed        | 489,755.6 / 380,099.5 |
+| Project      | Cargo / subrosa (ms)  |
+| ------------ | --------------------- |
+| semver       | 453.1 / 249.7         |
+| image        | 10,634.4 / 10,197.8   |
+| serde_json   | 1,614.0 / 1,455.2     |
+| ripgrep      | 4,903.9 / 4,712.1     |
+| tokio        | 5,421.4 / 3,173.8     |
+| uv           | 105,520.9 / 109,896.4 |
+| bevy         | 127,933.4 / 122,880.2 |
+| iggy         | 297,626.8 / 313,012.6 |
+| wasmtime-cli | 99,234.3 / 101,675.2  |
 
 Of ten projects, 9 supplied a cold-build pair. subrosa finished over 10% faster on 2 and over 10% slower on 0. The other 7 pairs fell within 10% of Cargo.
 

@@ -2,4 +2,4 @@
 title: "SR5063: a fuzz crate with no input"
 description: "a fuzz crate with no input"
 ---
-`sr test kind:fuzz` replays each input of `corpus/<crate>/` of each fuzz crate. The corpus of the fuzz crate that the message names holds no file, so its replay starts no process. `cargo fuzz init` makes git ignore `corpus/`, so a corpus can be local only. Commit an input to the corpus, or leave the crate out with `!crate:<name>`.
+`sr test kind:fuzz` replays each input of `corpus/<crate>/` of each fuzz crate. The corpus of the fuzz crate that the message names holds no file, so its replay starts no process. `cargo fuzz init` makes git ignore `corpus/`, so a corpus can be local only. Add a representative input to the corpus and commit it. To exclude this crate, pass `!crate:<name>`.

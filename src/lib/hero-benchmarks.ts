@@ -170,10 +170,13 @@ export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPl
       invalid.length < benchmarkMatrix[workflow].length - 1
     );
   });
-  const history =
-    !published &&
-    archived.find(({ run }) => run.workflow === workflow && run.platform === platform);
-  const run = published ?? (history ? history.run : undefined);
+  const history = archived.find(
+    ({ run }) =>
+      run.workflow === workflow &&
+      run.platform === platform &&
+      (!published || run.subrosaRevision === published.subrosaRevision),
+  );
+  const run = published ?? history?.run;
   const excluded = run ? (excludedSetups(run) ?? []) : [];
   const host = platformNames[platform];
   const retained: RetainedPair | undefined =

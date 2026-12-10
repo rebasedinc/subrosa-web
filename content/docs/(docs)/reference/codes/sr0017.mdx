@@ -2,4 +2,4 @@
 title: "SR0017: invalid edit set"
 description: "invalid edit set"
 ---
-The edit set of `--edits` is JSON Lines. Each line is an object with exactly the members `path`, `base`, and `content`. `path` names a file, relative to the root or absolute below it. `base` is `sha256:` and the 64 lowercase hex digits of the bytes that the edit replaces, or `null` for a new file. `content` is the new text of the file, or `null` to remove it. An edit set is UTF-8 text, so it cannot edit a file of other bytes. A set holds at least one edit, and it edits each file once. The message gives the line or the file.
+The edit set of `--edits` is JSON Lines. Each line is an object with exactly the members `path`, `base`, and `content`. `path` names a file, relative to the root or absolute below it. `base` is `sha256:` and the 64 lowercase hex digits of the bytes that the edit replaces, or `null` for a new file. `content` is the new text of the file, or `null` to remove it. An edit set is UTF-8 text, so it cannot edit a file of other bytes. A set holds at least one edit, and it edits each file once. Correct the entry on the reported line. Keep one entry for each file.

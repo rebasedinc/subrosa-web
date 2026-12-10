@@ -2,4 +2,4 @@
 title: "SR5065: work waits for the doc directory"
 description: "work waits for the doc directory"
 ---
-One `sr doc` at a time writes the doc directory of a worktree, `target/doc`. Another `sr doc` of the worktree holds it, so this run waits before it builds. Then it reads the state that the other run wrote, and builds what that state needs. The wait holds no CPU slot. An interrupt stops the wait, and the run writes nothing.
+One `sr doc` at a time writes the doc directory of a worktree, `target/doc`. Another `sr doc` of the worktree holds it, so this run waits before it builds. Then it reads the state that the other run wrote, and builds what that state needs. The wait holds no CPU slot. An interrupt stops the wait, and the run writes nothing. Wait for the current documentation build to finish, or stop the waiting command.

@@ -2,4 +2,4 @@
 title: "SR4014: test edge left out of a cycle"
 description: "test edge left out of a cycle"
 ---
-A warning: the package tests with a member that publishes, and that member needs the package through its normal or build dependencies. Neither could publish before the other, so the published form leaves out the test edge, and the tests of the published package do not build where they need that member. Each other test edge to a member that publishes stays, and that member publishes first.
+A warning: the package tests with a member that publishes, and that member needs the package through its normal or build dependencies. Neither could publish before the other, so the published form leaves out the test edge, and the tests of the published package do not build where they need that member. Each other test edge to a member that publishes stays, and that member publishes first. Move shared test helpers into a package that both packages can use without a dependency cycle.

@@ -2,4 +2,4 @@
 title: "SR3012: the export leaves out a native item"
 description: "the export leaves out a native item"
 ---
-`sr export` writes the Cargo files of a project from its native files. An item of the native files that has no Cargo form stays out of them, and the line names it with what Cargo does: a policy that Cargo does not check, a table that Cargo reads from `.cargo/config.toml`, the `public` and the `cfg` of a dependency, or a `ui` crate. subrosa still reads each one. Nothing goes out with no line.
+`sr export` writes the Cargo files of a project from its native files. An item of the native files that has no Cargo form stays out of them, and the line names it with what Cargo does: a policy that Cargo does not check, a table that Cargo reads from `.cargo/config.toml`, the `public` and the `cfg` of a dependency, or a `ui` crate. subrosa still reads each one. Review each omitted item. Run the corresponding native checks when Cargo cannot enforce the policy.

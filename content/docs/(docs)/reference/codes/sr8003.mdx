@@ -2,4 +2,4 @@
 title: "SR8003: git URL not safe"
 description: "git URL not safe"
 ---
-subrosa fetches a git source only through `https` and `ssh`, and `file` for a path that the user wrote. A plain `http` or `git` URL sends the source with no protection, so subrosa names its `https` form. A URL with a credential would put it in the lock and in each source ID, so give the credential to a credential helper of git. A manifest writes ssh as `ssh://`, not in the form `user@host:path`.
+subrosa fetches a git source only through `https` and `ssh`, and `file` for a path that the user wrote. A plain `http` or `git` URL sends the source with no protection, so subrosa names its `https` form. A URL with a credential would put it in the lock and in each source ID, so give the credential to a credential helper of git. A manifest writes ssh as `ssh://`, not in the form `user@host:path`. Use the reported HTTPS URL or an SSH URL without an embedded secret.

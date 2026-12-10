@@ -1,0 +1,23 @@
+---
+title: "sr cargo locate-project"
+description: "Print the path of the `Cargo.toml` of the project"
+---
+```text
+sr cargo locate-project — Print the path of the `Cargo.toml` of the project
+
+Usage: sr cargo locate-project [options]
+
+Options
+      --workspace                Name the manifest of the workspace root
+      --message-format <format>  The form of the output: json or plain
+      --manifest-path <path>     The `Cargo.toml` of the project to answer for
+      --locked                   Fail when a lock needs a change
+      --frozen                   `--locked` and `--offline`
+  -q, --quiet                    Accepted, with no effect
+  -v, --verbose                  Accepted, with no effect
+  -h, --help                     Show help
+      --color <when>             auto, always, or never
+      --offline                  Use no network, and name what the store lacks
+
+Everything is experimental in 0.x.
+```

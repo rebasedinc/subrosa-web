@@ -2,4 +2,4 @@
 title: "SR1020: a tool configuration above the root"
 description: "a tool configuration above the root"
 ---
-`cargo fmt` reads a `rustfmt.toml` or `.rustfmt.toml` above the root of the project, and `sr fmt` does not. `cargo clippy` reads a `clippy.toml` or `.clippy.toml` there, and `sr check` does not. A project thus formats and lints the same on each machine. The warning names the file.
+`cargo fmt` reads a `rustfmt.toml` or `.rustfmt.toml` above the root of the project, and `sr fmt` does not. `cargo clippy` reads a `clippy.toml` or `.clippy.toml` there, and `sr check` does not. A project thus formats and lints the same on each machine. Copy the settings your project needs into the corresponding configuration file under its root.

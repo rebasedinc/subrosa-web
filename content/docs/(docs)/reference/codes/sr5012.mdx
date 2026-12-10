@@ -2,4 +2,4 @@
 title: "SR5012: an input changed while its action ran"
 description: "an input changed while its action ran"
 ---
-A file that an action read changed while the action ran, or its times cannot show that it did not. subrosa keeps no result of that run, so the next build runs the action again. The build goes on with the outputs of that run. When the file shows a change from another writer than the build, the build then fails with SR5032. Times that only cannot show that the file stayed, such as times in whole seconds just before the run, fail nothing. The message names the file and the crate.
+A file that an action read changed while the action ran, or its times cannot show that it did not. subrosa keeps no result of that run, so the next build runs the action again. The build goes on with the outputs of that run. When the file shows a change from another writer than the build, the build then fails with SR5032. Times that only cannot show that the file stayed, such as times in whole seconds just before the run, fail nothing. Let writes to the named input finish, then rebuild the affected crate.

@@ -1,6 +1,6 @@
 import { useI18n } from "fumadocs-ui/contexts/i18n";
 import release from "../../../content/release.json";
-import { site } from "@/lib/site";
+import { guideHref } from "@/lib/release-guides";
 
 export function ReleaseGuides() {
   const zh = useI18n().locale === "zh";
@@ -13,7 +13,7 @@ export function ReleaseGuides() {
       <ul>
         {(release.guides as string[]).map((path) => (
           <li key={path}>
-            <a href={`${site.repo}/blob/${release.revision}/${path}`} hrefLang="en">
+            <a href={guideHref(path.slice("docs/guides/".length))} hrefLang="en">
               {path.replace("docs/guides/", "")}
             </a>
           </li>

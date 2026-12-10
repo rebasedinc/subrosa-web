@@ -1,0 +1,27 @@
+---
+title: "sr cargo"
+description: "Answer a Cargo command for a tool that runs Cargo"
+---
+```text
+sr cargo — Answer a Cargo command for a tool that runs Cargo
+
+The words after `cargo` are a Cargo command line. A tool that runs `$CARGO` gets
+the same answers when `CARGO` names `sr`. subrosa refuses each command and each
+option of Cargo that it does not answer.
+
+Usage: sr cargo <command> [options]
+
+Commands
+  metadata        Print the project as Cargo metadata of format version 1
+  locate-project  Print the path of the `Cargo.toml` of the project
+  version         Print the Cargo version of the selected toolchain
+  build           Build as `sr build`, with the JSON messages of Cargo
+  rustc           Build as `sr cargo build`, for tools that run `cargo rustc`
+
+Options
+  -h, --help          Show help
+      --color <when>  auto, always, or never
+      --offline       Use no network, and name what the store lacks
+
+Run `sr cargo <command> --help` for details.
+```

@@ -1,4 +1,12 @@
 {
   "title": "Reference",
-  "pages": ["commands", "manifest-keys", "configuration", "environment", "codes", "support"]
+  "pages": [
+    "guides",
+    "commands",
+    "manifest-keys",
+    "configuration",
+    "environment",
+    "codes",
+    "support"
+  ]
 }

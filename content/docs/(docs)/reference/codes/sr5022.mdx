@@ -2,4 +2,4 @@
 title: "SR5022: cleanup left a file"
 description: "cleanup left a file"
 ---
-A sweep of the store, `sr clean`, or the end of `sr import --check` could not remove a file or a directory. For example, a build or a test holds `target/`, or a program on Windows holds the file. The warning names the path. The next sweep or the next `sr clean` tries it again.
+A sweep of the store, `sr clean`, or the end of `sr import --check` could not remove a file or a directory. For example, a build or a test holds `target/`, or a program on Windows holds the file. The warning names the path. Close the process that holds the path. Repeat the cleanup operation.

@@ -25,6 +25,7 @@
     "guides/manifest",
     "guides/async-builds",
     "---Reference---",
+    "(docs)/reference/guides",
     "(docs)/reference/commands",
     "(docs)/reference/manifest-keys",
     "(docs)/reference/codes",

@@ -2,4 +2,4 @@
 title: "SR5060: a coverage tool failed"
 description: "a coverage tool failed"
 ---
-After the runs of a coverage run, `llvm-profdata` merges the counter files of each process, and `llvm-cov` writes each report. The tool named in the message did not start or failed, and the notes give its standard error. The runs keep their outcomes. The tools come from the component `llvm-tools` of the toolchain of the build.
+After the runs of a coverage run, `llvm-profdata` merges the counter files of each process, and `llvm-cov` writes each report. The tool named in the message did not start or failed, and the notes give its standard error. The runs keep their outcomes. The tools come from the component `llvm-tools` of the toolchain of the build. Check the named tool and its input files. Restore the matching `llvm-tools` component if the tool is missing.

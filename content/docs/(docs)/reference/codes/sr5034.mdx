@@ -2,4 +2,4 @@
 title: "SR5034: a plan of `sr ci` has no source"
 description: "a plan of `sr ci` has no source"
 ---
-A plan of `sr ci` binds the commit of `HEAD` and each change of the worktree, so that each shard can check that it runs the same source. A host can check no other source without git. The message gives why git cannot compare the worktree with `HEAD`. Plan and run each shard in a git worktree of the commit to check.
+A plan of `sr ci` binds the commit of `HEAD` and each change of the worktree, so that each shard can check that it runs the same source. A host can check no other source without git. The message gives why git cannot compare the worktree with `HEAD`. Create the plan and run each shard in a Git worktree of the commit to check.

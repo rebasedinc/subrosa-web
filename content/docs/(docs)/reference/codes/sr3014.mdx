@@ -2,4 +2,4 @@
 title: "SR3014: the project has no Cargo form"
 description: "the project has no Cargo form"
 ---
-`sr export` writes nothing when an item of the native files has no Cargo form at all: a package with two library crates, two domains that bind two versions of one compatibility line of a package, or two entries of one dependency of a package that differ. The message names the item, and the help names the change that gives the project a Cargo form.
+`sr export` writes nothing when an item of the native files has no Cargo form at all: a package with two library crates, two domains that bind two versions of one compatibility line of a package, or two entries of one dependency of a package that differ. Apply the change in the diagnostic to the named item. Run `sr export` again.
