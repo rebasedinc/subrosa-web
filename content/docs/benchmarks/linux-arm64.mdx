@@ -14,6 +14,47 @@ The compressed archives for this revision measured 11.32 MiB for gnu and 11.41 M
 
 [Download the raw samples (gzipped JSON Lines)](/benchmark-evidence/2026-12-10/linux-arm64.jsonl.gz)
 
+## December 10 test scheduling
+
+Both Subrosa revisions produced the same named test outcomes. Each cell gives elapsed milliseconds for `d64127b8` first and `888d0934` second. Each tool ran once.
+
+The five-worktree measurement includes two builds, two checks, and one test verification.
+
+| Project | Cases | Reuse (ms)    | Verify (ms)   | Five worktrees (ms) |
+| ------- | ----- | ------------- | ------------- | ------------------- |
+| semver  | 20    | 25.9 / 26.8   | 64.3 / 84.3   | 126.2 / 117.3       |
+| ripgrep | 38    | 37.2 / 38.6   | 407.9 / 459.2 | 266.4 / 294.3       |
+| tokio   | 17    | 37.8 / 34.5   | 77.6 / 91.3   | 236.0 / 169.2       |
+| uv      | 63    | 424.2 / 412.5 | 860.5 / 929.6 | 816.8 / 778.8       |
+| zed     | 19    | 171.9 / 131.9 | 136.1 / 139.9 | 512.7 / 635.3       |
+
+### Cold development builds
+
+Each row measures one build with Cargo and one with Subrosa.
+
+| Project    | Cargo / Subrosa (ms)  |
+| ---------- | --------------------- |
+| semver     | 536.5 / 336.0         |
+| image      | 14,156.2 / 13,489.2   |
+| serde_json | 1,968.6 / 1,830.9     |
+| ripgrep    | 7,381.8 / 6,299.1     |
+| tokio      | 6,961.6 / 4,004.2     |
+| uv         | 121,320.0 / 115,972.7 |
+
+Of ten projects, 6 supplied a cold-build pair. Subrosa finished over 10% faster on 3 and over 10% slower on 0. The other 3 pairs fell within 10% of Cargo.
+
+### Runtime costs
+
+The round-trip budget is 20,000 ns.
+
+| Start (ns) | Yield (ns) | Round trip (ns) | Wake p99 (ns) | Idle polls | Result |
+| ---------- | ---------- | --------------- | ------------- | ---------- | ------ |
+| 64,954     | 410        | 9,770           | 5,792         | 2          | Passed |
+
+This host completed 25 of 29 additional commands. The download includes the status of each command.
+
+[Download the additional samples and command receipts](/benchmark-evidence/2026-12-10/additional-linux-arm64.jsonl.gz)
+
 ## Build and documentation timings
 
 Elapsed times for five concurrent cold ripgrep builds, reuse in a second worktree, a first edit, and a docs rebuild after an edit. Shorter is better.

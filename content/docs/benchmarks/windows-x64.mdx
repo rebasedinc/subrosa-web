@@ -14,6 +14,46 @@ The compressed archive for this revision measured 14.38 MiB. [Release rehearsal]
 
 [Download the raw samples (gzipped JSON Lines)](/benchmark-evidence/2026-12-10/windows-x64.jsonl.gz)
 
+## December 10 test scheduling
+
+Both Subrosa revisions produced the same named test outcomes. Each cell gives elapsed milliseconds for `d64127b8` first and `888d0934` second. Each tool ran once.
+
+The five-worktree measurement includes two builds, two checks, and one test verification.
+
+| Project | Cases | Reuse (ms)  | Verify (ms)   | Five worktrees (ms) |
+| ------- | ----- | ----------- | ------------- | ------------------- |
+| semver  | 20    | 79.2 / 75.7 | 288.8 / 325.5 | 463.6 / 405.8       |
+| tokio   | 17    | 62.8 / 66.1 | 233.8 / 260.6 | 347.1 / 361.1       |
+
+### Cold development builds
+
+Each row measures one build with Cargo and one with Subrosa.
+
+| Project    | Cargo / Subrosa (ms)  |
+| ---------- | --------------------- |
+| semver     | 907.9 / 666.0         |
+| image      | 16,471.4 / 17,783.4   |
+| serde_json | 2,500.6 / 2,319.4     |
+| ripgrep    | 8,530.0 / 9,068.5     |
+| tokio      | 10,252.5 / 5,261.1    |
+| uv         | 105,487.2 / 119,325.8 |
+
+Of ten projects, 6 supplied a cold-build pair. Subrosa finished over 10% faster on 2 and over 10% slower on 1. The other 3 pairs fell within 10% of Cargo.
+
+### Incomplete scheduling comparisons
+
+The earlier archive reused none of the named cases after the harness prepared five worktrees. These projects have no paired timing.
+
+| Project | Reused / named cases |
+| ------- | -------------------- |
+| ripgrep | 0 / 38               |
+| uv      | 0 / 63               |
+| zed     | 0 / 19               |
+
+This host completed 18 of 33 additional commands. The download includes the status of each command.
+
+[Download the additional samples and command receipts](/benchmark-evidence/2026-12-10/additional-windows-x64.jsonl.gz)
+
 ## Build and documentation timings
 
 Elapsed times for five concurrent cold ripgrep builds, reuse in a second worktree, a first edit, and a docs rebuild after an edit. Shorter is better.

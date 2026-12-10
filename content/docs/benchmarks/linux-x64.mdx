@@ -14,6 +14,49 @@ The compressed archives for this revision measured 12.36 MiB for gnu and 12.45 M
 
 [Download the raw samples (gzipped JSON Lines)](/benchmark-evidence/2026-12-10/linux-x64.jsonl.gz)
 
+## December 10 test scheduling
+
+Both Subrosa revisions produced the same named test outcomes. Each cell gives elapsed milliseconds for `d64127b8` first and `888d0934` second. Each tool ran once.
+
+The five-worktree measurement includes two builds, two checks, and one test verification.
+
+| Project | Cases | Reuse (ms)    | Verify (ms)   | Five worktrees (ms) |
+| ------- | ----- | ------------- | ------------- | ------------------- |
+| semver  | 20    | 18.3 / 19.2   | 53.1 / 56.5   | 145.4 / 99.1        |
+| ripgrep | 38    | 22.9 / 24.9   | 341.3 / 361.7 | 233.4 / 240.5       |
+| tokio   | 17    | 24.9 / 25.0   | 50.1 / 59.2   | 216.7 / 188.2       |
+| uv      | 63    | 366.8 / 382.0 | 739.7 / 898.3 | 663.2 / 673.7       |
+| zed     | 19    | 124.2 / 117.3 | 97.3 / 124.4  | 469.7 / 653.6       |
+
+### Cold development builds
+
+Each row measures one build with Cargo and one with Subrosa.
+
+| Project    | Cargo / Subrosa (ms)  |
+| ---------- | --------------------- |
+| semver     | 453.1 / 249.7         |
+| image      | 10,634.4 / 10,197.8   |
+| serde_json | 1,614.0 / 1,455.2     |
+| ripgrep    | 4,903.9 / 4,712.1     |
+| tokio      | 5,421.4 / 3,173.8     |
+| uv         | 88,366.9 / 86,252.4   |
+| bevy       | 127,933.4 / 122,880.2 |
+| zed        | 489,755.6 / 380,099.5 |
+
+Of ten projects, 8 supplied a cold-build pair. Subrosa finished over 10% faster on 3 and over 10% slower on 0. The other 5 pairs fell within 10% of Cargo.
+
+### Runtime costs
+
+The round-trip budget is 20,000 ns.
+
+| Start (ns) | Yield (ns) | Round trip (ns) | Wake p99 (ns) | Idle polls | Result           |
+| ---------- | ---------- | --------------- | ------------- | ---------- | ---------------- |
+| 62,066     | 278        | 20,626          | 26,295        | 2          | Exceeded a bound |
+
+This host completed 29 of 32 additional commands. The download includes the status of each command.
+
+[Download the additional samples and command receipts](/benchmark-evidence/2026-12-10/additional-linux-x64.jsonl.gz)
+
 ## Build and documentation timings
 
 Elapsed times for five concurrent cold ripgrep builds, reuse in a second worktree, a first edit, and a docs rebuild after an edit. Shorter is better.
