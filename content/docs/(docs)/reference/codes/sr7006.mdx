@@ -2,4 +2,4 @@
 title: "SR7006: checksum log check failed"
 description: "checksum log check failed"
 ---
-`registries.<name>.log` selects the checksum log and its verification key. Each package entering a lock needs a signed tree that proves its name, version, and checksum. Subrosa rejects an invalid signature, an invalid inclusion proof, or an entry for another package. Two checkpoints for one registry key must share an append-only history, including during concurrent verification. The command preserves the lockfile when verification fails.
+`registries.<name>.log` selects the checksum log and its verification key. Each package entering a lock needs a signed tree that proves its name, version, and checksum. subrosa rejects an invalid signature, an invalid inclusion proof, or an entry for another package. Two checkpoints for one registry key must share an append-only history, including during concurrent verification. The command preserves the lock when verification fails.

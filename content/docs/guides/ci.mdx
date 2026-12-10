@@ -7,11 +7,11 @@ import { CiExample } from "../../../src/components/site/ci-example";
 
 ## First CI integration [#first-ci-integration]
 
-In a Cargo workspace with a committed `Cargo.lock`, run `sr ci --locked` alongside your existing Cargo job. Keep the Cargo job required during the trial. Subrosa checks and tests every workspace member with the [workspace toolchain](/docs/guides/toolchains).
+In a Cargo workspace with a committed `Cargo.lock`, run `sr ci --locked` alongside your existing Cargo job. Keep the Cargo job required during the trial. subrosa checks and tests every workspace member with the [workspace toolchain](/docs/guides/toolchains).
 
-To verify cached test passes, run `sr ci --locked --verify-reuse`. Subrosa reruns each eligible test in a fresh process and compares the outcomes. A difference fails the job with `SR5076`. [CI command](/docs/reference/commands/sr-ci)
+To verify cached test passes, run `sr ci --locked --verify-reuse`. subrosa reruns each eligible test in a fresh process and compares the outcomes. A difference fails the job with `SR5076`. [CI command](/docs/reference/commands/sr-ci)
 
-In a native Subrosa workspace, run the required checks locally before adding the CI job.
+In a native subrosa workspace, run the required checks locally before adding the CI job.
 
 ```sh
 sr ci
@@ -81,7 +81,7 @@ Keep the store between runs:
 ```console
 $ sr check --since main...
 Selected 1 of 2 units since `main...` (sha1:8ae36fd0a2edd3731d982d71a60cb7bb51892ec6)
-Finished dev in 456ms · 1 compiled, 0 reused
+check        passed    456ms  1 unit compiled
 ```
 
 ### Verify reuse

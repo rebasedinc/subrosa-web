@@ -49,9 +49,9 @@ Import reads `deny.toml` and `.cargo/audit.toml`. Review each reported rule and 
 
    ```console
    $ sr check
-   Finished dev in 160ms · 1 compiled, 2 reused
+   check        passed    160ms  1 unit compiled · 2 units reused
    $ sr test
-   Finished test in 10.56s · 69 compiled, 3 reused · 38 tests passed
+   test         passed   10.56s  69 units compiled · 3 units reused · 38 tests passed
    ```
 
 3. Compare the test names and outcomes with those of the Cargo worktree. Review the changes in Git before you commit.

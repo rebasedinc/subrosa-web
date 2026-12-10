@@ -32,6 +32,6 @@ description: Write the Cargo files from the native files, and leave.
 - `[domains]`. Cargo resolves a workspace once, with one lock.
 - Settings that Cargo reads from `.cargo/config.toml`: `[env]`, `[target]`, `[registries]`, and `[vendor]`.
 
-`SR3004` names an item that Cargo reads with another meaning. Cargo unifies the features of a dependency over the packages one command selects. Subrosa unifies them over each member of the domain.
+`SR3004` names an item that Cargo reads with another meaning. Cargo unifies the features of a dependency over the packages one command selects. subrosa unifies them over each member of the domain.
 
 After a change of `subrosa.lock`, Cargo can refuse `--locked` until one plain `cargo` run completes `Cargo.lock`. `sr export` keeps what that run adds.

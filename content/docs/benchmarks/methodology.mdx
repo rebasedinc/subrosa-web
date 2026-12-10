@@ -1,6 +1,6 @@
 ---
 title: Methodology
-description: Reproduce the Subrosa vs Cargo benchmarks and read the results.
+description: Reproduce the subrosa vs Cargo benchmarks and read the results.
 ---
 
 import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
@@ -15,31 +15,31 @@ Elapsed time shares a zero-based axis across setups. Each resource row has its o
 
 ### December 10, 2026 measurements [#december-10]
 
-Each setup ran once on macOS Arm64, Linux x64, Linux Arm64, and Windows x64. The runs used Subrosa `bef88a0`, Mitts 0.5.10, and mbx 1.32.0. On all four hosts, the shared Cargo target failed the output check for concurrent Tokio builds. The ranking excludes its time.
+Each setup ran once on macOS Arm64, Linux x64, Linux Arm64, and Windows x64. The runs used subrosa `bef88a0`, Mitts 0.5.10, and mbx 1.32.0. On all four hosts, the shared Cargo target failed the output check for concurrent Tokio builds. The ranking excludes its time.
 
-Compare tools within the same workflow and host. The daily tables and the repeated trials use different Subrosa revisions. The `archivedCampaign` records include every timing and output check. [Download the benchmark data](/benchmark-data.json)
+Compare tools within the same workflow and host. The daily tables and the repeated trials use different subrosa revisions. The `archivedCampaign` records include every timing and output check. [Download the benchmark data](/benchmark-data.json)
 
 ### New worktree [#hero-worktrees]
 
-**ripgrep 15.2.0**. Build one checkout, then time the same revision in a second worktree with an empty target directory. Warm eligible storage for each configuration using the first checkout. Compare Subrosa with stock Cargo, Cargo + sccache, Cargo + Kache, Cargo + mbx, and Mitts. Include the cost of materializing reusable outputs. Record [Kache’s executable caching setting](https://ninja.kunobi.com/docs/kache/getting-started/quick-start) explicitly on Windows. Run a first-edit control separately. To reproduce the December 10 run, check out `bef88a0` and run `cargo xtask lab hero worktrees`. [Earlier repeated trials](#worktree-reuse-and-first-edits)
+**ripgrep 15.2.0**. Build one checkout, then time the same revision in a second worktree with an empty target directory. Warm eligible storage for each configuration using the first checkout. Compare subrosa with stock Cargo, Cargo + sccache, Cargo + Kache, Cargo + mbx, and Mitts. Include the cost of materializing reusable outputs. Record [Kache’s executable caching setting](https://ninja.kunobi.com/docs/kache/getting-started/quick-start) explicitly on Windows. Run a first-edit control separately. To reproduce the December 10 run, check out `bef88a0` and run `cargo xtask lab hero worktrees`. [Earlier repeated trials](#worktree-reuse-and-first-edits)
 
 ### Parallel builds [#hero-parallel]
 
-**Tokio 1.53.1**. Apply five distinct source edits to five worktrees from the same revision. Start all five builds together and verify the output for each edit. Compare Subrosa with Cargo using separate targets, Cargo using a shared target, Mitts, and Cargo + mbx. Tune global scheduling within the same CPU and memory budget. Record makespan, aggregate CPU time, peak memory, and allocated disk. At `bef88a0`, run `cargo xtask lab hero parallel` to reproduce the Tokio comparison. [Earlier ripgrep workload](#five-concurrent-builds)
+**Tokio 1.53.1**. Apply five distinct source edits to five worktrees from the same revision. Start all five builds together and verify the output for each edit. Compare subrosa with Cargo using separate targets, Cargo using a shared target, Mitts, and Cargo + mbx. Tune global scheduling within the same CPU and memory budget. Record makespan, aggregate CPU time, peak memory, and allocated disk. At `bef88a0`, run `cargo xtask lab hero parallel` to reproduce the Tokio comparison. [Earlier ripgrep workload](#five-concurrent-builds)
 
 ### Test reuse [#hero-tests]
 
-**rustls 0.23.48**. Pin the crypto provider and an equivalent test inventory across Subrosa, Cargo test, Nextest, and Cargo + Kache + Nextest. Run the suite, make a representative edit, then time validation. Record fresh executions, reused passes, and compiler invocations. Independently execute the selected inventory fresh and compare its outcomes. Deliberately change a test input and check that its earlier pass is invalidated. Measure forced fresh execution separately and report doctest coverage explicitly.
+**rustls 0.23.48**. Pin the crypto provider and an equivalent test inventory across subrosa, Cargo test, Nextest, and Cargo + Kache + Nextest. Run the suite, make a representative edit, then time validation. Record fresh executions, reused passes, and compiler invocations. Independently execute the selected inventory fresh and compare its outcomes. Deliberately change a test input and check that its earlier pass is invalidated. Measure forced fresh execution separately and report doctest coverage explicitly.
 
 ### CI [#hero-ci]
 
-**Bevy 0.19.1** (`b56fc29d`). Check and test all 89 workspace packages on two fresh runners per platform. The pinned Cargo metadata declares 539 targets. Use the same dependency lock, Rust 1.100.1 and profiles on every setup. The benchmark disables debug information and incremental compilation. Compare Subrosa bundles and verified assignments with a Cargo matrix, a Cargo matrix with Rust Cache, and [one Nextest archive distributed across shards](https://www.nexte.st/docs/ci-features/archiving/). Record total runner-minutes including setup, artifact transfer, and verification. Publish end-to-end latency and transferred bytes alongside runner-minutes. The cached setups seed their caches before timing. Report that cost separately. Include reused passes in the verified assignments.
+**Bevy 0.19.1** (`b56fc29d`). Check and test all 89 workspace packages on two fresh runners per platform. The pinned Cargo metadata declares 539 targets. Use the same dependency lock, Rust 1.100.1 and profiles on every setup. The benchmark disables debug information and incremental compilation. Compare subrosa bundles and verified assignments with a Cargo matrix, a Cargo matrix with Rust Cache, and [one Nextest archive distributed across shards](https://www.nexte.st/docs/ci-features/archiving/). Record total runner-minutes including setup, artifact transfer, and verification. Publish end-to-end latency and transferred bytes alongside runner-minutes. The cached setups seed their caches before timing. Report that cost separately. Include reused passes in the verified assignments.
 
 ### Cargo fit on Bun [#hero-bun]
 
-The contributor trial used Bun `b3072c3a`, Subrosa `040d1a6f` and Bun’s `nightly-2026-11-14` Rust compiler on Apple Silicon. It exercised the HPACK codec in the original Cargo checkout, with no import. Each dot on the card represents one named test. Source revisions, binary hashes, case names and outcomes for every phase are in the `bunWorkspace` object. [Download the report](/benchmark-data.json) · [Original Cargo and Subrosa test events (gzipped JSON)](/benchmark-evidence/bun-contributor.json.gz)
+The contributor trial used Bun `b3072c3a`, subrosa `040d1a6f` and Bun’s `nightly-2026-11-14` Rust compiler on Apple Silicon. It exercised the HPACK codec in the original Cargo checkout, with no import. Each dot on the card represents one named test. Source revisions, binary hashes, case names and outcomes for every phase are in the `bunWorkspace` object. [Download the report](/benchmark-data.json) · [Original Cargo and subrosa test events (gzipped JSON)](/benchmark-evidence/bun-contributor.json.gz)
 
-Start with a disposable checkout of the pinned Bun revision. Prepare `vendor/lolhtml` and `vendor/rust-argon2` using the revisions and patches in Bun’s `scripts/build/deps`. Run the following from the workspace root with a new Subrosa store. The targeted codec suite builds independently of WebKit.
+Start with a disposable checkout of the pinned Bun revision. Prepare `vendor/lolhtml` and `vendor/rust-argon2` using the revisions and patches in Bun’s `scripts/build/deps`. Run the following from the workspace root with a new subrosa store. The targeted codec suite builds independently of WebKit.
 
 ```sh
 cargo +nightly-2026-11-14 test --locked -p bun_hpack --test codec
@@ -55,16 +55,16 @@ sr_bun --verify-reuse
 | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | Repeat the original run                                                                                         | All 57 passes reused. Forced verification executed all 57 and found zero differences.         |
 | Change `CHUNK_LEN` from 512 to 256 in `src/histogram/lib.rs`                                                    | All 57 HPACK passes and all 15 build units reused. Restore the constant before the next edit. |
-| In `src/hpack/tests/codec.rs`, change the expected `3fa901` to `3fa902` in `encoder::size_update_after_a_raise` | Subrosa executed 57 cases. Both it and Cargo reported this one failure.                       |
+| In `src/hpack/tests/codec.rs`, change the expected `3fa901` to `3fa902` in `encoder::size_update_after_a_raise` | subrosa executed 57 cases. Both it and Cargo reported this one failure.                       |
 | Run `sr_bun --failed`, restore the byte, then run `sr_bun --failed` again                                       | The same case failed and then passed. Each invocation executed one case and filtered out 56.  |
 
-The December 7 migration trial used Subrosa `56c2617f` on the same Bun revision. Original Cargo, imported Subrosa and exported Cargo each passed the same 57 codec tests. Both Cargo workspaces had 145 members, the same 326 resolved nodes and byte-identical lockfiles. Bun’s own build produced both runtime executables. Each passed 116 cases and skipped 18 across the cookie, escapeHTML and concat suites. These runtime checks compare JavaScript outcomes. The contributor trial counts Rust test executions and reused passes. [Original run, commands and named outcomes (gzipped JSON)](/benchmark-evidence/bun-comparison.json.gz)
+The December 7 migration trial used subrosa `56c2617f` on the same Bun revision. Original Cargo, imported subrosa and exported Cargo each passed the same 57 codec tests. Both Cargo workspaces had 145 members, the same 326 resolved nodes and byte-identical lockfiles. Bun’s own build produced both runtime executables. Each passed 116 cases and skipped 18 across the cookie, escapeHTML and concat suites. These runtime checks compare JavaScript outcomes. The contributor trial counts Rust test executions and reused passes. [Original run, commands and named outcomes (gzipped JSON)](/benchmark-evidence/bun-comparison.json.gz)
 
 Export changed 1,022 path requirements across 131 packages. The migration diagnostics identified every change. For example, the requirement from `bun_runtime` to `bun_histogram` went from `*` to `^0.0.0`. Bumping that member to `0.0.1` requires updating the exported requirement. [All 1,022 changes (gzipped JSON Lines)](/benchmark-evidence/bun-requirements.jsonl.gz)
 
 ## Reproduce a daily workflow [#daily-workflows]
 
-Use the [host measurements](/docs/benchmarks#exact-measurements) and [chart data](/benchmark-data.json) to match the measured revision, operating system, CPU allocation, workload, and comparison tool. Use the corresponding Subrosa source and match the benchmark conditions. Use Git Bash on Windows. Run workflows in sequence on each host.
+Use the [host measurements](/docs/benchmarks#exact-measurements) and [chart data](/benchmark-data.json) to match the measured revision, operating system, CPU allocation, workload, and comparison tool. Use the corresponding subrosa source and match the benchmark conditions. Use Git Bash on Windows. Run workflows in sequence on each host.
 
 ```sh
 cargo xtask lab quick --list
@@ -73,21 +73,21 @@ cargo xtask lab quick doc
 cargo xtask lab quick agents
 ```
 
-To reproduce one row, run its workflow and keep the command output and raw records. One pair runs the same workload once per tool on one host. The overview divides Cargo elapsed time by Subrosa elapsed time for the second-worktree ratio. Its CPU savings use the five separate Cargo targets as the baseline.
+To reproduce one row, run its workflow and keep the command output and raw records. One pair runs the same workload once per tool on one host. The overview divides Cargo elapsed time by subrosa elapsed time for the second-worktree ratio. Its CPU savings use the five separate Cargo targets as the baseline.
 
 The sections below also describe the earlier paired report, with its own revisions and sample counts.
 
 ## Five concurrent builds
 
-Run the benchmark harness from the Subrosa checkout at the revision listed for the host. Use <a href={currentBenchmarkRun.workflowResults}>the upstream report</a> and the raw sample links to match the toolchain and fixture revisions.
+Run the benchmark harness from the subrosa checkout at the revision listed for the host. Use <a href={currentBenchmarkRun.workflowResults}>the upstream report</a> and the raw sample links to match the toolchain and fixture revisions.
 
 ```sh
 cargo xtask lab agents --runs 3 --clients 5 ripgrep
 ```
 
-This runs five cold ripgrep builds per tool, with a separate checkout and target directory for each Cargo client and a shared store for Subrosa. Elapsed time stops when all five clients finish. The one-pair host spot checks used `cargo xtask lab quick agents`.
+This runs five cold ripgrep builds per tool, with a separate checkout and target directory for each Cargo client and a shared store for subrosa. Elapsed time stops when all five clients finish. The one-pair host spot checks used `cargo xtask lab quick agents`.
 
-Every pair runs the same workload once with each tool on the same host. The table shows each tool's median wall time in seconds. The earlier report uses the median of the paired Cargo/Subrosa wall-time ratios for each host. Where a host records several pairs, its page shows the observed ratio range. A single pair gives one observed ratio. Host configurations differ.
+Every pair runs the same workload once with each tool on the same host. The table shows each tool's median wall time in seconds. The earlier report uses the median of the paired Cargo/subrosa wall-time ratios for each host. Where a host records several pairs, its page shows the observed ratio range. A single pair gives one observed ratio. Host configurations differ.
 
 ## Worktree reuse and first edits
 
@@ -95,27 +95,27 @@ Every pair runs the same workload once with each tool on the same host. The tabl
 cargo xtask lab worktree --runs 5
 ```
 
-The worktree suite builds an initial revision and measures subsequent workflows. The second-worktree build uses the same revision, which can reuse the Subrosa outputs. The first-edit workload changes a source file in a new worktree. Each host page links the exact command and revision for its samples.
+The worktree suite builds an initial revision and measures subsequent workflows. The second-worktree build uses the same revision, which can reuse the subrosa outputs. The first-edit workload changes a source file in a new worktree. Each host page links the exact command and revision for its samples.
 
 ## Documentation rebuilds
 
-After warming the docs, the harness edits the project and measures the rebuild. {currentBenchmarkRun.notes.docsSetup} See <a href={currentBenchmarkRun.docsRebuildMethod}>the workload setup and raw records</a> for flags and host-specific Subrosa revisions.
+After warming the docs, the harness edits the project and measures the rebuild. {currentBenchmarkRun.notes.docsSetup} See <a href={currentBenchmarkRun.docsRebuildMethod}>the workload setup and raw records</a> for flags and host-specific subrosa revisions.
 
 ## Executable sizes
 
-The Subrosa executable was built on {currentBenchmarkRun.subrosaSizeBuild.host} from revision <code>{currentBenchmarkRun.subrosaSizeBuild.revision.slice(0, 12)}</code>.
+The subrosa executable was built on {currentBenchmarkRun.subrosaSizeBuild.host} from revision <code>{currentBenchmarkRun.subrosaSizeBuild.revision.slice(0, 12)}</code>.
 
 <pre>
   <code>{currentBenchmarkRun.subrosaSizeBuild.command}</code>
 </pre>
 
-Subrosa executable SHA-256
+subrosa executable SHA-256
 
 <pre>
   <code>{currentBenchmarkRun.subrosaSizeBuild.sha256}</code>
 </pre>
 
-Sizes use the executable's on-disk byte count and 1 MiB = 1,048,576 bytes. Combined sizes sum the Cargo executable and the named plugins. The current distribution table lists compressed Subrosa archive sizes separately from on-disk executables.
+Sizes use the executable's on-disk byte count and 1 MiB = 1,048,576 bytes. Combined sizes sum the Cargo executable and the named plugins. The current distribution table lists compressed subrosa archive sizes separately from on-disk executables.
 
 ## Evidence and reporting
 

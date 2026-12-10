@@ -1,6 +1,6 @@
 ---
 title: macOS (Apple Silicon)
-description: Compare Subrosa and Cargo for concurrent builds, worktree reuse, and docs rebuilds on Arm64 macOS.
+description: Compare subrosa and Cargo for concurrent builds, worktree reuse, and docs rebuilds on Arm64 macOS.
 ---
 
 import { HostResults } from "../../../src/components/benchmarks/results";
@@ -8,7 +8,7 @@ import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 ## December 10 daily measurements
 
-At revision `888d0934`, an unchanged ripgrep build took 170.7 ms with Cargo and 13.5 ms with Subrosa. Each tool ran once. [Compare time, CPU, memory, and disk use for all twelve workflows](/docs/benchmarks#exact-measurements).
+At revision `888d0934`, an unchanged ripgrep build took 170.7 ms with Cargo and 13.5 ms with subrosa. Each tool ran once. [Compare time, CPU, memory, and disk use for all twelve workflows](/docs/benchmarks#exact-measurements).
 
 The compressed archive for this revision measured 10.84 MiB. [Release rehearsal](https://github.com/rebasedinc/subrosa/actions/runs/48537120181)
 
@@ -18,7 +18,7 @@ The compressed archive for this revision measured 10.84 MiB. [Release rehearsal]
 
 Cold builds use each project’s pinned Rust compiler. Wasmtime’s native build selects `wasmtime-cli`. The full workspace also contains a WebAssembly-only adapter.
 
-Cargo and Subrosa both built the native Wasmtime CLI. A separate local gate ran at the same time, so this result verifies build completion only.
+Cargo and subrosa both built the native Wasmtime CLI. A separate local gate ran at the same time, so this result verifies build completion only.
 
 [Download command receipts and measurements](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
 

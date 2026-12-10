@@ -1,6 +1,6 @@
 ---
 title: Linux x64
-description: Compare Subrosa and Cargo for concurrent builds, worktree reuse, and docs rebuilds on x64 Linux.
+description: Compare subrosa and Cargo for concurrent builds, worktree reuse, and docs rebuilds on x64 Linux.
 ---
 
 import { HostResults } from "../../../src/components/benchmarks/results";
@@ -8,7 +8,7 @@ import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 ## December 10 daily measurements
 
-At revision `888d0934`, an unchanged ripgrep build took 59.5 ms with Cargo and 7.9 ms with Subrosa. Each tool ran once. [Compare time, CPU, memory, and disk use for all twelve workflows](/docs/benchmarks#exact-measurements).
+At revision `888d0934`, an unchanged ripgrep build took 59.5 ms with Cargo and 7.9 ms with subrosa. Each tool ran once. [Compare time, CPU, memory, and disk use for all twelve workflows](/docs/benchmarks#exact-measurements).
 
 The compressed archives for this revision measured 12.36 MiB for gnu and 12.45 MiB for musl. [Release rehearsal](https://github.com/rebasedinc/subrosa/actions/runs/48537120181)
 
@@ -16,7 +16,7 @@ The compressed archives for this revision measured 12.36 MiB for gnu and 12.45 M
 
 ## December 10 test scheduling
 
-Both Subrosa revisions produced the same named test outcomes. Each cell gives elapsed milliseconds for `d64127b8` first and `888d0934` second. Each tool ran once.
+Both subrosa revisions produced the same named test outcomes. Each cell gives elapsed milliseconds for `d64127b8` first and `888d0934` second. Each tool ran once.
 
 The five-worktree measurement includes two builds, two checks, and one test verification.
 
@@ -30,9 +30,9 @@ The five-worktree measurement includes two builds, two checks, and one test veri
 
 ### Cold development builds
 
-Each row measures one build with Cargo and one with Subrosa.
+Each row measures one build with Cargo and one with subrosa.
 
-| Project    | Cargo / Subrosa (ms)  |
+| Project    | Cargo / subrosa (ms)  |
 | ---------- | --------------------- |
 | semver     | 453.1 / 249.7         |
 | image      | 10,634.4 / 10,197.8   |
@@ -43,7 +43,7 @@ Each row measures one build with Cargo and one with Subrosa.
 | bevy       | 127,933.4 / 122,880.2 |
 | zed        | 489,755.6 / 380,099.5 |
 
-Of ten projects, 8 supplied a cold-build pair. Subrosa finished over 10% faster on 3 and over 10% slower on 0. The other 5 pairs fell within 10% of Cargo.
+Of ten projects, 9 supplied a cold-build pair. subrosa finished over 10% faster on 2 and over 10% slower on 0. The other 7 pairs fell within 10% of Cargo.
 
 ### Runtime costs
 
@@ -61,7 +61,7 @@ This host completed 29 of 32 additional commands. The download includes the stat
 
 Cold builds use each project’s pinned Rust compiler. Wasmtime’s native build selects `wasmtime-cli`. The full workspace also contains a WebAssembly-only adapter.
 
-Runtime wake latency at the 99th percentile was 7,982 ns. The limit was 20,000 ns.
+Runtime wake latency at the 99th percentile was 7,982 ns. The limit was 50,000 ns.
 
 | Project  | Workload     | Comparison | Comparison (ms) | `888d0934` (ms) |
 | -------- | ------------ | ---------- | --------------- | --------------- |

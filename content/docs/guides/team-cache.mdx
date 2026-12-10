@@ -83,6 +83,6 @@ The `build` record counts compiled and reused units. The `remote-cache` record r
 
 A developer build falls back locally during an outage. The action requires the remote by default. Set `SUBROSA_REMOTE_REQUIRED=true` to require it or `SUBROSA_REMOTE_REQUIRED=false` to allow fallback. To independently rebuild every hit on a protected producer, set `SUBROSA_VERIFY_SAMPLE=1/1` and compare the output trees.
 
-In one macOS Arm64 run, a cold Cargo release build of `regex-syntax` 0.8.12 took 2.028 s. The protected build took 2.585 s, plus 55 ms to sign and publish. A fresh Subrosa store restored the library in 504 ms with zero compiler starts. That was about 4× faster than the cold Cargo build. The next build took 11.7 ms and made zero S3 requests.
+In one macOS Arm64 run, a cold Cargo release build of `regex-syntax` 0.8.12 took 2.028 s. The protected build took 2.585 s, plus 55 ms to sign and publish. A fresh subrosa store restored the library in 504 ms with zero compiler starts. That was about 4× faster than the cold Cargo build. The next build took 11.7 ms and made zero S3 requests.
 
 The bucket ran on loopback. Measure elapsed time and transferred bytes on your team's network.

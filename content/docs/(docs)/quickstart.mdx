@@ -1,9 +1,9 @@
 ---
 title: Quickstart
-description: Try Subrosa in your existing Cargo workspace without migrating.
+description: Try subrosa in your existing Cargo workspace without migrating.
 ---
 
-## Try Subrosa on your existing project [#try]
+## Try subrosa on your existing project [#try]
 
 [Install `sr`](/install), then open a terminal in your Cargo workspace.
 
@@ -13,7 +13,7 @@ sr build
 sr test
 ```
 
-Your Cargo manifests stay in place, and you can keep using Cargo. Subrosa writes its trial build outputs to a separate directory under `target/.subrosa`. On the first run, Subrosa may download a compiler or dependencies. Build scripts still execute and can have the same side effects as in a Cargo build.
+Your Cargo manifests stay in place, and you can keep using Cargo. subrosa writes its trial build outputs to a separate directory under `target/.subrosa`. On the first run, subrosa may download a compiler or dependencies. Build scripts still execute and can have the same side effects as in a Cargo build.
 
 ## See what was reused [#reuse]
 
@@ -33,7 +33,7 @@ sr import --check
 
 [Review the migration report](/docs/guides/migrate#preview) before writing native manifests or changing CI.
 
-With a committed `Cargo.lock`, you can also try `sr ci --locked` alongside your Cargo job. [Try Subrosa in CI](/docs/guides/ci#first-ci-integration)
+With a committed `Cargo.lock`, you can also try `sr ci --locked` alongside your Cargo job. [Try subrosa in CI](/docs/guides/ci#first-ci-integration)
 
 ## Return to Cargo
 

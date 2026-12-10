@@ -1,5 +1,5 @@
 ---
-title: "SR0019: command that this release does not run"
-description: "command that this release does not run"
+title: "SR0019: command that this build does not run"
+description: "command that this build does not run"
 ---
-The release of subrosa for `riscv64gc-unknown-linux-gnu`, `powerpc64le-unknown-linux-gnu`, and `s390x-unknown-linux-gnu` builds nothing. It runs the tests of a bundle with `sr test --run-bundle`, and checks the shard records with `sr ci verify`. It also gives help, explanations, and completion scripts. It refuses each other command. Write the bundle with `sr test --bundle --target <triple>` on a host of a full release, and run it on a host of the target.
+A run-only build of subrosa for `riscv64gc-unknown-linux-gnu`, `powerpc64le-unknown-linux-gnu`, or `s390x-unknown-linux-gnu` builds nothing. It runs the tests of a bundle with `sr test --run-bundle`, and checks the shard records with `sr ci verify`. It also gives help, explanations, and completion scripts. It refuses each other command. No release includes a run-only build, because no release qualifies these targets yet. Run the command on a host of a full release.

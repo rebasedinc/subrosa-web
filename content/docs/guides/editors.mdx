@@ -1,20 +1,20 @@
 ---
 title: Editors
-description: Connect rust-analyzer to Subrosa, and format on save.
+description: Connect rust-analyzer to subrosa, and format on save.
 ---
 
 ## Choose your workspace mode [#choose-a-setup]
 
-In a Cargo trial, keep rust-analyzer on its usual Cargo configuration. Run Subrosa checks in a terminal or use the Zed task below. After adopting native manifests, VS Code can ask Subrosa for the project model and on-save diagnostics.
+In a Cargo trial, keep rust-analyzer on its usual Cargo configuration. Run subrosa checks in a terminal or use the Zed task below. After adopting native manifests, VS Code can ask subrosa for the project model and on-save diagnostics.
 
 ## Zed tasks [#zed]
 
-Save this as `.zed/tasks.json`, then run **Subrosa check** from the task picker. It works in Cargo trial and native workspaces where the editor’s terminal can find `sr`. The task runs a compiler check. In a Cargo trial, Zed’s usual Cargo-based rust-analyzer still supplies language features.
+Save this as `.zed/tasks.json`, then run **subrosa check** from the task picker. It works in Cargo trial and native workspaces where the editor’s terminal can find `sr`. The task runs a compiler check. In a Cargo trial, Zed’s usual Cargo-based rust-analyzer still supplies language features.
 
 ```json
 [
   {
-    "label": "Subrosa check",
+    "label": "subrosa check",
     "command": "sr",
     "args": ["check"],
     "cwd": "$ZED_WORKTREE_ROOT"
@@ -59,6 +59,6 @@ Pass the path and the signed 32-bit document version as JSON. Write the buffer b
 sr editor check '{"path":"src/main.rs","version":7}' < buffer.rs
 ```
 
-Each output line is one JSON record with the absolute path, the version, and the BLAKE3 digest of the buffer (prefix `b3:`). Show a reply only when all three match the current buffer. A `rustc` record holds a compiler message and its suggestions. Apply the edits of one `suggestions` group together. A range counts bytes from zero and excludes its end. A `diagnostic` record holds a Subrosa diagnostic. The last record, `editor-check`, gives `passed`.
+Each output line is one JSON record with the absolute path, the version, and the BLAKE3 digest of the buffer (prefix `b3:`). Show a reply only when all three match the current buffer. A `rustc` record holds a compiler message and its suggestions. Apply the edits of one `suggestions` group together. A range counts bytes from zero and excludes its end. A `diagnostic` record holds a subrosa diagnostic. The last record, `editor-check`, gives `passed`.
 
 The check runs in a private copy. When it cannot keep the saved workspace intact, it gives `SR5038` and no diagnostic. Write generated sources under `OUT_DIR`. After `SR5038`, save the document and run `sr check`.

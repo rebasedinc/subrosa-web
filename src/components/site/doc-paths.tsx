@@ -6,7 +6,7 @@ const paths = [
   {
     path: "/quickstart",
     icon: FolderCode,
-    en: ["I have a Rust project", "Try Subrosa in a Cargo workspace without migrating."],
+    en: ["I have a Rust project", "Try subrosa in a Cargo workspace without migrating."],
     zh: ["我已有 Rust 项目", "在现有 Cargo 工作区中试用，无需迁移。"],
   },
   {
@@ -24,7 +24,7 @@ const paths = [
   {
     path: "/new-project",
     icon: Plus,
-    en: ["I’m starting a new project", "Create a package with a native Subrosa manifest."],
+    en: ["I’m starting a new project", "Create a package with a native subrosa manifest."],
     zh: ["我要创建新项目", "使用原生 Subrosa 清单创建一个包。"],
   },
 ] as const;

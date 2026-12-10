@@ -1,6 +1,6 @@
 ---
 title: Linux ARM64
-description: Compare Subrosa and Cargo for concurrent builds, worktree reuse, and docs rebuilds on Arm64 Linux.
+description: Compare subrosa and Cargo for concurrent builds, worktree reuse, and docs rebuilds on Arm64 Linux.
 ---
 
 import { HostResults } from "../../../src/components/benchmarks/results";
@@ -8,7 +8,7 @@ import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 ## December 10 daily measurements
 
-At revision `888d0934`, an unchanged ripgrep build took 55.8 ms with Cargo and 7.6 ms with Subrosa. Each tool ran once. [Compare time, CPU, memory, and disk use for all twelve workflows](/docs/benchmarks#exact-measurements).
+At revision `888d0934`, an unchanged ripgrep build took 55.8 ms with Cargo and 7.6 ms with subrosa. Each tool ran once. [Compare time, CPU, memory, and disk use for all twelve workflows](/docs/benchmarks#exact-measurements).
 
 The compressed archives for this revision measured 11.32 MiB for gnu and 11.41 MiB for musl. [Release rehearsal](https://github.com/rebasedinc/subrosa/actions/runs/48537120181)
 
@@ -16,7 +16,7 @@ The compressed archives for this revision measured 11.32 MiB for gnu and 11.41 M
 
 ## December 10 test scheduling
 
-Both Subrosa revisions produced the same named test outcomes. Each cell gives elapsed milliseconds for `d64127b8` first and `888d0934` second. Each tool ran once.
+Both subrosa revisions produced the same named test outcomes. Each cell gives elapsed milliseconds for `d64127b8` first and `888d0934` second. Each tool ran once.
 
 The five-worktree measurement includes two builds, two checks, and one test verification.
 
@@ -30,9 +30,9 @@ The five-worktree measurement includes two builds, two checks, and one test veri
 
 ### Cold development builds
 
-Each row measures one build with Cargo and one with Subrosa.
+Each row measures one build with Cargo and one with subrosa.
 
-| Project    | Cargo / Subrosa (ms)  |
+| Project    | Cargo / subrosa (ms)  |
 | ---------- | --------------------- |
 | semver     | 536.5 / 336.0         |
 | image      | 14,156.2 / 13,489.2   |
@@ -41,7 +41,7 @@ Each row measures one build with Cargo and one with Subrosa.
 | tokio      | 6,961.6 / 4,004.2     |
 | uv         | 121,320.0 / 115,972.7 |
 
-Of ten projects, 6 supplied a cold-build pair. Subrosa finished over 10% faster on 3 and over 10% slower on 0. The other 3 pairs fell within 10% of Cargo.
+Of ten projects, 8 supplied a cold-build pair. subrosa finished over 10% faster on 4 and over 10% slower on 0. The other 4 pairs fell within 10% of Cargo.
 
 ### Runtime costs
 

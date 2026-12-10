@@ -17,7 +17,7 @@ const markdown = unified().use(remarkParse).use(remarkGfm).use(remarkMdx);
 const frontmatterPattern = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
 const headingMarker = /\s*\[#([^\]]+)\]\s*$/;
 const technicalTokens =
-  /\bSR\d{4}\b|\b(?:Cargo|Subrosa|Rust|rustc|ripgrep|semver|Nextest)\b|\d+(?:[.-]\d+)*/g;
+  /\bSR\d{4}\b|\b(?:Cargo|Subrosa|subrosa|Rust|rustc|ripgrep|semver|Nextest)\b|\d+(?:[.-]\d+)*/g;
 
 const instructions = [
   "Translate technical documentation into fluent, concise Simplified Chinese for Rust developers.",

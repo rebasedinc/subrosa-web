@@ -54,7 +54,7 @@ export function guideBody(markdown, name, revision) {
       const url = new URL(node.url, new URL("docs/guides/" + name, source));
       const path = url.pathname.slice(new URL(source).pathname.length);
       const local = pages[path.replace(/^docs\/guides\//, "")];
-      if (local && !url.hash) node.url = "/docs/" + local.replace("(docs)/", "") + url.search;
+      if (local) node.url = "/docs/" + local.replace("(docs)/", "") + url.search + url.hash;
       else if (node.type === "image")
         node.url = url.href.replace(
           source,

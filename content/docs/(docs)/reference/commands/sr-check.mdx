@@ -6,8 +6,9 @@ description: "Check the project"
 sr check — Check the project
 
 In a Cargo checkout with no `subrosa.toml`, the command is a trial. It reads the
-Cargo files as `sr import` does. It writes only below its own output directory.
-With `--locked`, `Cargo.lock` must exist and must not change, as with Cargo.
+Cargo files as `sr import` does. It writes its outputs below its own output
+directory. Build scripts and tests can write other files. With `--locked`,
+`Cargo.lock` must exist and must not change, as with Cargo.
 
 Usage: sr check [options]
 

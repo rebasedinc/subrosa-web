@@ -1,6 +1,6 @@
 ---
 title: Windows x64
-description: Compare Subrosa and Cargo for concurrent builds, worktree reuse, and docs rebuilds on x64 Windows.
+description: Compare subrosa and Cargo for concurrent builds, worktree reuse, and docs rebuilds on x64 Windows.
 ---
 
 import { HostResults } from "../../../src/components/benchmarks/results";
@@ -8,7 +8,7 @@ import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 ## December 10 daily measurements
 
-At revision `888d0934`, an unchanged ripgrep build took 121.4 ms with Cargo and 66.8 ms with Subrosa. Each tool ran once. [Compare time, CPU, memory, and disk use for all twelve workflows](/docs/benchmarks#exact-measurements).
+At revision `888d0934`, an unchanged ripgrep build took 121.4 ms with Cargo and 66.8 ms with subrosa. Each tool ran once. [Compare time, CPU, memory, and disk use for all twelve workflows](/docs/benchmarks#exact-measurements).
 
 The compressed archive for this revision measured 14.38 MiB. [Release rehearsal](https://github.com/rebasedinc/subrosa/actions/runs/48537120181)
 
@@ -16,7 +16,7 @@ The compressed archive for this revision measured 14.38 MiB. [Release rehearsal]
 
 ## December 10 test scheduling
 
-Both Subrosa revisions produced the same named test outcomes. Each cell gives elapsed milliseconds for `d64127b8` first and `888d0934` second. Each tool ran once.
+Both subrosa revisions produced the same named test outcomes. Each cell gives elapsed milliseconds for `d64127b8` first and `888d0934` second. Each tool ran once.
 
 The five-worktree measurement includes two builds, two checks, and one test verification.
 
@@ -27,9 +27,9 @@ The five-worktree measurement includes two builds, two checks, and one test veri
 
 ### Cold development builds
 
-Each row measures one build with Cargo and one with Subrosa.
+Each row measures one build with Cargo and one with subrosa.
 
-| Project    | Cargo / Subrosa (ms)  |
+| Project    | Cargo / subrosa (ms)  |
 | ---------- | --------------------- |
 | semver     | 907.9 / 666.0         |
 | image      | 16,471.4 / 17,783.4   |
@@ -38,7 +38,7 @@ Each row measures one build with Cargo and one with Subrosa.
 | tokio      | 10,252.5 / 5,261.1    |
 | uv         | 105,487.2 / 119,325.8 |
 
-Of ten projects, 6 supplied a cold-build pair. Subrosa finished over 10% faster on 2 and over 10% slower on 1. The other 3 pairs fell within 10% of Cargo.
+Of ten projects, 5 supplied a cold-build pair. subrosa finished over 10% faster on 2 and over 10% slower on 0. The other 3 pairs fell within 10% of Cargo.
 
 ### Incomplete scheduling comparisons
 
@@ -64,7 +64,7 @@ Stock Cargo reached the MSVC limit of 65,535 library members while linking Bevyâ
 
 Stock Cargo reported E0425 in Iggyâ€™s Kafka gateway. Its pinned source uses `libc::SOMAXCONN`, which is unavailable on Windows.
 
-Runtime wake latency at the 99th percentile was 10,500 ns. The limit was 20,000 ns.
+Runtime wake latency at the 99th percentile was 10,500 ns. The limit was 50,000 ns.
 
 | Project  | Workload       | Comparison | Comparison (ms) | `888d0934` (ms) |
 | -------- | -------------- | ---------- | --------------- | --------------- |

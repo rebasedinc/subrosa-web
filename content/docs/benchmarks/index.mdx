@@ -1,6 +1,6 @@
 ---
 title: Benchmarks
-description: Compare Subrosa and Cargo on concurrent builds, worktree reuse, documentation rebuilds, and executable size.
+description: Compare subrosa and Cargo on concurrent builds, worktree reuse, documentation rebuilds, and executable size.
 ---
 
 import {
@@ -47,7 +47,7 @@ The measured corpus falls short of the 95% cold-build win target.
 
 ## Worktree performance
 
-Building the same revision in a second worktree can reuse outputs from Subrosa’s shared store. Cargo uses a separate target in this setup. See [first edits](#first-edit-in-a-new-worktree) for the cost after a source change.
+Building the same revision in a second worktree can reuse outputs from subrosa’s shared store. Cargo uses a separate target in this setup. See [first edits](#first-edit-in-a-new-worktree) for the cost after a source change.
 
 <WorkflowComparison workflow="reuse" />
 
@@ -111,7 +111,7 @@ Compare standalone executables across four platforms. An earlier macOS run also 
 
 ### Five concurrent builds
 
-Five cold ripgrep build requests per tool. Cargo uses separate target directories, and Subrosa shares its store across the five clients.
+Five cold ripgrep build requests per tool. Cargo uses separate target directories, and subrosa shares its store across the five clients.
 
 <TimingChart run={currentBenchmarkRun} workflow="concurrent" />
 
@@ -121,9 +121,9 @@ Each bar shows the median elapsed time for one tool on one host. {currentBenchma
   <WorkflowTable run={currentBenchmarkRun} workflow="concurrent" />
 </ExactResults>
 
-### Subrosa vs Cargo cache
+### subrosa vs Cargo cache
 
-A build of the same revision in a second worktree can reuse Subrosa outputs from the shared store. Cargo builds into a separate target directory in this setup.
+A build of the same revision in a second worktree can reuse subrosa outputs from the shared store. Cargo builds into a separate target directory in this setup.
 
 <TimingChart run={currentBenchmarkRun} workflow="secondWorktree" />
 <ExactResults>
@@ -132,7 +132,7 @@ A build of the same revision in a second worktree can reuse Subrosa outputs from
 
 ### Earlier first-edit trials [#earlier-first-edit]
 
-{currentBenchmarkRun.notes.firstEdit} This workflow changes an input and can require a full compile in Subrosa.
+{currentBenchmarkRun.notes.firstEdit} This workflow changes an input and can require a full compile in subrosa.
 
 <TimingChart run={currentBenchmarkRun} workflow="firstEdit" />
 <ExactResults>

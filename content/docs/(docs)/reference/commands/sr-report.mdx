@@ -5,10 +5,12 @@ description: "Print a report of a problem and the link to file it"
 ```text
 sr report — Print a report of a problem and the link to file it
 
-The report holds the release of `sr`, the OS, its version, the CPUs, the memory,
-and the code that you give. It holds no path, argument, name, or value of your
-project or environment. Nothing leaves the machine until you open the link,
-which fills in the problem form of subrosa on GitHub.
+The report holds the version and the revision of `sr`, the target, the OS and
+its version, the CPUs, the memory and its limit, the glibc version, the state of
+the write rule, the code that you give, and the source location of a panic of
+`sr`. It holds no path, argument, name, or value of your project or environment.
+Nothing leaves the machine until you open the link, which fills in the problem
+form of subrosa on GitHub.
 
 Usage: sr report [options] [code]
 

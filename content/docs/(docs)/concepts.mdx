@@ -1,6 +1,6 @@
 ---
 title: Concepts
-description: How Subrosa shares and reuses build results.
+description: How subrosa shares and reuses build results.
 ---
 
 ## The store
@@ -9,11 +9,11 @@ The store is one directory for the machine. It holds toolchains, sources, and bu
 
 ## Reuse
 
-`sr` reuses an output when it verifies the compiler, the configuration, and the inputs of the action. It reuses a passed test the same way. The status line counts each result: `0 compiled, 72 reused`.
+`sr` reuses an output when it verifies the compiler, the configuration, and the inputs of the action. It reuses a passed test while the inputs that the test observed match. The status line counts each result: `72 units reused`.
 
-A second worktree of the same revision builds from the store. On Linux x64, `ripgrep` in a second worktree took 55 ms with `sr` and 5.922 s with Cargo. These are medians of five paired trials.
+A second worktree of the same revision builds from the store. On Linux Arm64, `ripgrep` in a second worktree took 59 ms with `sr` and 7.859 s with Cargo. These are medians of five paired trials.
 
-Reuse has limits. A build script runs once in each worktree. The first edit of a crate in a new worktree can need a full compile. On the same host, that edit took 1.409 s with `sr` and 0.402 s with Cargo. [Run results](/docs/benchmarks#subrosa-vs-cargo-cache) lists the workloads and sample counts.
+Reuse has limits. A build script runs once in each worktree. The first edit of a crate in a new worktree can need a full compile. On the same host, that edit took 2.031 s with `sr` and 1.175 s with Cargo. [Run results](/docs/benchmarks#subrosa-vs-cargo-cache) lists the workloads and sample counts.
 
 In a workspace with `subrosa.toml`, run `sr why rebuild <crate>` to see why a crate rebuilt.
 
@@ -23,7 +23,7 @@ Several `sr` commands can run at once: an editor check, a build, and an agent's 
 
 ## Trial and import
 
-In a Cargo trial, Subrosa reads your Cargo manifests and lockfile. It writes workspace outputs under the Cargo target directory and stores reusable data in the shared store. Build scripts and tests can also write files. `sr import` writes `subrosa.toml` and `subrosa.lock`. `sr export` writes the Cargo files back.
+In a Cargo trial, subrosa reads your Cargo manifests and lockfile. It writes workspace outputs under the Cargo target directory and stores reusable data in the shared store. Build scripts and tests can also write files. `sr import` writes `subrosa.toml` and `subrosa.lock`. `sr export` writes the Cargo files back.
 
 ## Next
 
