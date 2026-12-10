@@ -3,6 +3,7 @@ import release from "../../content/release.json";
 import {
   benchmarkMatrix,
   benchmarkSupportingMetrics,
+  excludedSetups,
   qualifiedHeroBenchmarks,
   type BenchmarkMetric,
   type BenchmarkPlatform,
@@ -63,9 +64,10 @@ export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPl
     daily?.[4].split(" / ").map((value) => Math.round(Number(value) * 1000)) ?? [];
   const timings: Record<string, number | undefined> = run?.mediansMs ??
     retained?.mediansMs ?? { cargo, subrosa };
+  const invalid = run && excludedSetups(run);
   const rows: HeroBenchmarkRow[] = benchmarkMatrix[workflow]
     .map((key) => {
-      const ms = timings[key];
+      const ms = invalid?.includes(key) ? undefined : timings[key];
       return { key, ms: ms !== undefined && Number.isFinite(ms) && ms > 0 ? ms : undefined };
     })
     .sort((a, b) => (a.ms ?? Infinity) - (b.ms ?? Infinity));
@@ -88,7 +90,7 @@ export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPl
       return value === undefined ? [] : [{ key, value }];
     }),
     comparison:
-      run && fastestBaseline?.ms
+      run && invalid && fastestBaseline?.ms
         ? { baseline: fastestBaseline.key, ratio: fastestBaseline.ms / run.mediansMs.subrosa }
         : undefined,
     github: run ? `${site.repo}/blob/${run.subrosaRevision}/${run.reproduce}` : undefined,

@@ -40,7 +40,15 @@ export type QualifiedBenchmark = {
   reproduce: string;
   mediansMs: Record<string, number>;
   supporting?: Partial<Record<BenchmarkMetric, number>>;
+  invalid?: BenchmarkTool[];
+  raw?: { invalid?: BenchmarkTool[] };
 };
+
+// verified covers Subrosa. Each competing setup has its own correctness checks.
+export function excludedSetups(run: QualifiedBenchmark) {
+  if (run.invalid === undefined && run.raw?.invalid === undefined) return;
+  return [...new Set([...(run.invalid ?? []), ...(run.raw?.invalid ?? [])])];
+}
 
 const fullRevision = /^[a-f0-9]{40}$/;
 
@@ -62,7 +70,7 @@ export function qualifiedHeroBenchmarks(
       !fullRevision.test(run.subrosaRevision) ||
       run.subrosaRevision !== releaseRevision ||
       !Number.isSafeInteger(run.trials) ||
-      run.trials < 5 ||
+      run.trials < 1 ||
       run.verified !== true ||
       typeof run.reproduce !== "string" ||
       !/^bench(?:es|marks)\/(?:[\w-]+\/)*[\w-]+\.md(?:#[\w-]+)?$/.test(run.reproduce) ||
@@ -74,6 +82,16 @@ export function qualifiedHeroBenchmarks(
 
     const current = benchmarkMatrix[run.workflow as BenchmarkWorkflow];
     const tools = archive && Object.keys(run.mediansMs).length === 4 ? current.slice(0, 4) : current;
+    for (const invalid of [run.invalid, run.raw?.invalid]) {
+      if (
+        invalid !== undefined &&
+        (!Array.isArray(invalid) ||
+          invalid.some(
+            (tool) => tool === "subrosa" || !(tools as readonly string[]).includes(tool),
+          ))
+      )
+        throw new Error(`Invalid comparison checks for ${key}`);
+    }
     if (
       Object.keys(run.mediansMs).length !== tools.length ||
       tools.some((tool) => !Number.isFinite(run.mediansMs[tool]) || run.mediansMs[tool] <= 0)

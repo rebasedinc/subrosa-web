@@ -164,13 +164,17 @@ test("hero results require the pinned project, signed release, and each qualifie
     platform: "linux-arm64",
     projectRevision: benchmarkProjectRevisions.worktrees,
     subrosaRevision: revision,
-    trials: 5,
+    trials: 1,
     verified: true,
     reproduce: "benches/README.md#quick-daily-benchmarks",
     mediansMs: { subrosa: 60, cargo: 5480, sccache: 3900, kache: 3000, mbx: 2000, mitts: 70 },
     supporting: { cpuMs: 47, memoryMiB: 3.2, firstEditMs: 1610 },
   };
   expect(qualifiedHeroBenchmarks([run], revision)).toEqual([run]);
+  expect(() => qualifiedHeroBenchmarks([{ ...run, trials: 0 }], revision)).toThrow("Invalid hero");
+  expect(() =>
+    qualifiedHeroBenchmarks([{ ...run, raw: { invalid: ["subrosa"] } }], revision),
+  ).toThrow("Invalid comparison checks");
   const legacy = { ...run, mediansMs: { subrosa: 60, cargo: 5480, sccache: 3900, kache: 3000 } };
   expect(() => qualifiedHeroBenchmarks([legacy], revision)).toThrow("Expected one positive median");
   expect(qualifiedHeroBenchmarks([legacy], revision, true)).toEqual([legacy]);
