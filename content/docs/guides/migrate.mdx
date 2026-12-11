@@ -5,6 +5,17 @@ description: Try, preview, and import a Cargo project.
 
 Run `sr import --check` to preview migration in a private copy of your Cargo workspace. It builds once with the machine store. Your checkout keeps its files.
 
+## Migrate with a coding agent
+
+1. Run `sr skill install --help` in your Cargo repository. If it reports `SR0001`, your executable predates the migration skill.
+2. Run `sr skill install`. Check the reported skill directory and registration in the root `AGENTS.md` or `CLAUDE.md`.
+3. Select `$subrosa-migrate` in Codex. For Claude Code, run `sr skill install --agent claude-code` and select `/subrosa-migrate`.
+4. Ask the agent to “migrate this entire repository from Cargo to Subrosa.” For an inventory first, ask it to “assess this repository before import.”
+
+The agent compares the original Cargo results with the native build and tests. It also checks the exported project with Cargo. [Migration guide for your release](/docs/reference/guides/migrate)
+
+[Watch the ast-grep terminal walkthrough](https://github.com/rebasedinc/subrosa/blob/main/assets/ast-grep-migration.mp4)
+
 ## Try
 
 Start with the [trial build](/docs/quickstart) at the root of your Cargo workspace.
