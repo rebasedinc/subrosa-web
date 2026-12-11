@@ -3,12 +3,12 @@ title: v0.1 benchmark methodology
 description: Reproduce release measurements and interpret resource counters.
 ---
 
-Run the v0.1 release executable on one quiet host. Match the project, compiler, flags, target, profile, and requested work for both tools.
+The candidate and benchmark driver both came from `c2aeb142d5381054eb7516235b3125552165c550`. Use the same revision to reproduce a row. Match the project, compiler, flags, target, profile, and requested work for both tools.
 Each pair timed one run per tool. Differences within 10% of Cargo elapsed time count as ties. Each ten-checkpoint replay counts once in the daily score.
 
 ## Reproduce a daily workflow [#daily-workflows]
 
-Use the release source and its pinned Rust toolchain. Set `SUBROSA_BENCH_SR` to the absolute path of the verified v0.1 executable.
+Use the release source and its pinned Rust toolchain. Set `SUBROSA_BENCH_SR` to the absolute path of the verified v0.1 executable. Run the command for the workload you want from that source checkout.
 
 ```sh
 cargo xtask lab quick build
@@ -19,6 +19,10 @@ cargo xtask lab build --runs 1 --profile dev semver
 
 Wall time measures the wait. CPU time includes child processes. Linux samples resident memory. macOS samples physical footprint. The sampling interval is 25 ms.
 Device writes cover the host device. Other processes and delayed writes can affect that count.
+
+## Read the coverage record
+
+A daily workflow can produce several timing pairs. For example, the ripgrep build workflow includes cold, unchanged, clean, and edited builds. The separate cold suite counts each project once. A timeout gives no pair. Windows therefore has no frozen timing, even where an older report has a Windows result. [Coverage by host](/benchmark-evidence/v0.1/coverage.json)
 
 ## Worktrees [#hero-worktrees]
 

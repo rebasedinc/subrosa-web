@@ -41,15 +41,15 @@ import { run } from "../../../../src/lib/benchmark-runs/2026-12-06";
 
 12 月 6 日的研究使用了在 {run.subrosaSizeBuild.host} 上构建的 Subrosa 可执行文件。
 
-<pre>
-  <code>{run.subrosaSizeBuild.command}</code>
-</pre>
+```sh
+cargo build --locked --profile dist --bin sr
+```
 
 Subrosa 可执行文件的 SHA-256
 
-<pre>
-  <code>{run.subrosaSizeBuild.sha256}</code>
-</pre>
+```text
+c8b8bb22b131df633b26fed94fcadb04c4c8188ca86850a30751387debba280c
+```
 
-<a href={run.docsRebuildMethod}>存档的文档重建方法（英文）</a> ·
+[存档的文档重建方法（英文）](/benchmark-evidence/2026-12-06/docs-rebuild-setup.json) ·
 [当前测试方法](/docs/benchmarks/methodology)

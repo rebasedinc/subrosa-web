@@ -6,6 +6,8 @@ export const site = {
   repo: "https://github.com/rebasedinc/subrosa",
   company: "https://rebasedinc.com",
   securityEmail: "security@rebasedinc.com",
+  /** The version that the docs describe. */
+  version: "0.1.0",
 };
 
 /** Facts the privacy policy, terms, and contact page share. */

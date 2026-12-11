@@ -31,6 +31,7 @@
     "fumadocs-mdx": "^15.6.3",
     "fumadocs-ui": "^16.19.4",
     "lucide-react": "^1.75.0",
+    "mermaid": "12.4.1",
     "motion": "^15.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

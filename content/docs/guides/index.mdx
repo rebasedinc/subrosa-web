@@ -1,30 +1,29 @@
 ---
-title: Guides
-description: Move a project, run it in CI, and work with agents and editors.
+title: Workflow guides
+description: Choose a workflow for a Cargo trial, native project, or CI job.
 ---
 
-## Move
-
-- [Migrate from Cargo](/docs/guides/migrate): try, preview, and import a Cargo project.
-- [Return to Cargo](/docs/guides/export): write the Cargo files and leave.
-- [The native manifest](/docs/guides/manifest): read and edit `subrosa.toml`.
-
-## Work
-
-- Inspect the compiler, pin a release, or reuse a Cranelift build. [Workspace toolchains](/docs/guides/toolchains)
-- [Parallel work](/docs/guides/parallel-work): several worktrees and branches, one store.
-- [Agents](/docs/guides/agents): let an agent run `sr` and read its results.
-- [Editors](/docs/guides/editors): rust-analyzer and format on save.
-
-## Ship
-
-- Choose permitted versions and check the dependencies your targets build. [Dependency policy](/docs/guides/dependency-policy)
-- Restore signed release libraries from protected CI on a fresh machine. [Team build cache](/docs/guides/team-cache)
-
-- [CI](/docs/guides/ci): required checks, the cache, shards, and GitHub Actions.
-- [Container images](/docs/guides/containers): keep the dependency layer after a code edit.
-- [Async rebuilds](/docs/guides/async-builds): shorten rebuilds that async methods cause.
-
 import { ReleaseGuides } from "../../../src/components/site/release-guides";
+
+## Adopt Subrosa in a project [#move]
+
+- [Preview and import a Cargo project](/docs/guides/migrate)
+- [Edit a native manifest](/docs/guides/manifest)
+- [Export and verify a project with Cargo](/docs/guides/export)
+
+## Develop in a workspace [#work]
+
+- [Use multiple worktrees and terminals](/docs/guides/parallel-work)
+- [Connect rust-analyzer and your editor](/docs/guides/editors)
+- [Configure a coding agent](/docs/guides/agents)
+- [Select the Rust toolchain](/docs/guides/toolchains)
+- [Move selected async method bodies into a helper crate](/docs/guides/async-builds)
+
+## Run builds in CI [#ship]
+
+- [Add a CI job and verify reused tests](/docs/guides/ci)
+- [Check dependency policy](/docs/guides/dependency-policy)
+- [Share signed release libraries across Macs](/docs/guides/team-cache)
+- [Cache a container dependency layer](/docs/guides/containers)
 
 <ReleaseGuides />

@@ -10,3 +10,5 @@
 /zh/install /zh/download 301
 /zh/install/ /zh/download 301
 /zh/install/windows /zh/download 301
+/docs/reference/guides/first-steps /docs/quickstart 301
+/docs-text/reference/guides/first-steps.md /docs-text/quickstart.md 301

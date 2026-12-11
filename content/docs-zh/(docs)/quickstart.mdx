@@ -1,46 +1,82 @@
 ---
-title: 快速入门
-description: 在现有 Cargo 工作区中试用 Subrosa，无需迁移。
+title: "在 Cargo 项目中试用 Subrosa"
+description: "对同一个工作区重复构建和测试，查看复用数量。"
 ---
 
-## 在现有项目中试用 Subrosa [#try]
+[安装 `sr`](/docs/install)，打开有 `Cargo.toml` 且没有 `subrosa.toml` 的工作区。
+选择你平时会运行构建脚本和测试的项目。这些程序仍然可以写文件或启动其他进程。
 
-先[安装 `sr`](/zh/download)，再在 Cargo 工作区中打开终端。
+## 构建两次 [#build-twice]
+
+1. 在工作区根目录构建项目。
+
+   ```sh
+   sr build
+   ```
+
+   Subrosa 读取 Cargo 清单和已有的锁文件。首次运行可能需要获取 crate 或工具链。
+   摘要会给出 `target/.subrosa/` 下的试用输出目录。原有 Cargo 文件保持不变。
+
+2. 不改动文件，再构建一次。
+
+   ```sh
+   sr build
+   ```
+
+   比较两次的摘要。下面是在 Apple 芯片 Mac 上连续构建 `semver` 1.0.28 时的输出节选。
+
+   ```text
+   build        passed    2.03s  3 units compiled
+   build        passed      7ms  3 units reused
+   ```
+
+   数量取决于项目和本机存储中的内容。摘要统计构建操作，包括编译和运行构建脚本。
+
+## 运行测试 [#run-the-tests]
+
+1. 运行项目的测试。
+
+   ```sh
+   sr test
+   ```
+
+2. 再次运行同一命令。下面是上述 `semver` 工作区的结果。
+
+   ```console
+   $ sr test
+   test         passed     55ms  71 units reused · 38 tests passed (38 reused from this machine)
+   ```
+
+   第一个数量是复用的构建操作数，括号内是复用通过结果的测试用例数。即使测试二进制文件不变，用例也可能需要重新执行。
+
+3. 要重新执行每个本可复用的通过结果并比较两次的结果，运行：
+
+   ```console
+   $ sr test --verify-reuse
+   Verified 38 reused passes · 0 differed
+   test         passed    455ms  71 units reused · 38 tests passed
+   ```
+
+   节选略去了进度与导入警告。采用试用结果前，请检查项目实际收到的警告。
+
+## 获取示例项目 [#use-the-example-checkout]
+
+克隆 `semver`，切换到指定提交，然后在该目录下执行上述步骤。
 
 ```sh
-sr --version
-sr build
-sr test
+git clone https://github.com/dtolnay/semver.git
+git -C semver checkout --detach 7625c7aa3f0e8ba21e099d1765bcebcb72aa8816
+cd semver
 ```
 
-Cargo 清单保留原样，你可以继续使用 Cargo。Subrosa 将试用构建的产物写入 `target/.subrosa` 下的独立目录。首次运行时，Subrosa 可能需要下载编译器或依赖项。构建脚本仍会执行，并可能产生与 Cargo 构建相同的副作用。
+## 结束试用 [#finish-the-trial]
 
-## 查看哪些结果得到了复用 [#reuse]
+- 用 `sr clean` 清除这个工作区的试用产物。Cargo 的其他产物和本机存储仍可使用。
+- 用 `sr import --check` 预览迁移。它构建一个私有副本，并列出需要确认的设置。
+- 工作区已提交 `Cargo.lock` 时，可在 Cargo 作业旁运行 `sr ci --locked`。[评估 CI](/docs/reference/guides/ci#try-ci-on-a-cargo-workspace)
 
-再次运行 `sr build`，比较摘要中的 `compiled` 和 `reused` 数量。要检查跨目录复用，请在[第二个工作树](/docs/guides/parallel-work#a-second-worktree)中构建同一提交。
+## 下一步 [#next]
 
-Cargo 试用模式也会报告这两个数量。在含有 `subrosa.toml` 的工作区中，还可以运行 `sr why rebuild <crate>` 查看各项操作的执行原因。[重建原因命令](/docs/reference/commands/sr-why-rebuild)
-
-## 与编程智能体一起使用 [#use-with-coding-agents]
-
-将[智能体指引](/docs/guides/agents)复制到项目中。智能体可以在各自的终端中检查代码、运行测试，你也可以同时继续开发。
-
-## 预览迁移 [#import]
-
-```sh
-sr import --check
-```
-
-写入原生清单或更改 CI 之前，请先[检查迁移报告](/docs/guides/migrate#preview)。
-
-如果已提交 `Cargo.lock`，也可以在现有 Cargo 作业旁运行 `sr ci --locked`。[在 CI 中试用 Subrosa](/docs/guides/ci#first-ci-integration)
-
-## 返回 Cargo [#return-to-cargo]
-
-试用期间，随时可以继续运行原来的 Cargo 命令。如果已经导入项目，请[导出 Cargo 文件并用 Cargo 验证](/docs/guides/export)。
-
-## 继续阅读 [#next]
-
-- [从 Cargo 开始](/docs/cargo-commands)
-- [构建与检查](/docs/development)
-- [创建新项目](/docs/new-project)
+- [从 Cargo 迁移](/docs/guides/migrate)
+- [在另一个工作树中构建](/docs/guides/parallel-work)
+- [创建 Rust 包](/docs/new-project)

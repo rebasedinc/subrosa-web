@@ -1,18 +1,15 @@
 import { Check, Globe, Menu } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { LogoLockup } from "@/components/site/logo";
+import { LogoLockup, LogoMark } from "@/components/site/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Separator } from "@/components/ui/separator";
 import { languageTags, type SiteLocale } from "@/lib/locales";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const navLink =
   "inline-flex items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground aria-current:text-foreground aria-[current=page]:text-foreground";
-
-const footerLink = cn(navLink, "min-h-8");
 
 const sections = [
   { slug: "", en: "Docs", zh: "文档" },
@@ -97,6 +94,21 @@ function LanguageSwitcher({ locale }: { locale: SiteLocale }) {
   );
 }
 
+function GitHubLink({ locale }: { locale: SiteLocale }) {
+  return (
+    <a
+      href={site.repo}
+      aria-label={locale === "zh" ? "Subrosa 的 GitHub 仓库" : "Subrosa on GitHub"}
+      className={buttonVariants({ variant: "ghost", size: "icon-lg" })}
+    >
+      {/* GitHub's Mark from Primer Octicons. Lucide provides the UI icons. */}
+      <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
+      </svg>
+    </a>
+  );
+}
+
 function DownloadLink({ locale, className }: { locale: SiteLocale; className: string }) {
   const chinese = locale === "zh";
   return (
@@ -162,16 +174,7 @@ export function SiteHeader({ locale }: { locale: SiteLocale }) {
           </div>
           <div className="flex items-center gap-1 lg:gap-2">
             <LanguageSwitcher locale={locale} />
-            <a
-              href={site.repo}
-              aria-label={isChinese ? "Subrosa 的 GitHub 仓库" : "Subrosa on GitHub"}
-              className={buttonVariants({ variant: "ghost", size: "icon-lg" })}
-            >
-              {/* GitHub's Mark from Primer Octicons. Lucide provides the UI icons. */}
-              <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
-                <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
-              </svg>
-            </a>
+            <GitHubLink locale={locale} />
             <DownloadLink
               locale={locale}
               className={cn(buttonVariants({ size: "lg" }), "hidden md:inline-flex")}
@@ -184,56 +187,79 @@ export function SiteHeader({ locale }: { locale: SiteLocale }) {
   );
 }
 
-function FooterGroup({ title, children }: { title: string; children: ReactNode }) {
+/** The compact footer: copyright on one side, links on the other. */
+function CompactFooter({
+  locale,
+  roomy = false,
+  children,
+}: {
+  locale: SiteLocale;
+  roomy?: boolean;
+  children?: ReactNode;
+}) {
+  const isChinese = locale === "zh";
+  const link = "inline-flex min-h-8 items-center transition-colors hover:text-foreground";
   return (
-    <div className="flex flex-col items-start gap-1">
-      <h2 className="mb-1 font-medium text-foreground">{title}</h2>
-      {children}
-    </div>
+    <footer
+      className={cn(
+        "page-gutter relative z-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-border bg-background text-muted-foreground",
+        roomy ? "py-5 text-sm" : "py-3 text-xs",
+      )}
+    >
+      <div className="flex items-center gap-3">
+        {roomy && <LogoMark alt="" className="h-5" />}
+        <p>
+          © 2026{" "}
+          <a href={site.company} className="transition-colors hover:text-foreground">
+            {site.publisher}
+          </a>
+        </p>
+      </div>
+      <nav aria-label={isChinese ? "页脚导航" : "Footer"} className="flex flex-wrap gap-x-5">
+        {children}
+        <a href={site.repo} className={link}>
+          GitHub
+        </a>
+        <Link to="/contact" hrefLang="en" className={link}>
+          {isChinese ? "联系（英文）" : "Contact"}
+        </Link>
+        <Link to="/privacy" hrefLang="en" className={link}>
+          {isChinese ? "隐私（英文）" : "Privacy"}
+        </Link>
+        <Link to="/terms" hrefLang="en" className={link}>
+          {isChinese ? "条款（英文）" : "Terms"}
+        </Link>
+      </nav>
+    </footer>
   );
 }
 
+/** The footer of the homepage and the other site pages. */
 export function SiteFooter({ locale }: { locale: SiteLocale }) {
-  const isChinese = locale === "zh";
+  const link = "inline-flex min-h-8 items-center transition-colors hover:text-foreground";
   return (
-    <footer>
-      <Separator aria-hidden />
-      <div className="page-gutter">
-        <div className="mx-auto grid max-w-(--breakpoint-2xl) items-start justify-items-start gap-y-8 pt-8 pb-6 md:grid-cols-[1fr_auto] md:gap-x-12 md:pt-12 md:pb-8">
-          <HomeLink locale={locale} className="h-8 md:h-10" />
-          <nav
-            aria-label={isChinese ? "页脚导航" : "Footer navigation"}
-            className="grid w-full grid-cols-3 gap-3 text-sm sm:gap-10 md:w-auto md:text-base lg:gap-16"
-          >
-            <FooterGroup title={isChinese ? "浏览" : "Explore"}>
-              <SectionLinks locale={locale} className={footerLink} />
-            </FooterGroup>
-            <FooterGroup title={isChinese ? "项目" : "Project"}>
-              <a href={site.repo} className={footerLink}>
-                GitHub
-              </a>
-              <DownloadLink locale={locale} className={footerLink} />
-            </FooterGroup>
-            <FooterGroup title={isChinese ? "公司" : "Company"}>
-              <a href={site.company} className={footerLink}>
-                Rebased, Inc.
-              </a>
-              <Link to="/contact" hrefLang="en" className={footerLink}>
-                {isChinese ? "联系（英文）" : "Contact"}
-              </Link>
-              <Link to="/privacy" hrefLang="en" className={footerLink}>
-                {isChinese ? "隐私（英文）" : "Privacy"}
-              </Link>
-              <Link to="/terms" hrefLang="en" className={footerLink}>
-                {isChinese ? "条款（英文）" : "Terms"}
-              </Link>
-            </FooterGroup>
-          </nav>
-          <p className="text-xs text-muted-foreground sm:text-sm">
-            © 2026 {site.publisher} {isChinese ? "保留所有权利。" : "All Rights Reserved."}
-          </p>
-        </div>
-      </div>
-    </footer>
+    <CompactFooter locale={locale} roomy>
+      <SectionLinks locale={locale} className={link} />
+      <DownloadLink locale={locale} className={link} />
+    </CompactFooter>
+  );
+}
+
+/** The one-line footer of docs pages, across the full width of the viewport. */
+export function DocsFooter({ locale }: { locale: SiteLocale }) {
+  return <CompactFooter locale={locale} />;
+}
+
+/**
+ * Site links at the foot of the docs menu on narrow screens.
+ * There the docs bar replaces the site header, so the menu carries its links.
+ */
+export function DocsMenuLinks({ locale }: { locale: SiteLocale }) {
+  return (
+    <div className="flex items-center gap-1 md:hidden">
+      <DownloadLink locale={locale} className={cn(buttonVariants({ size: "lg" }), "flex-1")} />
+      <GitHubLink locale={locale} />
+      <LanguageSwitcher locale={locale} />
+    </div>
   );
 }

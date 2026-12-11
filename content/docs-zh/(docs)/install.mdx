@@ -1,41 +1,41 @@
 ---
-title: 安装
-description: 在 macOS、Linux 和 Windows 上安装、更新或卸载 sr。
+title: "安装 Subrosa"
+description: "安装带签名的 sr，检查版本，或恢复以前的安装。"
 ---
 
-用一条命令安装 `sr`。无需 Rust 工具链，也无需登录。
+安装与你的主机匹配的 `sr` 可执行文件。安装程序无需 Cargo 或 GitHub 账户。
 
-`sr` 支持 macOS（Apple 芯片）、Linux x64 和 ARM64，以及 Windows x64。安装程序需要 `curl`、`tar` 和 OpenSSH。构建项目还需要链接器：macOS 上为 Xcode 命令行工具，Linux 上为 C 链接器，Windows 上为 Visual Studio Build Tools。
+[下载页](/zh/download)列出公开版本和安装命令。首次公开发布前，下载页显示发布状态；下列安装命令在发布后可用。
 
-## 安装最新发行版 [#install-the-latest-release]
+支持 Apple Silicon Mac、Linux x64 和 Arm64，以及 Windows x64。macOS 和 Linux 安装程序需要 `curl`、`tar` 和支持签名的 OpenSSH。Windows 需要 PowerShell、Windows 自带的 `tar.exe`，以及 Windows 或 Git for Windows 提供的 OpenSSH。编译项目还需要链接器。macOS 使用 Xcode Command Line Tools，Linux 使用 C 链接器，Windows 使用 Visual Studio Build Tools。
 
-在 macOS 或 Linux 上：
+## 安装最新版本 [#install-the-latest-release]
 
-```sh
-curl -fsSL https://github.com/rebasedinc/subrosa/releases/latest/download/install.sh | sh
-```
+1. 在 macOS 或 Linux 终端运行以下命令。
 
-在 Windows 上，在 PowerShell 中运行：
+   ```sh
+   curl -fsSL https://github.com/rebasedinc/subrosa/releases/latest/download/install.sh | sh
+   ```
 
-```powershell
-irm https://github.com/rebasedinc/subrosa/releases/latest/download/install.ps1 | iex
-```
+   在 Windows PowerShell 中运行以下命令。
 
-安装程序把 `sr` 放在 `~/.local/bin`（Windows 上为 `%USERPROFILE%\.local\bin`）。最后一行显示版本号、修订号和路径。如果该目录不在 `PATH` 中，安装程序会打印需要添加的那一行。
+   ```powershell
+   irm https://github.com/rebasedinc/subrosa/releases/latest/download/install.ps1 | iex
+   ```
 
-检查结果：
+2. 检查安装结果。
 
-```sh
-sr --version
-```
+   ```sh
+   sr --version
+   ```
 
-> **注意：**Intel Mac、Windows on Arm 和其他主机没有发行版。在这些主机上，安装程序会停止并显示 `this host has no release of sr`。
+安装程序将 `sr` 放入 `~/.local/bin`。Windows 使用 `%USERPROFILE%\.local\bin`。首次安装后，它会打印版本、Git 提交和路径。如果该目录不在 `PATH` 中，它会打印需要添加的配置。Intel Mac、Arm Windows 等没有发行包的平台会停止安装。
 
-要安装到其他目录，请设置 `SUBROSA_INSTALL`。如果已经安装了 `sr`，安装程序会更新它，并把旧的可执行文件保留为 `sr-previous`。
+用 `SUBROSA_INSTALL` 指定其他安装目录。更新已有安装时，安装程序会把原文件保留为 `sr-previous`。
 
 ## 安装指定版本 [#install-one-version]
 
-把版本号传给安装程序。把修订号作为第二个参数传入，可以要求安装完全相同的构建。
+第一个参数指定版本。第二个可选参数要求归档与该 Git 提交完全匹配。
 
 ```sh
 curl -fsSL https://github.com/rebasedinc/subrosa/releases/latest/download/install.sh | sh -s -- 0.1.0
@@ -45,68 +45,71 @@ curl -fsSL https://github.com/rebasedinc/subrosa/releases/latest/download/instal
 & ([scriptblock]::Create((irm https://github.com/rebasedinc/subrosa/releases/latest/download/install.ps1))) 0.1.0
 ```
 
-## 安装程序检查的内容 [#what-the-installer-checks]
+## 安装程序检查哪些内容 [#what-the-installer-checks]
 
-只有以下检查全部通过，安装程序才会写入 `sr`。任何一项检查失败，都不会写入文件。
+安装程序先用发布密钥验证归档 SHA-256 的签名。如果指定版本或提交，它还会核对归档声明的值。所有检查通过后才会替换 `sr`。
 
-1. 压缩包的 SHA-256 带有发行密钥的签名。
-2. 压缩包声明的版本号与你要求的版本一致。
-3. 如果你提供了修订号，压缩包声明的修订号与之一致。
+发布密钥指纹为 `SHA256:tJ8Cd3aEWFm3WQuXiLyqhyb9VSo1W2c5AzXv+ZvXOXA`。
 
-发行密钥的指纹为 `SHA256:tJ8Cd3aEWFm3WQuXiLyqhyb9VSo1W2c5AzXv+ZvXOXA`。
+## 手动验证归档 [#check-an-archive-by-hand]
 
-## 手动验证压缩包 [#check-an-archive-by-hand]
+1. 从[发布页](https://github.com/rebasedinc/subrosa/releases)下载归档、`.sha256` 和 `.sha256.sig`。在 macOS 或 Linux 的空目录中，将 `archive` 设为主机对应的文件名。
 
-每个[发行版](https://github.com/rebasedinc/subrosa/releases)都列出各个压缩包及其 `.sha256` 和 `.sha256.sig` 文件。在 macOS 或 Linux 上，在一个空目录中运行以下命令。把 `archive` 设为适用于你主机的文件。
+   ```sh
+   archive=subrosa-aarch64-apple-darwin.tar.gz
+   (
+     set -eu
+     base=https://github.com/rebasedinc/subrosa/releases/latest/download
+     for file in "$archive" "$archive.sha256.sig"; do
+       curl -fsSLO --max-time 120 "$base/$file"
+     done
+     if command -v sha256sum >/dev/null; then
+       sha256sum "$archive" > checksum
+     else
+       shasum -a 256 "$archive" > checksum
+     fi
+     printf '%s\n' 'loadingalias ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBTKsMmaEC5lI60gBO1YhukiNOVX1DSBS3F6ryas5qhf' > signers
+     ssh-keygen -Y verify -f signers -I loadingalias -n loadingalias/subrosa:cargo-xtask-dist-build \
+       -s "$archive.sha256.sig" < checksum
+   )
+   ```
+
+2. 核对输出末尾的签名指纹。若还需验证 SLSA 构建来源，请先登录 GitHub CLI，再设置 `tag`，例如 `subrosa-v0.1.0`。
+
+   ```sh
+   commit=$(gh api "repos/rebasedinc/subrosa/commits/$tag" --jq .sha)
+   gh attestation verify "$archive" --repo rebasedinc/subrosa \
+     --signer-workflow rebasedinc/subrosa/.github/workflows/release.yml \
+     --source-ref "refs/tags/$tag" --source-digest "$commit"
+   ```
+
+## 更新与回滚 [#update-and-roll-back]
 
 ```sh
-archive=subrosa-aarch64-apple-darwin.tar.gz
-base=https://github.com/rebasedinc/subrosa/releases/latest/download
-for file in "$archive" "$archive.sha256" "$archive.sha256.sig"; do curl -fsSLO "$base/$file" || break; done
-sha256sum --check "$archive.sha256"   # macOS 上：shasum -a 256 --check
-printf '%s\n' 'loadingalias ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBTKsMmaEC5lI60gBO1YhukiNOVX1DSBS3F6ryas5qhf' > signers
-ssh-keygen -Y verify -f signers -I loadingalias -n loadingalias/subrosa:cargo-xtask-dist-build \
-  -s "$archive.sha256.sig" < "$archive.sha256"
-mkdir -p ~/.local/bin && tar -xzf "$archive" -C ~/.local/bin --strip-components=1 "${archive%.tar.gz}/sr"
+sr self update          # install the latest release
+sr self update 0.1.0    # select a published version
+sr self rollback        # restore the previous executable
 ```
 
-签名检查的输出以上面的指纹结尾。每个公开发行版还带有 SLSA 来源证明。要检查它，请登录 GitHub CLI，并设置 `tag`，例如 `subrosa-v0.1.0`：
+更新会执行相同的检查，并把原文件保留为 `sr-previous`。若检查失败，`SR7016` 会说明原因，原文件仍可使用。若新版本无法启动，运行 `sr-previous self rollback`。
 
-```sh
-commit=$(gh api "repos/rebasedinc/subrosa/commits/$tag" --jq .sha)
-gh attestation verify "$archive" --repo rebasedinc/subrosa \
-  --signer-workflow rebasedinc/subrosa/.github/workflows/release.yml \
-  --source-ref "refs/tags/$tag" --source-digest "$commit"
-```
-
-## 更新和回滚 [#update-and-roll-back]
-
-```sh
-sr self update          # 安装最新发行版
-sr self update 0.1.1    # 安装指定版本
-sr self rollback        # 恢复之前的可执行文件
-```
-
-更新会执行与安装程序相同的检查，并把被替换的可执行文件保留为 `sr-previous`。如果检查失败，`sr` 不会替换任何文件，并报告 `SR7016`。如果新的 `sr` 无法启动，请运行 `sr-previous self rollback`。
-
-要在没有网络时更新，请把适用于你主机的压缩包及其 `.sha256.sig` 文件放在同一目录中。在该目录中运行 `sr --set releases="$PWD" self update`。
+离线更新时，把主机对应的归档及其 `.sha256.sig` 放在同一目录中。在该目录运行 `sr --set releases="$PWD" self update`。
 
 ## 卸载 [#remove]
 
-在没有 `sr` 运行时，删除 `sr`、它的备份和安装锁：
+1. 如需查看存储目录，先运行 `sr query config`。
+2. 退出所有 `sr` 进程，再删除可执行文件、备份和安装锁。存储与机器配置会保留。
 
-```sh
-rm -f ~/.local/bin/sr ~/.local/bin/sr-previous ~/.local/bin/.sr-install.lock
-```
+   ```sh
+   rm -f ~/.local/bin/sr ~/.local/bin/sr-previous ~/.local/bin/.sr-install.lock
+   ```
 
-```powershell
-$bin = Join-Path $env:USERPROFILE '.local\bin'
-'sr.exe','sr-previous.exe','.sr-install.lock' | ForEach-Object { [IO.File]::Delete((Join-Path $bin $_)) }
-```
+   ```powershell
+   $bin = Join-Path $env:USERPROFILE '.local\bin'
+   'sr.exe','sr-previous.exe','.sr-install.lock' | ForEach-Object { [IO.File]::Delete((Join-Path $bin $_)) }
+   ```
 
-这样会保留存储和机器配置。删除 `sr` 之前，运行 `sr query config` 查看存储所在的位置。
+## 下一步 [#next]
 
-## 继续阅读 [#next]
-
-- [在 Cargo 项目上试用](/docs/quickstart)
-- [支持与限制](/docs/reference/support)
+- [在 Cargo 项目中试用](/docs/quickstart)
+- [支持范围](/docs/reference/support)

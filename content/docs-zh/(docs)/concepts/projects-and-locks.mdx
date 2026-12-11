@@ -1,0 +1,50 @@
+---
+title: "项目与锁文件"
+description: "了解清单、工作区、域和 subrosa.lock 的作用。"
+---
+
+原生项目为每个包设置一个 `subrosa.toml`，并在根目录保存 `subrosa.lock`。
+
+## 清单 [#the-manifest]
+
+包清单可以从以下设置开始。
+
+```toml
+[package]
+name = "hello"
+edition = "2024"
+```
+
+根清单列出成员，并保存整个项目的 `[profile]`、`[toolchain]`、`[target]`、`[policy]` 和 `[test]` 设置。未知键会报告 `SR1002`。
+
+```toml
+[workspace]
+members = ["crates/editor", "tools/asset-converter"]
+default-members = ["editor"]
+```
+
+工作区可以将成员划入不同的域。每个域使用自己的锁文件和依赖策略。[原生清单](/docs/guides/manifest)
+
+## 锁文件 [#the-lock]
+
+`subrosa.lock` 记录各个包的版本以及 Rust 版本。
+
+```toml
+[options]
+duplicates = "deny-public"
+min-publish-age = "1 week"
+
+[toolchain.build]
+channel = "stable"
+release = "1.100.1"
+```
+
+- 构建需要新依赖时会锁定版本并列出变化。`sr lock` 写入锁文件。
+- 使用 `--locked` 时，如果需要改动锁文件，命令将失败。
+- `sr update` 选择较新的版本。解析时会检查发布时间是否满足 `min-publish-age`。
+- 独立的验证器检查每次解析结果。
+- 用 `sr why package <name>` 查看锁文件包含该包及该版本的原因。
+
+## 下一步 [#next]
+
+- [工具链](/docs/concepts/toolchains)

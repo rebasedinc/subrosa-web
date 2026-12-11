@@ -1,46 +1,87 @@
 ---
-title: Quickstart
-description: Try subrosa in your existing Cargo workspace without migrating.
+title: "Try Subrosa on a Cargo project"
+description: "Build and test an existing workspace twice and read the reuse counts."
+reviewedFor: c2aeb142d5381054eb7516235b3125552165c550
 ---
 
-## Try subrosa on your existing project [#try]
+Build your project twice to see which compiler work Subrosa can reuse.
 
-[Install `sr`](/download), then open a terminal in your Cargo workspace.
+[Install `sr`](/docs/install), then open a checkout with a `Cargo.toml` and no `subrosa.toml`.
+Use a project whose build scripts and tests you normally run. They can write files or start other programs.
+
+## Build twice
+
+1. Build from the workspace root.
+
+   ```sh
+   sr build
+   ```
+
+   Subrosa reads the Cargo manifests and the lockfile, if present.
+   The first build can fetch missing crates or a Rust toolchain.
+   The summary names the trial output directory under `target/.subrosa/`. Your Cargo files stay in place.
+
+2. Build again without editing a file.
+
+   ```sh
+   sr build
+   ```
+
+   Compare the two build summaries. On an Apple Silicon Mac, these lines came from successive builds of `semver` 1.0.28.
+
+   ```text
+   build        passed    2.03s  3 units compiled
+   build        passed      7ms  3 units reused
+   ```
+
+   Your counts depend on the project and the contents of the store. The summary counts build actions, including compilation and build scripts.
+
+## Run the tests
+
+1. Run your project's tests.
+
+   ```sh
+   sr test
+   ```
+
+2. Repeat the command. This summary comes from the same `semver` checkout.
+
+   ```console
+   $ sr test
+   test         passed     55ms  71 units reused · 38 tests passed (38 reused from this machine)
+   ```
+
+   The first count describes build actions. The number in parentheses counts test cases that reused a previous pass.
+   A test can run again even when its binary stays unchanged.
+
+3. To rerun each reused pass and compare outcomes, run the verification command.
+
+   ```console
+   $ sr test --verify-reuse
+   Verified 38 reused passes · 0 differed
+   test         passed    455ms  71 units reused · 38 tests passed
+   ```
+
+   These excerpts omit import warnings and progress. Read the warnings for your project before you rely on a trial result.
+
+## Use the example checkout
+
+To reproduce the example, clone `semver`, select its revision, and run the steps above from that checkout.
 
 ```sh
-sr --version
-sr build
-sr test
+git clone https://github.com/dtolnay/semver.git
+git -C semver checkout --detach 7625c7aa3f0e8ba21e099d1765bcebcb72aa8816
+cd semver
 ```
 
-Your Cargo manifests stay in place, and you can keep using Cargo. subrosa writes its trial build outputs to a separate directory under `target/.subrosa`. On the first run, subrosa may download a compiler or dependencies. Build scripts still execute and can have the same side effects as in a Cargo build.
+## Finish the trial
 
-## See what was reused [#reuse]
-
-Run `sr build` again and compare the `compiled` and `reused` counts. To check reuse across directories, build the same commit in [a second worktree](/docs/guides/parallel-work#a-second-worktree).
-
-The counts are available during a Cargo trial. In a workspace with `subrosa.toml`, `sr why rebuild <crate>` also gives the reason for each action. [Rebuild command](/docs/reference/commands/sr-why-rebuild)
-
-## Use with coding agents
-
-[Copy the agent instructions](/docs/guides/agents) into your project. Agents can check code and run tests from their own terminals while you keep working.
-
-## Preview adoption [#import]
-
-```sh
-sr import --check
-```
-
-[Review the migration report](/docs/guides/migrate#preview) before writing native manifests or changing CI.
-
-With a committed `Cargo.lock`, you can also try `sr ci --locked` alongside your Cargo job. [Try subrosa in CI](/docs/guides/ci#first-ci-integration)
-
-## Return to Cargo
-
-In a trial, you can resume your usual Cargo commands at any time. If you already imported the project, [export its Cargo files and validate them with Cargo](/docs/guides/export).
+- Run `sr clean` to remove this trial's workspace outputs. Cargo's other outputs and the machine store remain available.
+- Run `sr import --check` to preview migration. It builds a private copy and reports settings that need review.
+- With a committed `Cargo.lock`, try `sr ci --locked` alongside your Cargo job. [Evaluate CI](/docs/reference/guides/ci#try-ci-on-a-cargo-workspace)
 
 ## Next
 
-- [Coming from Cargo](/docs/cargo-commands)
-- [Build and check](/docs/development)
-- [Start a new project](/docs/new-project)
+- [Migrate from Cargo](/docs/reference/guides/migrate)
+- [Build in another worktree](/docs/reference/guides/parallel-work)
+- [Create a new package](/docs/new-project)

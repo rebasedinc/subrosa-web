@@ -1,0 +1,48 @@
+---
+title: "本机存储"
+description: "了解工具链、依赖源码和构建结果保存在何处。"
+---
+
+同一个存储目录可为多份工作树和多个项目保存工具链、依赖源码和经过验证的结果。
+
+## 为什么共享存储 [#why-one-store]
+
+Cargo 默认给每份检出分配独立的 `target/` 目录。第二个工作树通常从空目录开始构建。Subrosa 可以从共享存储为它提供已有产物。
+
+## 存储内容 [#what-it-holds]
+
+- **工具链**：Subrosa 安装的 Rust 版本。
+- **源码**：锁文件指定的包归档。
+- **结果**：编译、构建脚本及测试的结果与输入记录。
+
+Subrosa 在使用已有结果前核对当前请求与记录的输入。[复用条件](/docs/concepts/reuse)
+
+## 默认位置 [#where-it-is]
+
+| 系统    | 目录                                            |
+| ------- | ----------------------------------------------- |
+| macOS   | `~/Library/Caches/subrosa`                      |
+| Linux   | `$XDG_CACHE_HOME/subrosa` 或 `~/.cache/subrosa` |
+| Windows | `%LOCALAPPDATA%\subrosa`                        |
+
+机器配置项 `store` 或环境变量 `SUBROSA_STORE` 可指定其他目录。
+
+## 空间管理 [#size]
+
+Subrosa 按配置的容量预算回收符合条件的文件。`sr store stats` 按类别列出用量。`pinned` 表示工作区仍引用的字节，`reclaimable` 表示可回收的字节。
+
+```console
+$ sr store stats
+class         logical   physical     pinned  reclaimable
+outputs     168.7 MiB   69.3 MiB   68.8 MiB    592.0 KiB
+sources      26.3 MiB   33.2 MiB   30.4 MiB      2.8 MiB
+incremental   9.5 MiB    8.1 MiB        0 B      8.1 MiB
+store  ~/Library/Caches/subrosa · 111.3 MiB of 231.5 GiB · working set 111.3 MiB · 245.8 GiB free
+```
+
+通过 `store-size` 和 `store-free` 调整预算。跨机器共享请参阅[团队存储](/docs/concepts/team-store)。
+
+## 下一步 [#next]
+
+- [机器配置](/docs/reference/configuration)
+- [工作树](/docs/guides/parallel-work)

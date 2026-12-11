@@ -9,7 +9,14 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Edit the homepage in `src/routes/index.tsx`. Write docs in `content/docs/`, which has sections for Docs, Guides, and Benchmarks. Pages in `(docs)/` serve `/docs/...` (the parentheses keep the folder out of the URL), so `(docs)/install.mdx` serves `/docs/install`. Pages in `guides/` serve `/docs/guides/...`. Each page needs a `title` in its frontmatter, and each folder's `meta.json` sets its sidebar order.
+## Edit the documentation
+
+Write website introductions, workflow guides, and benchmark explanations in `content/docs/`. Give each page a title and a description. For example, `(docs)/install.mdx` serves `/docs/install`, and `guides/ci.mdx` serves `/docs/guides/ci`.
+Edit portable guides in the product repository under `docs/guides/`. The [route map](src/lib/release-guides.ts) connects them to the site. The release executable generates command, diagnostic, configuration, environment, and manifest reference pages.
+Use folder `meta.json` files for the Fumadocs tree and [the documentation sidebar](src/components/site/docs-sidebar.tsx) for its task groups.
+
+Readers start at `/docs`. Coding agents start at `/llms.txt`. Every English article has a `/docs-text/<path>.md` copy. The full English corpus is available at `/llms-full.txt`.
+When an MDX component carries facts or executable examples, give it a Markdown representation in [the article renderer](src/lib/markdown-pages.ts). Read the rendered text after building.
 
 `bun run check` runs lint, formatting, and TypeScript checks. `bun run build` prerenders the site into `dist/client/`. Run `bun run check:links` after the build to check internal links and anchors. Serve that directory locally with `bun run preview`.
 
@@ -42,7 +49,7 @@ The publish workflow reads the public GitHub release without credentials. Both i
 The release sync validates the public tag, commit, and 21 distribution assets. For v0.1 it uses the reviewed benchmark report when its release tag and measured commit both match.
 The report includes all 91 completed timing pairs and separately identifies earlier compatibility studies. Both languages link the [raw release measurements](public/benchmark-evidence/v0.1/measurements.jsonl.gz).
 
-The guide sync uses the release tag for public links. A reference guide with a matching `reviewedFor` revision includes post-build documentation corrections for that exact binary.
+The guide sync uses the release tag for public links. A guide with a matching `reviewedFor` revision retains its reviewed text when the publisher reads the frozen product tree. Set this field only after checking the revised guide against that binary. The publisher reads the next release’s guide when the revision changes.
 The release workflow still fetches product sources and verifies installers by their immutable revision.
 
 The [benchmark campaign](content/benchmark-campaign.json) keeps historical multi-tool measurements. The public benchmark card requires results for its selected binary and platform.

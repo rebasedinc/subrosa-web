@@ -31,7 +31,7 @@ For a package violation, `SR6020` names the package, rule, affected contexts, an
 
 The release pins a RustSec snapshot by SHA-256. The first check verifies and indexes the archive. Later checks can reuse the index. A new snapshot or an expired exception can fail CI with the same lock and cached libraries.
 
-Update `snapshot.source` and `snapshot.sha256` together when adopting new advisories. Use a local archive or an HTTPS URL. If subrosa cannot load a verified snapshot, it fails the check with `SR6019`. [Manifest keys](/docs/reference/manifest-keys)
+Update `snapshot.source` and `snapshot.sha256` together when adopting new advisories. Use a local archive or an HTTPS URL. If Subrosa cannot load a verified snapshot, it fails the check with `SR6019`. [Manifest keys](/docs/reference/manifest-keys)
 
 Use `sr ci --locked --format json` to inspect the snapshot digest, stored bytes, and check times. On a one-package fixture, a warm run took 21 ms and read zero advisory archive bytes.
 
@@ -45,6 +45,6 @@ Set `scope = "full-lock"` under `[policy.supply-chain]`. Run `sr ci --locked`. I
 2. Review each reported setting. Give imported exceptions a reason and an expiry. List the targets and feature contexts your team ships.
 3. Run `sr ci --locked` alongside your existing check. Retire checks whose scope and decisions your native policy covers.
 
-subrosa runs the native rules inside `sr ci`. Developers and CI runners can enforce those rules with a single tool.
+Subrosa runs the native rules inside `sr ci`. Developers and CI runners can enforce those rules with a single tool.
 
 `cargo audit` reports known advisories for dependencies in `Cargo.lock`. Keep its binary audit when you need to check dependencies embedded in an executable. `cargo deny` checks a configured dependency graph for advisories, licenses, bans, and sources. Keep any rule the import reports for separate review until you cover it. [RustSec tools](https://rustsec.org/) · [cargo-deny checks](https://embarkstudios.github.io/cargo-deny/checks/index.html)

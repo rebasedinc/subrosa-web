@@ -1,0 +1,29 @@
+---
+title: "试用、导入与导出"
+description: "查看各项操作读取和写入哪些文件。"
+---
+
+评估现有项目时使用试用模式。打算用原生清单维护构建配置时，再执行导入。
+
+| 操作                           | 输入                               | 检出目录中的变化                                          |
+| ------------------------------ | ---------------------------------- | --------------------------------------------------------- |
+| 在 Cargo 试用中运行 `sr build` | `Cargo.toml` 和已有的 Cargo 锁文件 | 试用产物写入 `target/.subrosa/`。项目代码仍可写其他文件。 |
+| `sr import --check`            | Cargo 工作区                       | 在私有副本中导入并构建。原检出目录的文件保持原样。        |
+| `sr import`                    | Cargo 工作区                       | 写入原生清单和锁文件，并重写报告列出的 Cargo 文件。       |
+| `sr export`                    | 原生清单和锁文件                   | 写入 Cargo 表示，并报告 Cargo 无法表达的设置。            |
+
+## 试用期间 [#during-a-trial]
+
+可以检查、构建、运行和测试 Cargo 项目，也可生成文档。工作区已提交锁文件且不分片时，可运行 `sr ci --locked`。
+用 `sr query --view skeleton --out <dir>` 生成容器构建上下文，用 `sr clean` 清理试用输出。
+`sr fmt`、`sr query toolchain` 等需要原生清单的命令会报告 `SR1010`。
+
+## 导入后 [#after-import]
+
+编辑 `subrosa.toml` 并提交原生锁文件。工具需要 Cargo 文件时，执行 `sr export` 更新它们。回到 Cargo 前请核对导出警告。例如，Cargo 无法执行原生依赖策略。
+
+## 下一步 [#next]
+
+- [预览迁移](/docs/guides/migrate)
+- [使用 Cargo 验证导出](/docs/guides/export)
+- [Cargo 命令对照](/docs/cargo-commands)

@@ -22,6 +22,7 @@ export const getDoc = createServerFn({ method: "GET" })
     return {
       path: page.path,
       url: page.url,
+      markdownPath: locale === "en" ? `/docs-text/${slugs.join("/") || "index"}.md` : undefined,
       title: page.data.title,
       description: page.data.description,
       alternatePath: alternate?.url,

@@ -1,0 +1,21 @@
+---
+title: "团队存储"
+description: "跨机器复用由受保护 CI 签名的发行配置库。"
+---
+
+受保护的 CI 作业构建并签署产物。开发者和其他 CI 运行器在使用结果前校验签名。
+
+## 工作方式 [#how-it-works]
+
+- 受保护的作业通过 `sr store publish` 和团队签名密钥发布记录。
+- 读取端校验签名和各产物摘要。缺少产物时在本机构建。产物被更改或签名无效会使构建失败。
+- 签名记录可存储在共享目录、Amazon S3、Azure Blob Storage 或 Google Cloud Storage。OCI 仓库可存储输出数据块。
+
+## v0.1 的限制 [#limits-in-v01]
+
+v0.1 支持 Apple 芯片 Mac 上使用发行配置的原生库。库必须来自工作区或注册表，并使用锁定的编译器和默认后端。
+涉及自定义编译标志、构建脚本、过程宏或增量编译的构建留在本机。
+
+## 下一步 [#next]
+
+- [配置团队存储](/docs/reference/guides/ci#share-a-protected-branchs-builds)

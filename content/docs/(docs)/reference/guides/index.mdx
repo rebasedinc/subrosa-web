@@ -1,120 +1,60 @@
 ---
-title: "subrosa"
+title: "Release guides"
+description: "Find the complete guides for the command, workspace, or tool you use."
 reviewedFor: c2aeb142d5381054eb7516235b3125552165c550
 ---
 
-subrosa builds and manages Rust projects. Its command is `sr`. These guides are for Rust developers and their agents.
+Subrosa builds, checks, and tests Rust projects with stock Rust. Its command is `sr`.
+Try it in an existing Cargo workspace to see which work a second build or test run can reuse.
 
-subrosa is experimental in 0.x. [Support and limits](/docs/reference/support) names what does not work yet.
+## Start here
 
-## Start
-
-- [Installation](/docs/install): install `sr`, update it, and remove it.
-- [First steps](/docs/reference/guides/first-steps) shows how to build a Cargo project or create a package.
-- [Try CI on a Cargo workspace](/docs/reference/guides/ci#try-ci-on-a-cargo-workspace) shows how to run `sr ci --locked` alongside your required Cargo job.
-- [Replay the demo](/docs/reference/guides/replay-the-demo) with five Zed worktrees, uv test reuse, and three ripgrep CI shards.
-
-Install the native `sr` executable from GitHub Releases. The installation guide covers signature checks, specific versions, and removal. [Installation](/docs/install)
-
-```sh
-curl -fsSL https://github.com/rebasedinc/subrosa/releases/latest/download/install.sh | sh    # macOS and Linux
-```
-
-```powershell
-irm https://github.com/rebasedinc/subrosa/releases/latest/download/install.ps1 | iex    # Windows x86_64
-```
-
-## v0.1 benchmarks
-
-The M1 Pro completed twelve daily workflows and four cold project builds. Linux x64 completed ten daily workflows. Linux Arm64 completed the four ripgrep build phases.
-Windows reached the time limit before it recorded a pair.
-[Release measurements](/docs/benchmarks) · [Coverage and performance limits](/docs/benchmarks)
-
-## Migration examples
-
-The Bun example compares a Cargo workspace before import and after export.
-[Bun migration results](https://github.com/rebasedinc/subrosa/blob/subrosa-v0.1.0/benchmarks/bun/README.md)
-
-These examples come from the `semver` project of [First steps](/docs/reference/guides/first-steps). Each one shows the final line of its
-output.
-
-Import a Cargo project:
-
-```console
-$ sr import
-Finished import in 2.78s · 2 manifests and 2 locks written · 4 unsupported, 8 at a boundary, 6 native facilities
-```
-
-Check it:
-
-```console
-$ sr check
-check        passed   26.65s  3 units compiled
-```
-
-Test it with no change. The store gives the result of each of the 38 tests:
-
-```console
-$ sr test
-test         passed    270ms  72 units reused · 38 tests passed (38 reused from this machine)
-```
-
-The terminal shows progress after a short wait. The verb uses a blue accent if the terminal advertises true color
-and color is enabled. Use `NO_COLOR=1` or `--color never` for plain text styling.
-On Windows, a console with virtual terminal processing disabled shows plain progress lines for slow commands.
-`sr doc` can show `Publishing documentation` while it places the public tree or builds its final indexes.
-
-Build a second worktree. The store of the machine gives each compile. The build script of `semver` runs again,
-because its process gets the path of its worktree:
-
-```console
-$ sr build
-build        passed     83ms  1 unit compiled · 2 units reused
-```
-
-Write the Cargo files again, for each tool that reads only Cargo files:
-
-```console
-$ sr export
-Finished export · 2 files, 0 written
-```
+- [Install Subrosa](/docs/install) — Check host prerequisites and install the signed executable.
+- [Try a Cargo workspace](/docs/quickstart) — Build twice and read the reuse counts before changing manifests.
+- [Create a Rust package](/docs/new-project) — Initialize a native package and run its binary.
 
 ## Guides
 
-- [Migrate from Cargo](/docs/reference/guides/migrate): move a Cargo project to subrosa, and read the import report.
-- [Return to Cargo](/docs/guides/export): write the Cargo files from the native files, and leave subrosa.
-- [The native manifest](/docs/guides/manifest): read and edit `subrosa.toml`.
-- [Shorten async rebuilds](/docs/guides/async-builds): move selected async methods into a private helper crate.
-- [Parallel work](/docs/reference/guides/parallel-work): work in several worktrees and branches with one store.
-- [Agents](/docs/reference/guides/agent-workflows): let an agent run `sr` and read its results.
-- Enforce dependency policy and share signed release libraries with developers and CI runners. [CI](/docs/reference/guides/ci)
-- [Container images](/docs/reference/guides/containers): build an image whose layer of dependencies stays after an edit of your code.
-- [Editors](/docs/reference/guides/editors): connect rust-analyzer, and format on save.
+- [Migrate from Cargo](/docs/reference/guides/migrate) — Preview the import and review settings that need a decision.
+- [Return to Cargo](/docs/guides/export) — Export the project and check it with stock Cargo.
+- [Parallel work](/docs/reference/guides/parallel-work) — Use the same store from multiple worktrees.
+- [Editors](/docs/reference/guides/editors) — Connect rust-analyzer to a native workspace.
+- [Continuous integration](/docs/reference/guides/ci) — Evaluate a Cargo trial, select checks, and verify reused tests.
+- [Container images](/docs/reference/guides/containers) — Keep dependency builds in a separate image layer.
+- [Native manifests](/docs/guides/manifest) — Define packages, dependencies, profiles, and toolchains.
+- [Shorten async rebuilds](/docs/guides/async-builds) — Move selected async methods into a helper crate.
+- [Replay the demo](/docs/reference/guides/replay-the-demo) — Reproduce the recorded worktree, test, and CI examples.
+
+## Concepts
+
+- [How a build works](/docs/concepts) — Follow one build request from manifest to result.
+- [Artifact and test reuse](/docs/concepts/reuse) — Find out when a previous result still applies.
+- [Machine admission](/docs/concepts/admission) — Understand why concurrent commands wait for CPU or memory.
+- [Trial, import, and export](/docs/concepts/trial-and-import) — Compare the files each operation reads and writes.
+- [Projects and locks](/docs/concepts/projects-and-locks) — Find which packages share a lockfile and a dependency policy.
+- [The machine store](/docs/concepts/store) — Locate shared build outputs and check disk use.
+- [The team store](/docs/concepts/team-store) — Identify signed results eligible for reuse across machines.
+- [Toolchain selection](/docs/concepts/toolchains) — Find the compiler and components a workspace uses.
+- [Output and diagnostics](/docs/concepts/output) — Interpret exit codes and JSON records.
+- [Terms](/docs/concepts/terms) — Look up build terminology.
 
 ## Reference
 
-- [Cargo commands](/docs/cargo-commands): the `sr` command for each Cargo command.
-- [Commands](/docs/reference/commands): each command and option of `sr`.
-- [Diagnostic codes](/docs/reference/codes): each code, its cause, and its fix.
-- [Manifest keys](/docs/reference/manifest-keys): each key of `subrosa.toml`, and each legacy form with its removal date.
-- [Configuration](/docs/reference/configuration): each key of the machine configuration, and its environment variable.
-- [Environment variables](/docs/reference/environment): each variable that `sr` reads, and each variable that it sets.
-- [Build facts](/docs/reference/guides/reference/build-facts): the file that `RUST_BUILD_FACTS` names, for build-time code.
-- [Nested builds](/docs/reference/guides/reference/nested-builds): each tool that runs Cargo in a build, its state, and its recipe.
-- [Other tools](/docs/reference/guides/reference/tools): each tool that a team runs beside `sr`, and how it works with subrosa.
-- [Support and limits](/docs/reference/support): hosts, toolchains, versions, and the limits of v0.1.
+- [Cargo command equivalents](/docs/cargo-commands) — Look up a Cargo command and its v0.1 limits.
+- [CLI commands](/docs/reference/commands) — Look up syntax and flags.
+- [Diagnostic codes](/docs/reference/codes) — Find the cause and correction for an SR code.
+- [Manifest keys](/docs/reference/manifest-keys) — Look up project settings and legacy forms.
+- [Machine configuration](/docs/reference/configuration) — Find defaults and overrides.
+- [Environment variables](/docs/reference/environment) — Find variables that Subrosa reads or sets.
+- [Build facts](/docs/reference/guides/reference/build-facts) — Read the file named by RUST_BUILD_FACTS.
+- [Nested builds](/docs/reference/guides/reference/nested-builds) — Look up tools that run Cargo during a build.
+- [External tools](/docs/reference/guides/reference/tools) — Check integrations and export requirements.
+- [Support and limits](/docs/reference/support) — Check hosts, toolchains, and observation limits.
 
-## Help
+## Performance
 
-- `sr help <command>` shows the help of a command.
-- `sr explain <code>` explains a diagnostic code. A failed command prints this command with its code.
-- `sr why rebuild <crate>` shows why each action of a crate ran in the last build. It needs a project with
-  `subrosa.toml`.
-- `sr report [code]` prints a problem report and the link that files it.
+Compare elapsed time, CPU, peak memory, and disk use for your workload. Each measured row identifies the comparison tool. [Frozen v0.1 results](/docs/benchmarks) · [Coverage and comparisons](/docs/benchmarks)
 
-## Questions and reports
+## Coding agents
 
-- Ask a question in [GitHub Discussions](https://github.com/rebasedinc/subrosa/discussions).
-- Report a defect in [GitHub issues](https://github.com/rebasedinc/subrosa/issues). Include the version, the host, the
-  command, and the diagnostic code.
-- Report a vulnerability privately, as the [security policy](https://github.com/rebasedinc/subrosa/blob/subrosa-v0.1.0/SECURITY.md) tells. Do not open a public issue.
+Configure a coding agent to read JSON Lines, report test outcomes, and handle failures. [Agent workflow](/docs/reference/guides/agent-workflows) · [Markdown index](/llms.txt)

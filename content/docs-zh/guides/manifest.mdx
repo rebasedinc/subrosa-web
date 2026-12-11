@@ -1,9 +1,9 @@
 ---
-title: 原生清单
-description: 阅读和编辑 subrosa.toml。
+title: "原生清单"
+description: "在 subrosa.toml 中指定包、依赖、工具链和构建配置。"
 ---
 
-每个包都有一个 `subrosa.toml`。下面是一份完整清单。
+每个包有一个 `subrosa.toml`。这是用 `sr init` 和 `sr add` 生成的完整清单。
 
 ```toml
 [package]
@@ -14,11 +14,15 @@ edition = "2024"
 serde = { version = "1.0.229", features = ["derive"] }
 ```
 
-未知键会引发错误（`SR1002`）。[清单键](/docs/reference/manifest-keys)列出了每个键及其可用值。
+未知键会触发 `SR1002`。诊断可能会建议拼写最接近的键。[清单键参考](/docs/reference/manifest-keys)列出了所有键及取值。
 
-## 工作区 [#workspace]
+在首个表之前设置 `default-target = "wasm32-unknown-unknown"`，即可默认构建 WebAssembly。命令行的 `--target` 优先。两者均未指定时使用主机目标。
 
-根清单列出成员以及开发者默认构建的包。
+若跟踪器无法观测构建脚本启动的 Git 或 shell，下一次构建会重新运行脚本。因此，标签变化后，脚本能再次读取 `git describe` 给出的版本。
+
+## 根清单与工作区成员 [#the-root-and-its-members]
+
+以下配置选择从工作区根目录构建的包。
 
 ```toml
 [workspace]
@@ -26,31 +30,226 @@ members = ["crates/editor", "tools/asset-converter"]
 default-members = ["editor"]
 ```
 
-`members` 使用目录。`default-members` 使用包名，与 `-p` 相同。在根目录运行 `sr build`、`sr check`、`sr test`、`sr run`、`sr bench`、`sr doc` 或 `sr fuzz` 会选择默认成员。用 `--workspace` 选择所有成员。如果没有设置 `default-members`，工作区会选择所有成员。
+`members` 指定目录。`default-members` 指定包名，与 `-p` 接受的名称相同。上例中，从根目录运行 `sr build`、`sr check`、`sr test`、`sr run`、`sr bench`、`sr doc` 或 `sr fuzz` 会选择编辑器包。在成员目录运行则选择该成员。命令会构建所需依赖。`sr test -p asset-converter` 测试指定工具，`sr test --workspace` 测试所有成员。
 
-项目级别的 `[profile]`、`[toolchain]`、`[target]`、`[policy]` 和 `[test]` 表属于根清单。成员包含这些项目级设置会收到 `SR1002`。成员可以设置 `[policy] features`。
+`sr ci`、`sr fix`、`sr query invariants` 和 `sr query evidence` 选择所有成员。如果省略 `default-members`，在根目录构建也会选择所有成员。`sr import` 读取 Cargo 工作区的选择。若 `SR3002` 指出无法导入的模式，请在 Cargo 的 `workspace.default-members` 中直接列出目录，然后再次导入。
+
+项目级设置放在根清单中，如 `[profile]`、`[toolchain]`、`[target]`、`[policy]` 和 `[test]`。将它们放入成员清单会触发 `SR1002`。成员可指定自己的 `[policy] features`。
+
+构建脚本先输出 `cargo::rerun-if-env-changed=NAME`，才能读取对应环境变量。要给过程宏设置变量，可在根清单的 `[env]` 写入 `BUILD_FLAVOR = "enterprise"`。如果失败源自缺少环境变量，`SR5009`（脚本）或 `SR5003`（宏）会列出变量。
+
+在 `[env]` 中用 `CHECKOUT = { path = "." }` 提供工作区路径。输入相同时，第二份工作树可以复用无法读取该路径的编译。取得该变量的构建脚本会在每份工作树重新运行。编译若嵌入 `env!("CHECKOUT")`，或过程宏读取该变量或整个环境，也会重新运行。
+
+用 `REVISION = { git = "revision" }` 提供当前 `HEAD` 提交，代码中用 `option_env!("REVISION")` 读取。只有编译能看到这个变量。提交变化会重新编译读取它的 crate 及其使用者。可在只有少数使用者的 crate 中读取，或仅在 release 构建时读取。构建脚本、测试和程序运行时均不接收该值。没有提交或使用 `reftable` 的仓库不设置它。Subrosa 直接读取 Git 文件。
 
 ## 依赖 [#dependencies]
 
-在根清单的 `[policy.supply-chain]` 中设置解析阶段和 CI 使用的依赖规则。需要切换代码生成后端时，在对应的构建配置中选择。[依赖策略](/docs/guides/dependency-policy) · [编译器后端](/docs/guides/toolchains#backend-reuse)
-
-`[deps]` 指定 crate 的依赖。`[test-deps]` 指定测试、基准测试和示例的依赖。`[build-deps]` 指定构建脚本的依赖。每个条目可以是版本号、表或 `true`。`true` 选择同名的工作区成员或 `[workspace.deps]` 中的共享版本要求。
-
-使用 `member` 显式选择工作区成员。设置 `version` 可保留 Cargo 对该路径依赖的版本要求。
+`[deps]` 指定包内 crate 的依赖；`[test-deps]` 用于测试、基准和示例；`[build-deps]` 用于构建脚本。条目接受版本号、表或 `true`。`true` 按名称选取工作区成员或 `[workspace.deps]` 中的共享约束。若本地 crate 重名，用 `parser = { member = "parser" }` 明确选择成员。可加上 `version = "=1.2.3"` 保留该成员路径上的 Cargo 版本约束。
 
 ```toml
 [deps]
-parser = { member = "parser", version = "=1.2.3" }
+parser = true
 serde = { version = "1.0.229", features = ["derive"] }
 
 [test-deps]
 criterion = "0.8"
 ```
 
-## 目标 [#target]
+按平台指定同一依赖时使用表数组。各条目必须指向同一来源的同一个包，每项独立指定版本、特性和 `when` 条件。
 
-在第一个表之前设置 `default-target = "wasm32-unknown-unknown"`，常规构建就会使用该目标。`--target` 可以覆盖此值。
+```toml
+[deps]
+getrandom = [
+  { version = ">=0.3.1, <0.5", optional = true },
+  { version = "0.4", features = ["wasm_js"], when = "cfg(target_arch = \"wasm32\")" },
+]
+```
 
-## 环境 [#environment]
+每项绑定到包已解析且满足该项版本约束和全部特性的最新版本。上例的两项共用一个 `getrandom` 0.4 版本。若某项需要仅旧版本提供的特性，锁文件在 `binds` 中记录该绑定。
 
-在 `[env]` 中，`CHECKOUT = { path = "." }` 向构建代码提供工作区路径。读取此值的构建脚本会在每个工作树中再次运行。`REVISION = { git = "revision" }` 提供 `HEAD` 的提交号，编译时可用 `option_env!("REVISION")` 读取。每次提交都会重新编译读取该值的 crate。请只在少数 crate 中或仅在发行构建时读取该值。
+若 `[toolchain] targets` 中的某个目标同时满足两项条件，或两项条件相同，两项必须共用一个版本。`sr lock` 找不到共同版本时会指出目标并停止。构建时若发现其他同时生效却无共同版本的条目，会在编译前报告 `SR4029`。
+
+`sr add` 和 `sr remove` 可用 `--when` 选择一个条件。省略它时，两条命令处理适用于所有目标的条目，与不加 `--target` 的 `cargo add` 一致。例如，`sr add getrandom@0.4.2 --when 'cfg(target_arch = "wasm32")'` 修改上例第二项。新条件会增加条目。删除最后一个条目也会删除这项依赖。命令保留清单中其他字节，然后更新锁文件。
+
+```console
+$ sr add serde_json --optional
+subrosa.toml: set deps.serde_json = { version = "1.0.154", optional = true }
+subrosa.toml: set features.serde_json = ["dep:serde_json"]
+subrosa.lock: added itoa 1 1.0.19
+subrosa.lock: added memchr 2 2.8.3
+subrosa.lock: added serde_json 1 1.0.154
+subrosa.lock: added zmij 1 1.0.23
+Finished add in 659ms · 2 keys changed, 1 lock written
+```
+
+```console
+$ sr remove serde_json
+subrosa.toml: removed deps.serde_json
+subrosa.toml: set features.serde_json = []
+subrosa.lock: removed itoa 1 1.0.19
+subrosa.lock: removed memchr 2 2.8.3
+subrosa.lock: removed serde_json 1 1.0.154
+subrosa.lock: removed zmij 1 1.0.23
+Finished remove in 298ms · 2 keys changed, 1 lock written
+```
+
+## Crate [#crates]
+
+Subrosa 在 `src/lib.rs`、`src/main.rs`、`src/bin/`、`tests/`、`benches/`、`examples/` 和 `build.rs` 查找 crate。`[crates.<name>]` 可补充声明，也可配置自动发现的 crate。库和二进制程序可以同名。需要不同设置时，分别限定两者的表名。
+
+```toml
+[crates."lib:miri"]
+doctest = false
+
+[crates."bin:miri"]
+test = false
+```
+
+用库的 `crate-type` 指定输出类型。一次编译可同时生成归档和动态库。
+
+```toml
+[crates.answer]
+kind = "lib"
+crate-type = ["rlib", "dylib"]
+```
+
+`sr build` 选择该库时，会将两个文件放在 `target/<profile>/`。所选过程宏也会在此输出动态库。示例默认生成二进制程序。指定 `crate-type` 可改为生成库。
+
+```toml
+[crates.widgets]
+kind = "example"
+path = "examples/widgets.rs"
+crate-type = ["lib"]
+```
+
+`sr test` 会将这个示例编译为库。`sr build --kind example` 将库写入 `target/debug/examples/`。
+
+## 特性 [#features]
+
+`[features]` 声明包的特性以及它们启用的内容。`[feature-groups]` 声明同一次构建中互斥的特性，例如两个后端。
+
+```toml
+[features]
+default = ["std"]
+std = []
+json = ["dep:serde_json"]
+rustls = []
+native-tls = []
+
+[feature-groups]
+tls = ["rustls", "native-tls"]
+```
+
+用 `sr why feature` 查看各单元启用某个特性的原因。
+
+```console
+$ sr why feature serde/std
+serde/build-script-build build host aarch64-apple-darwin has `std`
+  because feature `default` enables it
+  because the entry `serde` of `hello` requests it
+serde/serde lib target aarch64-apple-darwin has `std`
+  because feature `default` enables it
+  because the entry `serde` of `hello` requests it
+Finished plan in 40ms · 12 units, 16 actions
+```
+
+## 构建配置 [#profiles]
+
+配置指定代码生成选项。`sr build` 使用 `dev`，`sr test` 使用 `test`。用 `--profile <name>` 选择其他配置。在 `[profile.<name>]` 中设置参数。
+
+```toml
+[profile.dev]
+debug = "limited"
+```
+
+`debug` 控制 rustc 写入的调试信息。`limited` 保留行号表和函数信息，省略类型和变量。其二进制文件比 `full` 小。[各调试级别](/docs/reference/manifest-keys#profilename)
+
+| 配置        | 用途                             | 默认设置                                                                                |
+| ----------- | -------------------------------- | --------------------------------------------------------------------------------------- |
+| `dev`       | `sr build`、`sr check`、`sr run` | 不优化，保留完整调试信息，启用检查。依赖使用 `opt-level = 1` 和行号表。                 |
+| `test`      | `sr test`                        | 与 `dev` 相同。                                                                         |
+| `release`   | `--release`                      | `opt-level = 3`，关闭调试信息、溢出检查和调试断言。                                     |
+| `bench`     | `sr bench`                       | 与 `release` 相同。                                                                     |
+| `profiling` | 性能分析                         | 在 `release` 基础上启用行号表和帧指针。                                                 |
+| `dist`      | 分发二进制文件                   | 在 `release` 基础上设置 `lto = "fat"`、一个代码生成单元和 `strip = true`。              |
+| `coverage`  | `sr test --coverage`             | 对 `test` 配置下的自有 crate 启用覆盖率插桩。                                           |
+| `fuzz`      | `sr fuzz`                        | 在 `release` 基础上启用行号表、各项检查和一个代码生成单元，与 `cargo fuzz build` 一致。 |
+
+夜间版工具链可用 `rustflags = ["-Zcodegen-backend=cranelift"]` 选择代码生成后端。先安装该工具链对应的后端组件。也可用绝对路径选取为该编译器构建的插件。复用前，Subrosa 会核对后端及系统加载器查找的库。记录不完整时会重新编译。`sr why rebuild <crate>` 显示原因。自定义后端使用本地存储。[团队存储的适用条件](/docs/reference/guides/ci#share-a-protected-branchs-builds)
+
+在内置配置中，主机单元使用 `opt-level = 0`，关闭调试信息和 LTO。自定义配置用 `inherits` 继承内置配置。以下三个表可以覆盖部分单元的设置。
+
+```toml
+[profile.custom]
+inherits = "release"
+debug = "line-tables"
+
+[profile.release.deps]
+codegen-units = 16
+
+[profile.release.host]
+opt-level = 1
+
+[profile.release.packages.image]
+opt-level = 3
+```
+
+`deps` 设置依赖单元，`host` 设置主机单元，`packages.<name>` 设置单个包。`packages."*"` 设置所有第三方包。
+
+## 工具链 [#toolchain]
+
+根清单的 `[toolchain]` 指定 Rust 工具链。`subrosa.lock` 记录确切版本。Subrosa 优先使用机器配置指定的 sysroot，其次使用 rustup 已安装的对应版本，否则将该版本安装到存储中。
+
+```toml
+[toolchain]
+channel = "1.92"
+targets = ["wasm32-unknown-unknown"]
+std = ["x86_64-pc-windows-msvc"]
+components = ["rust-src"]
+```
+
+`channel` 接受版本号、`stable`、`beta` 或 `nightly-YYYY-MM-DD`。若省略，会锁定满足 `rust-version` 的最新稳定版。`targets` 声明项目目标。`std` 为工具链添加目标标准库，不改变依赖解析。`components` 添加组件，例如 `rust-src`。
+
+## 必需检查 [#required-checks]
+
+根清单的 `[policy] required` 列出 `sr ci` 要运行的检查。
+
+```toml
+[policy]
+required = ["check", "test", "fmt"]
+```
+
+[CI 指南](/docs/reference/guides/ci)列出了各个取值。
+
+## 锁文件 [#the-lock]
+
+`subrosa.lock` 记录包版本和工具链版本。构建需要新依赖时会更新锁文件并列出改动。`sr lock` 写入锁文件。`--locked` 在需要改动锁文件时使命令失败。
+
+```console
+$ sr lock
+Lock unchanged in 3ms · 7 packages
+```
+
+`sr update` 重新解析每个锁文件，选择较新的版本。`sr update <package>` 只更新指定包。
+
+```console
+$ sr update
+Wrote `subrosa.lock` in 496ms · 7 packages
+```
+
+用 `--format json` 获取每次解析的获取、求解和验证耗时。用 `sr why package` 查找引入某个包及选择其版本的原因。
+
+```console
+$ sr why package syn
+syn 3: 3.0.10 in subrosa.lock
+  path: hello → serde 1.0.229 → serde_derive 1.0.229 → syn 3.0.10
+  required: `serde_derive 1.0.229` requires `syn ^3`
+  reason: `3.0.10` is the newest version of `syn 3.x` that the filters keep
+```
+
+解析器遵守 `[policy] min-publish-age`，默认等待发布满七天后才选择新版本。锁定时会列出暂缓采用的版本。
+
+## 下一步 [#next]
+
+- [清单键参考](/docs/reference/manifest-keys)
+- [CI](/docs/reference/guides/ci)

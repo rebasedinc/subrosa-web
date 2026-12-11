@@ -1,0 +1,37 @@
+---
+title: "术语"
+description: "阅读构建摘要或清单时查阅项目术语。"
+---
+
+| 术语                          | 含义                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------- |
+| action（操作）                | 一项编译、构建脚本执行或测试操作。                                     |
+| admission（资源调度）         | 为命令分配机器上的 CPU 槽位和内存。                                    |
+| Cargo project                 | 有 `Cargo.toml` 且没有 `subrosa.toml` 的项目。Subrosa 可以在其中试用。 |
+| context（上下文）             | 单元的角色、目标、配置、特性和工具链。                                 |
+| domain（域）                  | 共用一个锁文件和一套依赖策略的工作区成员。                             |
+| export（导出）                | 依据原生文件写入 `Cargo.toml` 和 `Cargo.lock`。                        |
+| import（导入）                | 依据 Cargo 文件写入 `subrosa.toml` 和 `subrosa.lock`。                 |
+| lock（锁文件）                | 一个域的依赖锁文件。工作区写锁（`SR5048`）控制并发写入。               |
+| machine（机器）               | 运行 `sr` 的主机及其用户配置。                                         |
+| member（成员）                | 工作区包含的包。                                                       |
+| native project（原生项目）    | 使用 `subrosa.toml` 的项目。                                           |
+| package（包）                 | 由一个清单描述、独立指定版本的单元。                                   |
+| policy（策略）                | 根清单 `[policy]` 表中的规则。                                         |
+| profile（配置）               | 一组编译设置，如 `dev` 或 `release`。                                  |
+| release（发行版）             | 指一个 `sr` 版本。Rust 发行版指 Rust 的版本。                          |
+| result（结果）                | 已验证的操作输出。                                                     |
+| reuse（复用）                 | 验证记录的输入后使用已有结果。                                         |
+| reused pass（复用的通过结果） | 验证输入后复用的先前测试通过结果。                                     |
+| shard（分片）                 | 由一个 CI 作业运行的一部分计划。                                       |
+| store（存储）                 | 保存工具链、源码和已验证结果的目录。                                   |
+| target（目标）                | 目标三元组，如 `x86_64-unknown-linux-gnu`。`target/` 指输出目录。      |
+| team store（团队存储）        | 受保护的 CI 与其他机器共享已签名结果的位置。                           |
+| toolchain（工具链）           | 锁文件记录的 Rust 版本及组件。                                         |
+| trial（试用）                 | 不导入清单，直接在 Cargo 项目中运行 Subrosa。                          |
+| unit（构建单元）              | 给定构建上下文中的一个 crate。                                         |
+| worktree（工作树）            | 一份 Git 工作树目录。                                                  |
+
+## 下一步 [#next]
+
+- [构建过程](/docs/concepts)

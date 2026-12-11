@@ -20,6 +20,7 @@ type PageMetadata = {
   index?: boolean;
   locale?: SiteLocale;
   alternatePath?: string;
+  markdownPath?: string;
 };
 
 export function pageHead({
@@ -30,6 +31,7 @@ export function pageHead({
   index = true,
   locale = "en",
   alternatePath,
+  markdownPath,
 }: PageMetadata) {
   const pageTitle = title
     ? `${title} · ${site.name}`
@@ -53,6 +55,9 @@ export function pageHead({
     ],
     links: [
       { rel: "canonical", href: url },
+      ...(markdownPath
+        ? [{ rel: "alternate", type: "text/markdown", href: site.url + markdownPath }]
+        : []),
       ...(index && alternatePath
         ? [
             { rel: "alternate", hrefLang: languageTags[locale], href: url },

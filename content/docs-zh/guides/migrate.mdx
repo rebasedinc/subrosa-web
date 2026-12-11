@@ -1,15 +1,15 @@
 ---
-title: 从 Cargo 迁移
-description: 试用 Subrosa、预览变更并导入现有的 Cargo 项目。
+title: "从 Cargo 迁移"
+description: "先在 Cargo 工作区试用，再预览和导入原生清单。"
 ---
 
-在 Cargo 工作区运行 `sr import --check`，即可在私有副本中预览迁移。它使用本机存储构建一次，原工作区保留原有文件。
+`sr import --check` 在 Cargo 工作区的私有副本中预览迁移，并用机器存储构建一次。你的工作树保留原文件。
 
 ## 试用 [#try]
 
-先在 Cargo 工作区根目录运行一次[试用构建](/docs/quickstart#try)。
+先在 Cargo 工作区的根目录完成[首次构建](/docs/quickstart)。试用会读取 Cargo 文件，在 `target/.subrosa/` 下写入工作区输出。构建脚本和测试仍可写入其他文件。
 
-试用模式会读取 Cargo 文件，并将工作区产物写入 `target/.subrosa/`。构建脚本和测试可能写入其他文件。试用支持 `sr check`、`sr build`、`sr test`、`sr run`、`sr doc` 和不分片的 `sr ci`。`sr query toolchain` 等命令需要原生清单，在导入前会报告 `SR1010`。运行 `sr clean` 可清除试用数据。[工具链选择](/docs/guides/toolchains)
+试用支持 `sr check`、`sr build`、`sr test`、`sr run`、`sr doc` 和不分片的 `sr ci`。用 `sr query --view skeleton --out <dir>` 生成容器构建上下文。`sr clean` 删除试用输出。`sr query toolchain` 等命令需要原生清单，导入前会报告 `SR1010`。[工具链选择](/docs/guides/toolchains)
 
 ## 预览 [#preview]
 
@@ -17,25 +17,23 @@ description: 试用 Subrosa、预览变更并导入现有的 Cargo 项目。
 sr import --check
 ```
 
-要测量性能，请运行 `sr import --trial`。它从空存储开始，报告获取依赖、冷构建、热构建、第二个工作树和叶节点改动五个阶段的耗时。
+若要测量性能，运行 `sr import --trial`。它从空存储开始，分别测量获取依赖、冷构建、热构建、第二份工作树和叶子 crate 的一次修改。确保两种工具使用相同的编译器、目标、包和项目标志。记录导入报告中不支持的设置。[原生冷构建测量](/docs/benchmarks#native-cold-builds)
 
-比较 Cargo 和 Subrosa 时，请使用相同的 Rust 编译器、目标、包和项目编译参数。记录导入时报告的所有不支持设置。[原生冷构建测量](/docs/benchmarks#native-cold-builds)
+用 `sr explain <code>` 查看原因和修复方法。
 
-请检查指出具体文件或设置的诊断信息。`sr explain <code>` 可以查看原因和处理方式。下表列出了常见的诊断代码。
-
-| 代码     | 处理方式                                               |
-| -------- | ------------------------------------------------------ |
-| `SR3002` | 检查点名的设置。例如，导出时会省略 `package.authors`。 |
-| `SR3003` | 手动设置该键，例如通过路径指定测试运行器。             |
-| `SR3004` | 检查 Subrosa 提供的等效选项。                          |
-| `SR3006` | 将凭据提供程序等本机设置移到本机配置中。               |
-| `SR3015` | 运行帮助信息列出的命令。                               |
+| 诊断码   | 操作                                               |
+| -------- | -------------------------------------------------- |
+| `SR3002` | 检查指定设置。例如，导出会省略 `package.authors`。 |
+| `SR3003` | 手动设置指定项，例如按路径指定测试运行器。         |
+| `SR3004` | 检查语义不同的原生设置。                           |
+| `SR3006` | 将凭据提供程序等设置移入机器配置。                 |
+| `SR3015` | 运行帮助中给出的命令。                             |
 
 ## 导入 [#import]
 
-导入会读取 `deny.toml` 和 `.cargo/audit.toml`。请逐项审查报告中的规则和例外。停用现有检查之前，先与原生检查的结果进行比较。[迁移依赖策略](/docs/guides/dependency-policy#migrate)
+导入会读取 `deny.toml` 和 `.cargo/audit.toml`。审阅报告中的规则和例外。先将原生检查与现有检查比较，再决定是否移除现有检查。[迁移依赖策略](/docs/guides/dependency-policy#migrate)
 
-1. 在干净的工作树中导入。
+1. 在干净的工作树中导入。Subrosa 写入原生清单和锁文件，再重写报告中列出的 Cargo 文件。本例使用 semver 1.0.28。
 
    ```console
    $ sr import
@@ -45,22 +43,22 @@ sr import --check
    wrote subrosa.fuzz.lock
    ```
 
-2. 先检查，再运行测试。
+2. 运行检查和测试。
 
    ```console
    $ sr check
-   Finished dev in 160ms · 1 compiled, 2 reused
+   check        passed    160ms  1 unit compiled · 2 units reused
    $ sr test
-   Finished test in 10.56s · 69 compiled, 3 reused · 38 tests passed
+   test         passed   10.56s  69 units compiled · 3 units reused · 38 tests passed
    ```
 
-3. 将测试名称和结果与 Cargo 工作区的结果进行对比。提交前请用 Git 检查改动。
+3. 将测试名称及结果与 Cargo 工作树比较。提交前用 Git 检查改动。
 
-采用 Cargo 的默认特性范围时，导入会在 `[policy]` 下写入 `unify-exempt = ["*"]`。构建时只启用所选包要求的依赖特性。若要在整个域内共享特性，请移除此项。
+如果项目使用 Cargo 默认的特性范围，导入会在 `[policy]` 中写入 `unify-exempt = ["*"]`。构建仅从所选包启用依赖特性。删除该设置可在整个域中共享特性。
 
-调用 Cargo 的构建脚本可能需要额外配置。`sr` 会优先从 Cargo 缓存读取 crates.io 的压缩包。如需离线使用，请先运行 `cargo fetch --locked`，再运行 `sr fetch --locked --offline`。
+调用 Cargo 的构建脚本可能需要额外配置。`sr` 优先从 Cargo 缓存读取 crates.io 归档。离线使用前先运行 `cargo fetch --locked`，再运行 `sr fetch --locked --offline`。
 
-## 继续阅读 [#next]
+## 下一步 [#next]
 
 - [返回 Cargo](/docs/guides/export)
-- [Subrosa 清单](/docs/guides/manifest)
+- [原生清单](/docs/guides/manifest)

@@ -1,40 +1,28 @@
 ---
-title: 概览
-description: subrosa 是什么、支持哪些平台，以及从哪里开始。
+title: "在 Rust 项目中使用 Subrosa"
+description: "在现有 Cargo 工作区构建两次，查看 Subrosa 复用了哪些工作。"
 ---
 
-import { PathCards } from "../../../src/components/site/doc-paths";
+Subrosa 是 Rust 的构建系统、包管理器和测试运行器。命令是 `sr`，编译器是标准的 `rustc`。
+在多个工作树中构建同一个 crate 时，各工作树可以从本机的共享存储中取得经过验证的产物。测试也可以复用已通过的结果。
+终端摘要分别显示构建和测试的复用情况。
 
-subrosa 是 Rust 的构建系统和包管理器，命令为 `sr`。
+## 在现有工作区中试用 [#start]
 
-- **直接在现有 Cargo 项目上试用。** `sr build` 和 `sr test` 读取你的 Cargo 文件，并把输出保存在 `target/.subrosa/` 中。Cargo 照常可用。
-- **一台机器，共享工作。** 同一台机器上的所有终端、工作树、编辑器和智能体共用一个存储，以及一份 CPU 和内存预算。两个命令需要同一项工作时，一个执行，另一个复用结果。
-- **原版 Rust。** subrosa 运行官方 `rustc`。只有编译器、编译选项和输入都一致时才复用构建结果；只有测试读取的输入未变时才复用已通过的测试。
+1. [安装 Subrosa](/docs/install)，进入 Cargo 工作区根目录。
+2. 连续运行两次 `sr build`，比较 `compiled` 和 `reused` 的数量。
+3. 连续运行两次 `sr test`。第二次的摘要会显示多少用例复用了之前的通过结果。
 
-subrosa 0.x 仍处于实验阶段，支持 macOS（Apple 芯片）、Linux x64 和 ARM64，以及 Windows x64。参见[支持范围和限制](/docs/support)。
+试用产物位于 `target/.subrosa/`，Cargo 清单保持原样。[首次构建与测试](/docs/quickstart)给出了可复现的示例和清理试用产物的命令。
 
-## 开始
+## 选择工作流程 [#decide-where-to-use-it]
 
-先[安装](/docs/install) `sr`，再选择起点。[subrosa 的工作原理](/docs/concepts)介绍存储和复用。
+| 目标                          | 入口                                                      |
+| ----------------------------- | --------------------------------------------------------- |
+| 查找常用 Cargo 命令的对应操作 | [Cargo 命令对照](/docs/cargo-commands)                    |
+| 在另一份检出中构建同一分支    | [使用多个工作树](/docs/guides/parallel-work)              |
+| 评估 CI 项目                  | [与 Cargo 并行试用](/docs/guides/ci#first-ci-integration) |
+| 配置编程智能体                | [智能体设置与结构化结果](/docs/guides/agents)             |
+| 使用原生清单创建项目          | [创建 Rust 包](/docs/new-project)                         |
 
-<PathCards>
-
-- [我已有 Rust 项目](/docs/quickstart)
-
-  在现有 Cargo 工作区中试用，无需迁移。
-
-- [我使用编程智能体](/docs/guides/agents)
-
-  在不同终端和工作树之间共享构建结果。
-
-- [我管理 Rust CI](/docs/guides/ci)
-
-  了解存储恢复、任务分片和测试策略。
-
-- [我要创建新项目](/docs/new-project)
-
-  使用原生 subrosa 清单创建一个包。
-
-</PathCards>
-
-**智能体：**请阅读[智能体](/docs/guides/agents)。使用 `sr --format json`；遇到任何错误，运行 `sr explain <code>`。
+v0.1 的接口处于实验阶段。发行包覆盖 Apple 芯片 macOS、Linux x64 和 Arm64，以及 Windows x64。[支持范围与限制](/docs/reference/support) · [v0.1 实测数据](/docs/benchmarks)

@@ -14,7 +14,7 @@ import {
 
 <BenchmarkOverview />
 
-Each pair contains one run per tool. The M1 Pro completed all twelve daily workflows. Windows reached the time limit before either ripgrep command produced a pair.
+The December 10 run measured the frozen v0.1 executable at `c2aeb142`. Each pair contains one run per tool. The M1 Pro completed all twelve daily workflows. Windows reached the time limit before either ripgrep command produced a pair.
 
 | v0.1        | Daily workflows | Cold projects | Timing pairs |
 | ----------- | --------------- | ------------- | ------------ |
@@ -41,9 +41,13 @@ On the M1 Pro, the first edit took 0.681 s with each tool to three decimal place
 
 ## Daily development [#daily-development]
 
+A warm check and a cold check answer different questions. On the M1 Pro, a cold ripgrep check took 5.000 s with Cargo and 7.155 s with Subrosa. The unchanged check took 0.169 s and 0.014 s, respectively. [Mac measurements](/docs/benchmarks/macos-arm64)
+
 <WorkflowComparison workflow="development" />
 
 ## Documentation rebuilds [#documentation-rebuilds]
+
+This phase changes ripgrep source after a documentation build and times a second invocation. The exact measurements include CPU time and peak memory.
 
 <WorkflowComparison workflow="docs" />
 
@@ -55,13 +59,19 @@ Five ripgrep requests took 25.222 s with Cargo and 7.374 s with Subrosa on the M
 
 ## Testing and coverage [#testing-and-coverage]
 
+The semver rows distinguish an unchanged test run, a fresh execution, and verification of reused passes. Compare the row that matches your CI policy. [Test reuse](/docs/concepts/reuse)
+
 <WorkflowComparison workflow="testing" />
 
 ## Release archive sizes [#disk-and-distribution]
 
+The six native executables span 22.65–40.19 MiB before compression. Downloads span 10.87–14.42 MiB. The archives exclude Rust toolchains and the build store. [Archive records](/benchmark-evidence/v0.1/archives.json)
+
 <DistributionComparison />
 
 ## Exact measurements [#exact-measurements]
+
+Each cell lists the comparison tool first and Subrosa second. Download [the data as JSON](/benchmark-data.json) or read [how each counter was measured](/docs/benchmarks/methodology).
 
 <DailyBenchmarks />
 
@@ -71,9 +81,13 @@ Five ripgrep requests took 25.222 s with Cargo and 7.374 s with Subrosa on the M
 
 ## Earlier dependency resolution study [#dependency-resolution]
 
+At `3530ef3a`, both tools resolved 387,507 of the same crates. Their graphs matched exactly for 310,330 of those crates.
+
 <ResolutionComparison />
 
 ## Earlier build compatibility study [#compatibility-and-migration]
+
+At `3530ef3a`, 867 of the top 1,000 crates had a judged result on Linux x64. Subrosa matched Cargo on 854. A match in this study covers the tested build only.
 
 <BuildCompatibility />
 

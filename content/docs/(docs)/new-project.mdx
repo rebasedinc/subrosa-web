@@ -1,15 +1,47 @@
 ---
-title: New project
-description: Create and build a package with a native subrosa manifest.
+title: "Create a Rust package"
+description: "Initialize a native manifest and run your first binary."
+reviewedFor: c2aeb142d5381054eb7516235b3125552165c550
 ---
 
-[Install subrosa](/docs/install), then create a package in a new directory.
+Create and run a binary with a native `subrosa.toml` manifest.
 
-```sh
-sr new hello
-cd hello
-sr build
-sr test
-```
+[Install `sr`](/docs/install) first. The example uses an empty directory named `hello`.
+For a directory that already contains `Cargo.toml`, use the [Cargo trial](/docs/quickstart).
 
-Open `subrosa.toml` to see the package settings. Use the [manifest guide](/docs/guides/manifest) to add members, features, or project policy. If you already have a Cargo project, start with the [quickstart](/docs/quickstart).
+1. Create the project directory.
+
+   ```sh
+   mkdir hello
+   ```
+
+2. Enter the directory.
+
+   ```sh
+   cd hello
+   ```
+
+3. Initialize the package. Subrosa takes the package name from the directory.
+
+   ```console
+   $ sr init
+   Initialized package `hello`. Try `sr run`.
+   ```
+
+4. Run the program.
+
+   ```console
+   $ sr run
+   Hello, world!
+   ```
+
+   The example shows the program's standard output. Build progress appears on standard error.
+   Subrosa selects the toolchain, writes `subrosa.lock`, and compiles `src/main.rs`.
+   Commit the manifest and lockfile with the source so CI can build the same inputs.
+
+Use `sr init --lib` to create a library. In an existing directory, `sr init` preserves existing source files.
+
+## Next
+
+- [Read the native manifest](/docs/guides/manifest)
+- [Run checks in CI](/docs/reference/guides/ci)

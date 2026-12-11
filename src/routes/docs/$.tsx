@@ -11,6 +11,7 @@ export const Route = createFileRoute("/docs/$")({
           title: loaderData.title,
           description: loaderData.description,
           alternatePath: loaderData.alternatePath,
+          markdownPath: loaderData.markdownPath,
           type: "article",
         })
       : {},

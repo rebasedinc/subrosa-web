@@ -1,37 +1,63 @@
 ---
-title: 返回 Cargo
-description: 从 Subrosa 项目配置导出 Cargo 文件。
+title: "返回 Cargo"
+description: "导出 Cargo 清单和锁文件，并用 Cargo 验证项目。"
 ---
 
-`sr export` 会写入工作区根目录及各成员的 `Cargo.toml` 和 `Cargo.lock`。项目指定了工具链频道时，也会写入 `rust-toolchain.toml`。Cargo 文件无法表示的每一项 Subrosa 配置都会产生一条警告。
+`sr export` 根据原生文件为工作区根目录和各成员生成 `Cargo.toml`，并生成 `Cargo.lock`。如果根清单的 `[toolchain]` 指定了 `channel`，它还会生成 `rust-toolchain.toml`。输出会列出 Cargo 文件无法表达的设置。
 
-1. 执行导出，并查看警告和生成的文件。
+## 操作步骤 [#steps]
 
-   ```sh
-   sr export
-   ```
+1. 运行 `sr export`。检查输出中列出的设置和生成的文件。
+2. 若 Cargo 缓存缺少依赖，运行 `cargo fetch --locked`。
+3. 依次运行 `cargo metadata --locked --offline`、`cargo build --locked` 和 `cargo test --locked`。
+4. 提交导出的文件。之后可用 `sr export --check` 检查文件是否需要更新。
+5. 若要完全返回 Cargo，在单独的工作树中删除原生清单和锁文件。
+6. 在该工作树中运行 `cargo metadata --locked`、`cargo build --locked` 和 `cargo test --locked`，然后再提交删除操作。
 
-2. 使用 Cargo 验证。
+## 限制 [#limits]
 
-   ```sh
-   cargo fetch --locked
-   cargo build --locked
-   cargo test --locked
-   ```
+`SR3012` 列出导出时省略的项目。`SR3004` 列出 Cargo 解释方式不同的项目。下面是[入门指南](/docs/quickstart)中 semver 示例的输出。
 
-3. 提交导出的文件。`sr export --check` 可验证现有文件是否仍与导出结果一致。
-4. 要退出迁移，请在单独的工作副本中移除 Subrosa 清单和锁文件，运行上面三个 Cargo 命令验证后再提交。
+```console
+$ sr export
+warning[SR3012]: `subrosa.toml`: the export leaves out `[policy] allow`
+  = note: Cargo runs no check of the policy. `sr ci` runs it.
+warning[SR3012]: `subrosa.lock`: the export leaves out each solution but `default`
+  = note: `Cargo.lock` holds the `default` solution of each domain.
+warning[SR3012]: `fuzz/subrosa.toml`: the export leaves out the fuzz crate `parse_version`
+  = note: Cargo builds no fuzz crate of a package. cargo-fuzz takes its own package.
+warning[SR3012]: `fuzz/subrosa.toml`: the export leaves out the fuzz crate `parse_version_req`
+  = note: Cargo builds no fuzz crate of a package. cargo-fuzz takes its own package.
+warning[SR3012]: `fuzz/subrosa.toml`: the export leaves out the fuzz crate `sort_version`
+  = note: Cargo builds no fuzz crate of a package. cargo-fuzz takes its own package.
+Finished export · 2 files, 0 written
+```
 
-## Cargo 无法表示的配置 [#what-cargo-cannot-hold]
+| 原生设置                                                                                     | Cargo 的行为                                                                                |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 根清单的 `[policy]` 和成员的 `[policy] features`                                             | Cargo 不执行策略检查。`sr ci` 会执行。                                                      |
+| `[test]`                                                                                     | Cargo 没有相应的超时、慢测试、重试或测试分组设置。                                          |
+| `default-target`（Cargo 的 `build.target`）、`[env]`、`[target]`、`[registries]`、`[vendor]` | Cargo 从 `.cargo/config.toml` 读取这些值。导出不会写该文件。                                |
+| `[domains]`                                                                                  | Cargo 在一个工作区中统一解析所有成员，共用一个锁文件。                                      |
+| `subrosa.lock` 中除 `default` 外的解                                                         | `Cargo.lock` 仅包含每个域的 `default` 解。                                                  |
+| `[toolchain] nightly`                                                                        | Cargo 对所有单元使用同一套工具链。                                                          |
+| 只有 `[toolchain] components` 或 `std`，没有 `channel`                                       | 导出不会生成工具链文件，rustup 不会为 Cargo 安装额外组件。                                  |
+| `members` 中以 `!` 开头的项                                                                  | Cargo 不会在按路径指定的成员内排除某个子路径。                                              |
+| 配置中的 `frame-pointers`、`rustflags`、覆盖率或 libFuzzer 编译标志                          | Cargo 没有对应的稳定配置键。读取配置中的 `rustflags` 需要 `-Z profile-rustflags`。          |
+| 不替换测试的 `ui` crate                                                                      | Cargo 不运行这些用例。`sr test` 会运行。                                                    |
+| fuzz crate                                                                                   | Cargo 不构建包内的 fuzz crate。cargo-fuzz 使用独立的包。                                    |
+| 特性组                                                                                       | Cargo 可同时启用组内的两个特性。                                                            |
+| 产物依赖                                                                                     | 稳定版 Cargo 无法构建此类依赖，导出时省略。                                                 |
+| 依赖的 `public`                                                                              | 稳定版 Cargo 不检查公开依赖，并会对 `public` 发出警告。                                     |
+| 依赖的 `cfg`                                                                                 | Cargo 不会仅为单个依赖传递 `--cfg`。                                                        |
+| 多成员工作区的依赖特性（`SR3004`）                                                           | Cargo 按本次命令选择的包合并特性。Subrosa 默认在整个域中合并。                              |
+| `[policy] unify-exempt`（`SR3004`）                                                          | Cargo 对所有依赖都按所选包合并特性。列出名称可对个别依赖使用该规则。`["*"]` 与 Cargo 一致。 |
+| 单个 crate 的 `deps`（`SR3004`）                                                             | Cargo 把包的所有依赖提供给包内的每个 crate。                                                |
+| 与依赖配置不同的 `[profile.<name>.host]` 项（`SR3004`）                                      | 对依赖的主机单元，Cargo 优先使用 `package."*"`，其次才是 `build-override`。                 |
 
-`SR3012` 会列出各项无法导出的 Subrosa 配置。主要包括以下几类。
+原生更新后，导出还会解析 Cargo 要为新版本锁定的可选依赖。Cargo 离线运行需要本地依赖副本。如果源码存储为空，`sr export` 会从配置的注册表读取包元数据。
 
-- `[policy]` 中的键。可以通过 `sr ci` 执行策略检查。
-- `[test]` 设置。Cargo 无法表示测试超时、重试和测试分组。
-- `subrosa.lock` 中除 `default` 以外的依赖解析结果。
-- `[domains]`。Cargo 对一个工作区只解析一次依赖，并使用一个锁文件。
-- Cargo 从 `.cargo/config.toml` 读取的设置： `[env]`, `[target]`, `[registries]`, and `[vendor]`.
+## 下一步 [#next]
 
-`SR3004` 会指出 Cargo 对某个配置的解释不同。Cargo 会针对一次命令所选的包合并同一依赖的特性，Subrosa 则在域的各个成员间合并。
-
-修改 `subrosa.lock` 后，Cargo 可能会拒绝以 `--locked` 运行。先运行一次普通的 `cargo` 命令完善 `Cargo.lock`，再次执行 `sr export` 时会保留该命令添加的内容。
+- [外部工具](/docs/reference/guides/reference/tools)
+- [CI](/docs/reference/guides/ci)

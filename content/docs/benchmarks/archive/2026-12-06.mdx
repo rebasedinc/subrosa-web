@@ -41,15 +41,15 @@ This candidate snapshot includes retained daily measurements and newer samples f
 
 The December 6 study used a Subrosa executable built on {run.subrosaSizeBuild.host}.
 
-<pre>
-  <code>{run.subrosaSizeBuild.command}</code>
-</pre>
+```sh
+cargo build --locked --profile dist --bin sr
+```
 
 subrosa executable SHA-256
 
-<pre>
-  <code>{run.subrosaSizeBuild.sha256}</code>
-</pre>
+```text
+c8b8bb22b131df633b26fed94fcadb04c4c8188ca86850a30751387debba280c
+```
 
-<a href={run.docsRebuildMethod}>Archived docs rebuild methodology</a> · [Current benchmark
+[Archived docs rebuild methodology](/benchmark-evidence/2026-12-06/docs-rebuild-setup.json) · [Current benchmark
 methodology](/docs/benchmarks/methodology)

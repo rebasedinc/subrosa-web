@@ -1,22 +1,24 @@
 ---
-title: 构建与检查
-description: 为日常 Rust 开发选择合适的 Subrosa 命令。
+title: "构建、检查和测试"
+description: "选择开发命令，区分构建产物复用和测试通过结果复用。"
 ---
 
-| 目标                                     | 命令                     |
-| ---------------------------------------- | ------------------------ |
-| 获取编译器反馈，省去二进制文件的链接步骤 | `sr check`               |
-| 在本地生成构建产物                       | `sr build`               |
-| 构建并运行可执行文件                     | `sr run`                 |
-| 构建 API 文档                            | `sr doc`                 |
-| 在含有 `subrosa.toml` 的工作区中排查重建 | `sr why rebuild <crate>` |
+在包目录或工作区目录中运行命令。要评估现有 Cargo 工作区，请从[首次构建](/docs/quickstart)开始。
 
-完整的命令对应关系见[从 Cargo 开始](/docs/cargo-commands)。如果你在多个终端构建，请参阅[并行开发](/docs/guides/parallel-work)。
+| 目标               | 命令                     | 结果                                 |
+| ------------------ | ------------------------ | ------------------------------------ |
+| 查看编译诊断       | `sr check`               | 检查选定的包，不链接最终二进制文件。 |
+| 生成构建产物       | `sr build`               | 编译缺失的单元，复用符合条件的产物。 |
+| 运行程序           | `sr run`                 | 构建并启动二进制程序。               |
+| 生成 API 文档      | `sr doc`                 | 使用选定工具链的 rustdoc。           |
+| 查找重新构建的原因 | `sr why rebuild <crate>` | 在原生工作区中解释操作为何执行。     |
 
 ## 测试 [#testing]
 
-```sh
-sr test
-```
+修改代码后运行 `sr test`。摘要会分别统计构建操作和测试用例。
+`71 units reused` 表示复用了 71 项构建操作。`38 tests passed (38 reused from this machine)` 表示 38 个用例均复用了本机已有的通过结果。
 
-请遵循项目的测试复用策略。原生工作区可以在清单的 `[test]` 节中用 `reuse = false` 关闭测试结果复用。`sr test --verify-reuse` 会重新执行本来会复用的已通过测试，并比较结果。请参阅 [CI 中的复用验证](/docs/guides/ci#verify-reuse)和[支持范围和限制](/docs/support)，了解跟踪的边界。
+要重跑本可复用的用例并比较结果，请运行 `sr test --verify-reuse`。结果不一致时报告 `SR5076`。
+在原生清单的 `[test]` 下设置 `reuse = false`，即可默认重新执行测试。
+
+[复用条件](/docs/concepts/reuse) · [CI 验证](/docs/guides/ci#verify-reuse) · [测试命令参考](/docs/reference/commands/sr-test)

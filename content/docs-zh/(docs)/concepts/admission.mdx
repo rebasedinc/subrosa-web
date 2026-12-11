@@ -1,0 +1,38 @@
+---
+title: "资源调度"
+description: "了解并发命令何时需要等待 CPU 或内存。"
+---
+
+机器上的多个 `sr` 命令共享 CPU 和内存。并发构建、检查和测试在开始执行前先申请资源。
+
+## 调度方式 [#how-it-works]
+
+- 每项操作在启动前申请 CPU 槽位并预留内存。
+- 机器配置项 `jobs`、选项 `-j` 或变量 `SUBROSA_JOBS` 指定槽位数。默认值取自机器可用的并行度。
+- Subrosa 记录单元的内存峰值，用于下次预留内存。
+- 两个命令请求同一项操作时，一个执行，另一个等待结果。
+- 在 Linux 上，委派的 cgroup 可用于统计操作进程的资源使用量。
+
+## 等待资源 [#when-work-waits]
+
+`SR5029` 指出等待原因：`cpu`、`memory`、表示可用内存偏低的 `pressure`，或 `exclusive`。备注最多列出三个占用 CPU 槽位的命令。资源可用时继续执行。
+
+```console
+$ sr explain SR5029
+SR5029: work waits for machine admission
+
+The machine admission service holds work back. The reason is `cpu` for CPU
+slots, `memory` for a memory reservation, `pressure` for low available memory,
+or `exclusive` for work that needs an idle machine.
+```
+
+`sr import` 等会修改工作区的命令还会获取工作区锁。另一个写入命令等待此锁时会报告 `SR5048`。
+
+## 限制 [#limits]
+
+调度器只为 `sr` 命令分配资源。`cargo build` 等其他进程会影响机器的可用内存。
+
+## 下一步 [#next]
+
+- [复用](/docs/concepts/reuse)
+- [并行开发](/docs/guides/parallel-work)

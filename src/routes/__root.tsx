@@ -1,7 +1,7 @@
 import { createRootRoute, HeadContent, Scripts, useLocation } from "@tanstack/react-router";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import { Fragment, lazy, Suspense, type ReactNode } from "react";
-import { SiteFooter, SiteHeader } from "@/components/site/chrome";
+import { DocsFooter, SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { socialImages } from "@/lib/metadata";
 import { chineseUi, languageTags, localeForPath } from "@/lib/locales";
 import { site } from "@/lib/site";
@@ -39,6 +39,8 @@ function SiteDocument({ children }: { children: ReactNode }) {
   const pathname = useLocation({ select: (location) => location.pathname });
   const locale = localeForPath(pathname);
   const isHome = pathname === "/" || pathname === "/zh" || pathname === "/zh/";
+  // Docs pages end with a one-line footer, so the large footer does not cover the sidebar.
+  const isDocs = /^\/(?:zh\/)?docs(?:\/|$)/.test(pathname);
   return (
     <html
       lang={languageTags[locale]}
@@ -75,10 +77,13 @@ function SiteDocument({ children }: { children: ReactNode }) {
               </div>
             )}
             <div className="flex min-h-svh flex-col">
-              <SiteHeader locale={locale} />
+              {/* On narrow screens the docs bar takes the place of the site header. */}
+              <div className={isDocs ? "max-md:hidden" : "contents"}>
+                <SiteHeader locale={locale} />
+              </div>
               {children}
             </div>
-            <SiteFooter locale={locale} />
+            {isDocs ? <DocsFooter locale={locale} /> : <SiteFooter locale={locale} />}
           </div>
         </RootProvider>
         <Scripts />

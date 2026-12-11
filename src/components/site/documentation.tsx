@@ -1,14 +1,31 @@
 import collections from "collections/browser";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
-import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
+import {
+  DocsBody,
+  DocsDescription,
+  DocsPage,
+  DocsTitle,
+  MarkdownCopyButton,
+  ViewOptionsPopover,
+} from "fumadocs-ui/layouts/docs/page";
 import defaultMdxComponents from "fumadocs-ui/mdx";
-import { createContext, use, type ComponentProps } from "react";
+import { createContext, use, useMemo, type ComponentProps, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { DocsMenuLinks } from "@/components/site/chrome";
+import { groupPageTree, sidebarComponents } from "@/components/site/docs-sidebar";
+import { Mermaid } from "@/components/site/mermaid";
+import { site } from "@/lib/site";
+import { LogoLockup } from "@/components/site/logo";
+import { cn } from "@/lib/utils";
 import { getDoc } from "@/lib/doc-loader";
 import type { SiteLocale } from "@/lib/locales";
 
 type TranslationStatus = { pages: ReadonlySet<string>; stale: boolean; alternatePath?: string };
 const Translation = createContext<TranslationStatus | null>(null);
+
+/** The Markdown copy of the current English page, for the copy and "Open in" actions. */
+const MarkdownCopy = createContext<string | undefined>(undefined);
 
 function LocalizedLink({ href, children, ...props }: ComponentProps<"a">) {
   const pages = use(Translation)?.pages;
@@ -35,7 +52,15 @@ function LocalizedLink({ href, children, ...props }: ComponentProps<"a">) {
   );
 }
 
-const mdxComponents = { ...defaultMdxComponents, a: LocalizedLink };
+const mdxComponents = { ...defaultMdxComponents, a: LocalizedLink, Mermaid };
+
+/** Shows the `code` spans of a frontmatter description as code. */
+function inlineCode(text: string | undefined): ReactNode {
+  if (!text) return text;
+  return text
+    .split(/`([^`]+)`/)
+    .map((part, index) => (index % 2 ? <code key={index}>{part}</code> : part));
+}
 
 const loaderOptions: Parameters<typeof collections.docs.createClientLoader>[0] = {
   component: DocArticle,
@@ -47,14 +72,26 @@ function DocArticle({
   toc,
 }: Parameters<NonNullable<typeof loaderOptions.component>>[0]) {
   const translation = use(Translation);
+  const markdownUrl = use(MarkdownCopy);
   return (
     <DocsPage
       toc={toc}
       full={frontmatter.full}
+      breadcrumb={{ enabled: false }}
+      tableOfContent={{ style: "clerk" }}
+      tableOfContentPopover={{ style: "clerk" }}
       className="max-w-none px-(--page-gutter) md:px-(--page-gutter) xl:px-(--page-gutter)"
     >
-      <DocsTitle>{frontmatter.title}</DocsTitle>
-      <DocsDescription className="mb-3">{frontmatter.description}</DocsDescription>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <DocsTitle>{frontmatter.title}</DocsTitle>
+        {markdownUrl && (
+          <div className="flex shrink-0 items-center gap-2">
+            <MarkdownCopyButton markdownUrl={markdownUrl} />
+            <ViewOptionsPopover markdownUrl={markdownUrl} />
+          </div>
+        )}
+      </div>
+      <DocsDescription className="mb-3">{inlineCode(frontmatter.description)}</DocsDescription>
       <DocsBody>
         {translation?.stale && (
           <p
@@ -92,16 +129,37 @@ export function Documentation({
   data: Awaited<ReturnType<typeof getDoc>>;
   locale: SiteLocale;
 }) {
-  const { tree, path } = useFumadocsLoader(data);
+  const { tree: pageTree, path } = useFumadocsLoader(data);
+  const tree = useMemo(() => groupPageTree(pageTree, locale), [pageTree, locale]);
   const article = clients[locale].useContent(path);
   const isChinese = locale === "zh";
   return (
     <DocsLayout
       tree={tree}
       nav={{
-        title: isChinese ? "Subrosa / 文档" : "Subrosa / Docs",
         url: isChinese ? "/zh/docs" : "/docs",
+        // On narrow screens the docs bar replaces the site header, so its title is the logo and goes home.
+        title: ({ className, ...props }) => (
+          <>
+            <Link
+              to={isChinese ? "/zh" : "/"}
+              aria-label={isChinese ? "Subrosa 首页" : "Subrosa home"}
+              className="inline-flex min-h-11 items-center md:hidden"
+            >
+              <LogoLockup alt="" className="h-6" />
+            </Link>
+            <a {...props} className={cn(className, "flex-col items-start gap-0 max-md:hidden")}>
+              <span className="text-sm font-medium text-fd-foreground">
+                {isChinese ? "版本" : "Version"} {site.version}
+              </span>
+              <span className="text-xs font-normal text-fd-muted-foreground">
+                {isChinese ? "测试版文档" : "Beta documentation"}
+              </span>
+            </a>
+          </>
+        ),
       }}
+      sidebar={{ footer: <DocsMenuLinks locale={locale} />, components: sidebarComponents }}
       themeSwitch={{ enabled: false }}
     >
       <Translation
@@ -115,7 +173,7 @@ export function Documentation({
             : null
         }
       >
-        {article}
+        <MarkdownCopy value={data.markdownPath}>{article}</MarkdownCopy>
       </Translation>
     </DocsLayout>
   );

@@ -35,6 +35,7 @@ export function renderGuide(markdown, name, revision, sources) {
       const path = url.pathname.slice(prefix.length);
       if (url.pathname.startsWith(prefix) && sources.has(path))
         node.url = guideHref(path.slice(root.length), url.hash, url.search);
+      else if (path === "docs/guides/llms.txt") node.url = "/llms.txt";
       else if (path === "benchmarks/README.md" || path === "benchmarks/comparisons.md")
         node.url = "/docs/benchmarks";
       else if (path === "benchmarks/release/README.md")
@@ -66,29 +67,29 @@ async function syncGuides({ revision, tag, guides }, readGuide) {
       const name = path.slice(root.length);
       if (referenceTopic(name)) continue; // The verified CLI writes the five reference topics.
       const page = guideFile(name);
-      // A reviewed page may contain measurements collected after the release binaries were built.
-      const render = async () => renderGuide(await readGuide(path), name, tag || revision, sources);
-      if (page.startsWith(releaseGuideDirectory + "/")) {
-        const target = join(stage, page.slice(releaseGuideDirectory.length + 1) + ".mdx");
-        await mkdir(dirname(target), { recursive: true });
-        const current = await readFile(join("content/docs", page + ".mdx"), "utf8").catch(
-          (error) => {
-            if (error.code !== "ENOENT") throw error;
-          },
-        );
-        if (current?.match(/^---\n[\s\S]*?\n---\n/)?.[0].includes(`\nreviewedFor: ${revision}\n`)) {
-          await writeFile(target, current);
-          continue;
-        }
-        const { title, body } = await render();
-        await writeFile(target, `---\ntitle: ${JSON.stringify(title)}\n---\n\n${body}`);
-      } else {
-        const target = join("content/docs", page + ".mdx");
-        const current = await readFile(target, "utf8");
-        const header = current.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/);
-        if (!header) throw new Error(`Missing frontmatter in ${target}`);
-        const { body } = await render();
-        updates.push([target, header[0] + "\n" + body]);
+      const target = join("content/docs", page + ".mdx");
+      const current = await readFile(target, "utf8").catch((error) => {
+        if (error.code !== "ENOENT") throw error;
+      });
+      const header = current?.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/)?.[0];
+      // Editors can verify newer instructions against the exact binary that will publish them.
+      const reviewed = header?.split(/\r?\n/).includes(`reviewedFor: ${revision}`);
+      const staged = page.startsWith(releaseGuideDirectory + "/");
+      if (!staged && !header) throw new Error(`Missing frontmatter in ${target}`);
+      let content = current;
+      if (!reviewed) {
+        const { title, body } = renderGuide(await readGuide(path), name, tag || revision, sources);
+        const frontmatter = staged
+          ? `---\ntitle: ${JSON.stringify(title)}\n---\n`
+          : header.replace(/^reviewedFor: [^\n]+\n/m, "");
+        content = frontmatter + "\n" + body;
+      }
+      if (staged) {
+        const output = join(stage, page.slice(releaseGuideDirectory.length + 1) + ".mdx");
+        await mkdir(dirname(output), { recursive: true });
+        await writeFile(output, content);
+      } else if (!reviewed) {
+        updates.push([target, content]);
       }
     }
     for (const [target, content] of updates) await writeFile(target, content);

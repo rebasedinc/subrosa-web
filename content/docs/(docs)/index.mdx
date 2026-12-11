@@ -1,40 +1,31 @@
 ---
-title: Overview
-description: What subrosa is, what it runs on, and where to start.
+title: Subrosa for Rust projects
+description: Build a Cargo workspace twice and see which work Subrosa reuses.
 ---
 
-import { PathCards } from "../../../src/components/site/doc-paths";
+Subrosa is a build system, package manager, and test runner for Rust. Its command is `sr`. It uses stock `rustc`.
 
-subrosa is a build system and package manager for Rust. Its command is `sr`.
+If you build the same crates in several worktrees, each checkout can use verified outputs from one machine store.
+Tests can also reuse a passing result when their observed inputs still match. Both forms of reuse appear in the terminal summary.
 
-- **Try it on your Cargo project as it is.** `sr build` and `sr test` read your Cargo files and keep their outputs in `target/.subrosa/`. Cargo keeps working.
-- **One machine, shared work.** Every terminal, worktree, editor, and agent shares one store and one CPU and memory budget. When two commands need the same work, one does it and the other reuses the result.
-- **Stock Rust.** It runs the official `rustc`. It reuses a build only when the compiler, flags, and inputs match, and a passed test only while the inputs it read are unchanged.
+## Try it in your workspace [#start]
 
-subrosa 0.x is experimental. It runs on macOS (Apple Silicon), Linux x64 and ARM64, and Windows x64. See [Support and limits](/docs/support).
+1. [Install Subrosa](/docs/install) and open the root of a Cargo workspace.
+2. Run `sr build` twice. Compare the `compiled` and `reused` counts.
+3. Run `sr test` twice. The second summary identifies cases that reused a pass.
 
-## Start
+Subrosa writes its trial outputs under `target/.subrosa/`. Your Cargo manifests stay in place.
+The [first build and test](/docs/quickstart) includes a reproducible example and the command to remove the trial.
 
-[Install](/docs/install) `sr`, then choose where to start. [How subrosa works](/docs/concepts) explains the store and reuse.
+## Decide where to use it
 
-<PathCards>
+| If you want to…                           | Start here                                                          |
+| ----------------------------------------- | ------------------------------------------------------------------- |
+| Compare your usual Cargo commands         | [Cargo command equivalents](/docs/cargo-commands)                   |
+| Build the same branch in another checkout | [Work in several worktrees](/docs/guides/parallel-work)             |
+| Check whether CI can adopt Subrosa        | [Run a trial alongside Cargo](/docs/guides/ci#first-ci-integration) |
+| Configure a coding agent                  | [Agent setup and structured results](/docs/guides/agents)           |
+| Start with a native manifest              | [Create a Rust package](/docs/new-project)                          |
 
-- [I have a Rust project](/docs/quickstart)
-
-  Try subrosa in a Cargo workspace without migrating.
-
-- [I work with coding agents](/docs/guides/agents)
-
-  Share build results across terminals and worktrees.
-
-- [I manage Rust CI](/docs/guides/ci)
-
-  Evaluate store restoration, sharding, and test policy.
-
-- [I’m starting a new project](/docs/new-project)
-
-  Create a package with a native subrosa manifest.
-
-</PathCards>
-
-**Agents:** read [Agents](/docs/guides/agents). Use `sr --format json`, and `sr explain <code>` for any error.
+The v0.1 interface is experimental. Release archives cover Apple Silicon macOS, Linux x64 and Arm64, and Windows x64.
+Check host requirements, test observation limits, and the workloads measured on your platform. [Support and limits](/docs/reference/support) · [v0.1 measurements](/docs/benchmarks)

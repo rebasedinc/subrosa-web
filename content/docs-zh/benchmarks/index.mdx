@@ -14,7 +14,7 @@ import {
 
 <BenchmarkOverview />
 
-每组数据包含两种工具各一次运行。M1 Pro 完成了全部 12 项日常工作流。Windows 上的两个 ripgrep 命令均未在时限内完成配对测量。
+12 月 10 日的测量使用 v0.1 冻结提交 `c2aeb142` 对应的可执行文件。每组数据包含两种工具各一次运行。M1 Pro 完成了全部 12 项日常工作流。Windows 上的两个 ripgrep 命令均未在时限内完成配对测量。
 
 | v0.1        | 日常工作流 | 冷构建项目 | 配对测量 |
 | ----------- | ---------- | ---------- | -------- |
@@ -41,9 +41,13 @@ M1 Pro 上，两种工具的首次编辑构建耗时均为 0.681 s（保留三�
 
 ## 日常开发 [#daily-development]
 
+在 M1 Pro 上，Cargo 和 Subrosa 冷检查 ripgrep 分别耗时 5.000 s 和 7.155 s。源码不变时重查分别耗时 0.169 s 和 0.014 s。[Mac 测量记录](/zh/docs/benchmarks/macos-arm64)
+
 <WorkflowComparison workflow="development" />
 
 ## 重新构建文档 [#documentation-rebuilds]
+
+先构建 ripgrep 文档，再修改源码并测量第二次构建。完整数据还列出 CPU 时间和峰值内存。
 
 <WorkflowComparison workflow="docs" />
 
@@ -55,13 +59,19 @@ M1 Pro 上，两种工具的首次编辑构建耗时均为 0.681 s（保留三�
 
 ## 测试与覆盖率 [#testing-and-coverage]
 
+semver 的数据分别列出未改动时的测试、重新执行和验证复用结果的耗时。按 CI 要求选择对应的测量项。[测试复用](/docs/concepts/reuse)
+
 <WorkflowComparison workflow="testing" />
 
 ## 发布归档大小 [#disk-and-distribution]
 
+六个原生可执行文件解压后为 22.65–40.19 MiB，下载大小为 10.87–14.42 MiB。归档不含 Rust 工具链和构建存储。[归档记录](/benchmark-evidence/v0.1/archives.json)
+
 <DistributionComparison />
 
 ## 完整测量数据 [#exact-measurements]
+
+每个单元格先列对照工具，再列 Subrosa。[下载 JSON 数据](/benchmark-data.json)或查看[资源计数器的测量方法](/zh/docs/benchmarks/methodology)。
 
 <DailyBenchmarks />
 
@@ -71,9 +81,13 @@ M1 Pro 上，两种工具的首次编辑构建耗时均为 0.681 s（保留三�
 
 ## 早期依赖解析研究 [#dependency-resolution]
 
+在提交 `3530ef3a` 上，两种工具都成功解析了 387,507 个相同的 crate，其中 310,330 个的依赖图完全一致。
+
 <ResolutionComparison />
 
 ## 早期构建兼容性研究 [#compatibility-and-migration]
+
+在提交 `3530ef3a` 上，Linux x64 上排名前 1,000 的 crate 中有 867 个得到了可判定的结果。Subrosa 与 Cargo 在其中 854 个上的构建结果一致。此处只比较所测的构建。
 
 <BuildCompatibility />
 

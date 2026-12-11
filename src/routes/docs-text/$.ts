@@ -10,7 +10,7 @@ export const Route = createFileRoute("/docs-text/$")({
         const page = path && source.getPage(path === "index" ? [] : path.split("/"));
         if (!page) return new Response(null, { status: 404 });
         return new Response(await pageMarkdown(page), {
-          headers: { "content-type": "text/plain; charset=utf-8" },
+          headers: { "content-type": "text/markdown; charset=utf-8" },
         });
       },
     },

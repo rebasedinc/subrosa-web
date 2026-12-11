@@ -1,19 +1,19 @@
 ---
-title: 异步方法的增量构建
-description: 将选定的异步方法移入辅助 crate，缩短重新构建的时间。
+title: "缩短异步方法的重新编译时间"
+description: "用私有辅助 crate 编译选定的异步方法。"
 ---
 
-如果依赖中的异步方法导致当前 crate 修改后的构建缓慢，可以试用此方法。私有辅助 crate 编译选定的方法体。当你的 crate 发生变更时，`rustc` 可复用已编译的方法体。请在变更前后测量同一项修改。定义这些方法的库发生变化时，辅助 crate 也会重新构建。
+如果修改调用方后编译耗时很长，可以让一个私有辅助 crate 编译选定的异步方法体。改动调用方时，rustc 就有机会复用这些代码。用同一项改动比较前后耗时。修改定义方法的库时，辅助 crate 仍需重新编译。
 
 ## 选择方法 [#choose-the-methods]
 
-需要原生工作区和 Rust 1.88 或更高版本。辅助 crate 使用 `preinstantiate` 0.1.2。每个目标都必须支持标准库。
+从包含私有二进制包或库的原生工作区开始。Rust 版本至少为 1.88，每个目标都必须支持标准库。辅助 crate 使用 `preinstantiate` 0.1.2。
 
-从直接且无条件的库依赖中选择具体类型的公开异步方法。请选择 crate 实际使用而且无需显式泛型参数的方法。用 Rust 路径和参数个数指定方法，计入 `self`。例如，`api::Store::read/1` 表示 `async fn read(&self)`。
+选择直接、无条件库依赖中的公开异步方法。方法必须属于具体类型，且无需显式泛型实参。提供 Rust 路径和参数数量，计入 `self`。支持零到十二个参数。`api::Store::read/1` 表示 `async fn read(&self)`。每个方法使用一个独立参数。仅选择调用方实际使用的方法。某个方法可能在第一次生成机器码时才会编译失败。
 
-## 应用修改 [#apply]
+## 审阅并应用改动 [#review-and-apply-the-edit]
 
-1. 保存修改集并阅读预览。
+1. 将计划写入新文件，检查预览。下例展示新增的导入。
 
    ```console
    $ sr preinstantiate app/src/main.rs api::Store::read/1 --output ../async-edits.jsonl
@@ -22,20 +22,26 @@ description: 将选定的异步方法移入辅助 crate，缩短重新构建的�
    +extern crate app_preinstantiate as _;
    ```
 
-2. 在同一提交的单独工作树中应用修改集。
+2. 在同一提交的另一份工作树中检查并应用改动。
 
    ```console
    $ sr check -p app --edits ../async-edits.jsonl --accept
    Candidate passed · 6 edits, written
    ```
 
-3. 在那里运行 `sr build` 和 `sr test`。用 Git 审查辅助 crate、源码、清单和锁文件。
-4. 如果团队也使用 Cargo 构建，请运行 `sr export` 并提交结果。
+3. 在该工作树运行 `sr build` 和 `sr test`。用 Git 检查辅助 crate、源文件、清单和锁文件。
+4. 如果团队也使用 Cargo，运行 `sr export`，将导出的清单和锁文件一起提交。
 
-省略 `--accept` 即可在私有副本中检查。如果预览后文件发生变化，`SR1026` 会指出该文件。此时请重新生成修改集。`sr --format json preinstantiate` 将修改集写入标准输出。
+省略 `--accept` 即可在私有副本中验证改动。编译失败时，项目文件保持原样。如果预览后有文件改动，`SR1026` 会指出文件。重新生成并审阅计划。智能体可用 `sr --format json preinstantiate` 在标准输出中读取同一组改动。
 
 ## 限制 [#limits]
 
-- 优化级别为 `0`、`1`、`s` 或 `z` 时辅助 crate 才能起作用。在 `2` 或 `3` 下，辅助 crate 为空。
-- `SR1022` 会说明选择遭拒、辅助 crate 名称被占用或文件无法写入的原因。该命令拒绝可选依赖、限定平台的依赖、发布到注册表的包，以及支持 Rust 1.88 之前版本的包。
-- 要改变选择，请编辑辅助 crate 的源码，并将其纳入版本控制。
+当优化级别为 `0`、`1`、`s` 或 `z` 时，辅助 crate 会编译方法体。标准 rustc 默认可以在这些级别共享生成的代码。级别 `2` 和 `3` 会保留空辅助 crate。显式编译器设置可能改变共享行为。
+
+`SR1022` 会说明拒绝的方法、重复的辅助 crate 名称或无法写入的文件。命令拒绝可选或平台专属的依赖，也拒绝发布到注册表或支持 Rust 1.88 以前版本的包。将已有辅助 crate 纳入版本控制。要更改所选方法，请编辑其源码。
+
+## 下一步 [#next]
+
+- [原生清单](/docs/guides/manifest)
+- [返回 Cargo](/docs/guides/export)
+- [命令参考](/docs/reference/commands)

@@ -1,30 +1,29 @@
 ---
-title: 指南
-description: 迁移项目，在 CI 中运行构建，以及配合自动化代理和编辑器工作。
+title: 工作流指南
+description: 为 Cargo 试用、原生项目或 CI 作业选择相应流程。
 ---
 
-## 迁移项目 [#move]
-
-- [从 Cargo 迁移](/docs/guides/migrate)，试用、预览并导入 Cargo 项目。
-- [返回 Cargo](/docs/guides/export)，生成 Cargo 配置文件并退出迁移。
-- [Subrosa 清单](/docs/guides/manifest)，读取和编辑 `subrosa.toml`。
-
-## 日常开发 [#work]
-
-- 查看编译器、固定版本或复用 Cranelift 构建产物。[按工作区管理 Rust](/docs/guides/toolchains)
-- [并行工作](/docs/guides/parallel-work)，在多个分支和工作树间共享存储。
-- [自动化代理](/docs/guides/agents)，让代理运行 `sr` 并读取结果。
-- [编辑器](/docs/guides/editors)，配置 rust-analyzer 和保存时格式化。
-
-## 持续集成与交付 [#ship]
-
-- 选择允许的版本，检查各目标实际构建的依赖。[依赖策略](/docs/guides/dependency-policy)
-- 在新机器上恢复受保护 CI 生成的签名发布库。[团队构建缓存](/docs/guides/team-cache)
-
-- [持续集成](/docs/guides/ci)，配置必需检查、缓存、分片和 GitHub Actions。
-- [容器镜像](/docs/guides/containers)，修改代码后保留依赖层。
-- [异步构建](/docs/guides/async-builds)，缩短异步方法变更后的重新构建时间。
-
 import { ReleaseGuides } from "../../../src/components/site/release-guides";
+
+## 在项目中采用 Subrosa [#move]
+
+- [预览并导入 Cargo 项目](/docs/guides/migrate)
+- [编辑原生清单](/docs/guides/manifest)
+- [导出项目并使用 Cargo 验证](/docs/guides/export)
+
+## 在工作区中开发 [#work]
+
+- [在多个工作树和终端中构建](/docs/guides/parallel-work)
+- [连接 rust-analyzer 与编辑器](/docs/guides/editors)
+- [配置编程智能体](/docs/guides/agents)
+- [选择 Rust 工具链](/docs/guides/toolchains)
+- [将选定的异步方法体移到辅助 crate](/docs/guides/async-builds)
+
+## 在 CI 中构建 [#ship]
+
+- [添加 CI 作业并验证复用的测试](/docs/guides/ci)
+- [检查依赖策略](/docs/guides/dependency-policy)
+- [在 Mac 之间共享已签名的 release 库](/docs/guides/team-cache)
+- [缓存容器镜像的依赖层](/docs/guides/containers)
 
 <ReleaseGuides />

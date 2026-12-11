@@ -1609,3 +1609,179 @@
   color: var(--color-fd-muted-foreground);
   font-size: 0.875rem;
 }
+
+/* Long inline code, such as a hash or a key fingerprint, wraps on a narrow screen instead of running off the edge. */
+.prose :not(pre) > code:not(:is(td, th) code) {
+  overflow-wrap: anywhere;
+}
+
+/* A plain <pre> in a page scrolls sideways like the highlighted code blocks do. */
+.prose pre {
+  overflow-x: auto;
+}
+
+/* The copy button of a code block covers the code that scrolls under it, instead of a blur of text. */
+figure.shiki > div.absolute {
+  background: var(--color-fd-card);
+  box-shadow: -0.75rem 0 0.75rem var(--color-fd-card);
+}
+
+/* Cells of a Markdown table keep a readable width. Its wrapper scrolls the table sideways. */
+.prose div.overflow-auto > table :is(td, th) {
+  min-width: 7rem;
+}
+
+/* Docs typography, after Better Auth: white headings over quieter body text, and room above each section. */
+.dark .prose {
+  --tw-prose-body: color-mix(in oklab, var(--color-fd-foreground) 76%, transparent);
+}
+.prose :where(h2):not(:where([class~="not-prose"] *)) {
+  margin-top: 2.6em;
+}
+.prose :where(h3):not(:where([class~="not-prose"] *)) {
+  margin-top: 2em;
+}
+
+/* Inline code reads as a chip with a hairline border. */
+.prose :where(:not(pre) > code):not(:where([class~="not-prose"] *)) {
+  border: 1px solid var(--color-fd-border);
+  border-radius: calc(var(--radius) * 0.5);
+}
+
+/* A Markdown note ("> **Note:** …") is a callout: dashed frame, accent edge, no italics or quotes. */
+.prose :where(blockquote):not(:where([class~="not-prose"] *)) {
+  margin-block: 1.5em;
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--color-fd-border);
+  border-inline-start: 2px solid var(--brand);
+  border-radius: 0 calc(var(--radius) * 0.5) calc(var(--radius) * 0.5) 0;
+  background: color-mix(in oklab, var(--brand) 5%, transparent);
+  color: var(--color-fd-muted-foreground);
+  font-size: 0.9375em;
+  font-style: normal;
+  font-weight: 400;
+  quotes: none;
+}
+.prose :where(blockquote p):not(:where([class~="not-prose"] *)) {
+  margin-block: 0.4em;
+}
+.prose :where(blockquote p):not(:where([class~="not-prose"] *))::before,
+.prose :where(blockquote p):not(:where([class~="not-prose"] *))::after {
+  content: none;
+}
+.prose :where(blockquote strong):not(:where([class~="not-prose"] *)) {
+  color: var(--color-fd-foreground);
+}
+
+/* Code blocks: a small radius, and a size and leading that read easily. */
+figure.shiki {
+  border-radius: var(--radius);
+}
+figure.shiki pre {
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+/* Terminal transcripts: the command is bright, the prompt and the output are quiet. */
+figure.shiki .terminal-command > span {
+  color: var(--color-fd-foreground) !important;
+}
+figure.shiki .terminal-prompt {
+  color: var(--color-fd-muted-foreground) !important;
+  user-select: none;
+}
+figure.shiki .terminal-output > span {
+  color: color-mix(in oklab, var(--color-fd-muted-foreground) 92%, transparent) !important;
+}
+
+/* The docs sidebar, after Better Auth: full-width section rows with icons, quiet page rows below. */
+.docs-nav-section {
+  margin-inline: -1rem;
+  border-bottom: 1px solid var(--color-fd-border);
+}
+.docs-nav-section-trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.5rem;
+  padding-inline: 1rem;
+  color: var(--color-fd-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: start;
+  transition: background-color var(--motion-fast) var(--ease-control);
+}
+.docs-nav-section-trigger:hover,
+.docs-nav-section[data-state="open"] > .docs-nav-section-trigger {
+  background: color-mix(in oklab, var(--color-fd-foreground) 4%, transparent);
+}
+.docs-nav-section-trigger svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: var(--color-fd-muted-foreground);
+}
+.docs-nav-section-trigger > svg:last-child {
+  margin-inline-start: auto;
+}
+.docs-nav-list {
+  display: flex;
+  flex-direction: column;
+  padding-block: 0.25rem 0.5rem;
+}
+.docs-nav-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 1.875rem;
+  padding-inline: 1rem;
+  color: var(--color-fd-muted-foreground);
+  font-size: 0.8125rem;
+  text-align: start;
+  transition:
+    color var(--motion-fast) var(--ease-control),
+    background-color var(--motion-fast) var(--ease-control);
+}
+.docs-nav-item:hover {
+  color: var(--color-fd-foreground);
+}
+.docs-nav-item[data-active="true"] {
+  background: color-mix(in oklab, var(--color-fd-foreground) 7%, transparent);
+  color: var(--color-fd-foreground);
+}
+.docs-nav-item svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+.docs-nav-item > svg:last-child:not(:first-child) {
+  margin-inline-start: auto;
+}
+/* A folder inside a section, such as Commands, indents its pages behind a guide line. */
+.docs-nav-nested .docs-nav-list {
+  margin-inline-start: 1.4rem;
+  padding-block: 0.125rem;
+  border-inline-start: 1px solid var(--color-fd-border);
+}
+.docs-nav-nested .docs-nav-item {
+  padding-inline-start: 0.75rem;
+}
+@media (pointer: coarse) {
+  .docs-nav-item {
+    min-height: 2.5rem;
+  }
+}
+
+/* The page outline marks the current section in white, as the body headings are. */
+[id^="nd-toc"] {
+  --color-fd-primary: var(--color-fd-foreground);
+}
+
+/* Mermaid diagrams keep their natural size. A wide one scrolls in its frame. */
+.mermaid-diagram svg {
+  max-width: none;
+  height: auto;
+}

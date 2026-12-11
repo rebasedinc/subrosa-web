@@ -7,9 +7,9 @@ Run `sr import --check` to preview migration in a private copy of your Cargo wor
 
 ## Try
 
-Start with the [trial build](/docs/quickstart#try) at the root of your Cargo workspace.
+Start with the [trial build](/docs/quickstart) at the root of your Cargo workspace.
 
-A trial reads your Cargo files and keeps its workspace outputs under `target/.subrosa/`. Build scripts and tests can write other files. The trial supports `sr check`, `sr build`, `sr test`, `sr run`, `sr doc`, and unsharded `sr ci`. Commands such as `sr query toolchain` need native manifests and report `SR1010` before import. Run `sr clean` to remove the trial. [Toolchain selection](/docs/guides/toolchains)
+A trial reads your Cargo files and keeps its workspace outputs under `target/.subrosa/`. Build scripts and tests can write other files. The trial supports `sr check`, `sr build`, `sr test`, `sr run`, `sr doc`, and unsharded `sr ci`. Commands such as `sr query toolchain` need native manifests and report `SR1010` before import. Use `sr query --view skeleton --out <dir>` to generate a container build context during a trial. Run `sr clean` to remove the trial outputs. [Toolchain selection](/docs/guides/toolchains)
 
 ## Preview
 
@@ -35,7 +35,7 @@ Read each diagnostic that names a file or a setting. `sr explain <code>` gives i
 
 Import reads `deny.toml` and `.cargo/audit.toml`. Review each reported rule and each exception. Compare the native check against your existing checks before retiring them. [Migrate dependency policy](/docs/guides/dependency-policy#migrate)
 
-1. Import in a clean worktree.
+1. Import in a clean worktree. Subrosa writes the native manifests and lockfiles, then rewrites the Cargo files named in the report. The listed files below come from `semver` 1.0.28.
 
    ```console
    $ sr import

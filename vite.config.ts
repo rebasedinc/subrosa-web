@@ -44,6 +44,7 @@ export default defineConfig({
         { path: "/privacy", sitemap: { exclude: true } },
         { path: "/contact" },
         { path: "/llms.txt" },
+        { path: "/llms-full.txt", sitemap: { exclude: true } },
         { path: "/benchmark-data.json", sitemap: { exclude: true } },
         ...markdownCopies,
         { path: "/search-index.json", sitemap: { exclude: true } },

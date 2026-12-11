@@ -1,6 +1,18 @@
-// These six routes keep their website titles and take their text from the release.
+// These routes keep their website titles and take their text from the release.
 const published: Record<string, string> = {
   "install.md": "(docs)/install",
+  "first-steps.md": "(docs)/quickstart",
+  "new-project.md": "(docs)/new-project",
+  "concepts/how-subrosa-works.md": "(docs)/concepts/index",
+  "concepts/store.md": "(docs)/concepts/store",
+  "concepts/reuse.md": "(docs)/concepts/reuse",
+  "concepts/admission.md": "(docs)/concepts/admission",
+  "concepts/trial-and-import.md": "(docs)/concepts/trial-and-import",
+  "concepts/projects-and-locks.md": "(docs)/concepts/projects-and-locks",
+  "concepts/toolchains.md": "(docs)/concepts/toolchains",
+  "concepts/output.md": "(docs)/concepts/output",
+  "concepts/team-store.md": "(docs)/concepts/team-store",
+  "concepts/terms.md": "(docs)/concepts/terms",
   "reference/cargo-commands.md": "(docs)/cargo-commands",
   "reference/support.md": "(docs)/reference/support",
   "async-builds.md": "guides/async-builds",

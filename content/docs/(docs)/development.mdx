@@ -1,22 +1,27 @@
 ---
-title: Build and check
-description: Choose the right subrosa command for the Rust development loop.
+title: Build, check, and test
+description: Choose a command and distinguish reused build actions from reused test passes.
 ---
 
-| I want to                                                | Run                      |
-| -------------------------------------------------------- | ------------------------ |
-| Get compiler feedback without linking a binary           | `sr check`               |
-| Build a local artifact                                   | `sr build`               |
-| Build and run a binary                                   | `sr run`                 |
-| Build API documentation                                  | `sr doc`                 |
-| Investigate a rebuild in a workspace with `subrosa.toml` | `sr why rebuild <crate>` |
+Run these commands from a package or workspace directory. To evaluate an existing Cargo workspace, start with the [first build](/docs/quickstart).
 
-See [Coming from Cargo](/docs/cargo-commands) for the full command mapping. If you build from several terminals, see [Parallel work](/docs/guides/parallel-work).
+| Goal                     | Command                  | Result                                                             |
+| ------------------------ | ------------------------ | ------------------------------------------------------------------ |
+| Get compiler diagnostics | `sr check`               | Checks the selected packages without linking their final binaries. |
+| Produce a build artifact | `sr build`               | Compiles missing units and reuses eligible outputs.                |
+| Run a binary             | `sr run`                 | Builds and starts the program.                                     |
+| Build API documentation  | `sr doc`                 | Runs rustdoc with the selected toolchain.                          |
+| Explain a rebuild        | `sr why rebuild <crate>` | Shows why an action ran in a native workspace.                     |
 
 ## Testing
 
-```sh
-sr test
-```
+Run `sr test` after a change. Its summary answers two questions. How much code needed a build? Which tests passed?
 
-Follow your project’s test-reuse policy. In a native workspace, `[test] reuse = false` in the manifest disables test result reuse. Use `sr test --verify-reuse` to re-execute passes that would otherwise have been reused and compare outcomes. See [verification in CI](/docs/guides/ci#verify-reuse) and [support and limits](/docs/support) for trace boundaries.
+A line with `71 units reused` and `38 tests passed (38 reused from this machine)` describes different work.
+The first count covers build actions. The second reused count covers individual test passes.
+
+Use `sr test --verify-reuse` to rerun each pass that would otherwise count as reused.
+Subrosa compares the outcomes and reports a difference as `SR5076`.
+To require fresh test execution by default in a native workspace, set `reuse = false` under `[test]`.
+
+[When a result can be reused](/docs/concepts/reuse) · [Verify reused passes in CI](/docs/guides/ci#verify-reuse) · [Test command reference](/docs/reference/commands/sr-test)

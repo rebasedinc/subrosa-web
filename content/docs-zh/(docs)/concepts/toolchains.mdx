@@ -1,0 +1,40 @@
+---
+title: "工具链"
+description: "了解项目如何选择和固定 Rust 编译器。"
+---
+
+锁文件指定项目的 Rust 版本。Subrosa 使用该版本，同时保留当前 shell 的默认工具链。
+
+## 如何找到 Rust [#how-subrosa-finds-rust]
+
+1. 从锁文件读取通道和具体版本。
+2. 如果 rustup 中的版本和所需组件匹配，直接使用。
+3. 否则下载到 Subrosa 存储并核对校验和。
+
+Subrosa 不向 rustup 写入文件。Cargo 试用读取 `rust-toolchain.toml`。没有该文件时，若 rustup 的稳定版本满足 `rust-version`，则使用该版本。
+
+在原生项目中，用 `sr query toolchain` 显示所选版本及其来源。
+
+```console
+$ sr query toolchain
+origin       local stable
+release      1.100.1
+host         aarch64-apple-darwin
+```
+
+## 固定与更新 [#pin-and-update]
+
+在根清单中指定通道、附加组件和目标标准库。
+
+```toml
+[toolchain]
+channel = "stable"
+components = ["rustfmt"]
+std = ["wasm32-unknown-unknown"]
+```
+
+提交 `subrosa.lock`，使开发机器和 CI 采用同一版本。`sr update` 可更新 `stable` 等浮动通道。确切版本和带日期的 nightly 保持固定。
+
+## 下一步 [#next]
+
+- [输出和诊断](/docs/concepts/output)

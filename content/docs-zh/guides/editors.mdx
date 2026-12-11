@@ -9,12 +9,12 @@ description: 将 rust-analyzer 连接到 Subrosa，并在保存时格式化。
 
 ## Zed 任务 [#zed]
 
-将下面的配置保存为 `.zed/tasks.json`。在任务选择器中运行 **Subrosa check**。该任务适用于 Cargo 试用和原生工作区，且需要编辑器启动的终端能够找到 `sr`。它只运行检查命令；Cargo 试用仍由普通的 rust-analyzer 配置提供语言服务。
+将下面的配置保存为 `.zed/tasks.json`。在任务选择器中运行 **subrosa check**。该任务适用于 Cargo 试用和原生工作区，且需要编辑器启动的终端能够找到 `sr`。它只运行检查命令；Cargo 试用仍由普通的 rust-analyzer 配置提供语言服务。
 
 ```json
 [
   {
-    "label": "Subrosa check",
+    "label": "subrosa check",
     "command": "sr",
     "args": ["check"],
     "cwd": "$ZED_WORKTREE_ROOT"

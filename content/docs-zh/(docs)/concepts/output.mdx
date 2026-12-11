@@ -1,0 +1,40 @@
+---
+title: "输出和诊断"
+description: "读取标准输出、退出码、JSON 记录和 SR 诊断代码。"
+---
+
+结果写入标准输出。供人阅读的状态和诊断写入标准错误。
+
+## 退出码 [#exit-codes]
+
+| 代码 | 含义     |
+| ---- | -------- |
+| 0    | 成功     |
+| 1    | 失败     |
+| 2    | 用法错误 |
+| 130  | 已中断   |
+
+`sr run` 启动的程序可以返回自己的退出码。
+
+## JSON [#json]
+
+`--format json` 将一行一个 JSON 对象写入标准输出。`type` 标识记录类型。例如，一项构建操作结束时会给出事件记录。
+
+```console
+$ sr --format json build
+{"type":"event","operation":"d544de5cf8ee4065-18f0092ad2a75918-59ad-0","generation":1,"sequence":3,"event":"end","action":0,"attempt":1,"crate":"build-script-build","reason":"reused","duration":0}
+```
+
+同时检查退出状态。失败可能发生在结果记录写出之前。[智能体协议](/docs/reference/guides/agent-workflows)
+
+## 诊断 [#diagnostics]
+
+诊断代码标识问题。例如，在 Cargo 试用中请求需要原生清单的命令会报告 `SR1010`。`sr explain <code>` 给出原因和处理方法。
+
+```console
+$ sr fmt
+error[SR1010]: `/home/you/semver` is a Cargo project with no `subrosa.toml`
+  = help: run `sr import` to write native manifests beside the Cargo files
+```
+
+`sr report <code>` 生成本地报告和问题链接。打开链接前不会提交报告。[诊断代码参考](/docs/reference/codes)

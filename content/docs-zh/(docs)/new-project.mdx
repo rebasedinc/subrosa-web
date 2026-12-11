@@ -1,15 +1,42 @@
 ---
-title: 创建新项目
-description: 使用原生 Subrosa 清单创建并构建 Rust 包。
+title: "创建 Rust 包"
+description: "初始化原生清单并运行第一个二进制程序。"
 ---
 
-[安装 Subrosa](/docs/install)，然后在新目录中创建一个包。
+先[安装 `sr`](/docs/install)。本例使用名为 `hello` 的空目录。
+如果目录中已有 `Cargo.toml`，请参阅 [Cargo 试用指南](/docs/quickstart)。
 
-```sh
-sr new hello
-cd hello
-sr build
-sr test
-```
+1. 创建项目目录。
 
-打开 `subrosa.toml` 查看包的设置。参考[清单指南](/docs/guides/manifest)添加工作区成员、功能和项目策略。如果你已有 Cargo 项目，请先阅读[快速入门](/docs/quickstart)。
+   ```sh
+   mkdir hello
+   ```
+
+2. 进入目录。
+
+   ```sh
+   cd hello
+   ```
+
+3. 初始化包。包名默认取自目录名。
+
+   ```console
+   $ sr init
+   Initialized package `hello`. Try `sr run`.
+   ```
+
+4. 运行程序。
+
+   ```console
+   $ sr run
+   Hello, world!
+   ```
+
+   示例只显示程序的标准输出，构建进度写到标准错误。Subrosa 选择工具链、写入 `subrosa.lock` 并编译 `src/main.rs`。把清单和锁文件与源码一起提交，以便 CI 使用相同输入。
+
+要创建库，请用 `sr init --lib`。`sr init` 保留目录中已有的源文件。
+
+## 下一步 [#next]
+
+- [原生清单](/docs/guides/manifest)
+- [在 CI 中运行检查](/docs/guides/ci)

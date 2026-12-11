@@ -26,7 +26,7 @@ Commands share a scheduler for CPU slots and memory. Resource waits report their
 
 On Linux, if the kernel kills a build script for lack of memory, `SR5009` reports its peak memory use in MiB. [Build script errors](/docs/reference/codes/sr5009)
 
-Every worktree and project on a machine uses one store. `sr` reuses an output when it verifies the compiler, the configuration, and the inputs. `sr store stats` shows the store.
+Worktrees that use the same store can share verified build outputs. `sr` reuses an output when it verifies the compiler, the configuration, and the inputs. `sr store stats` shows the store.
 
 For a teammate or CI runner on another machine, use the signed team store. A fresh Mac can restore eligible release libraries built by protected CI. [Share CI builds](/docs/guides/team-cache)
 
@@ -40,7 +40,7 @@ cd ../semver-review
 sr build
 ```
 
-Compare the `compiled` and `reused` counts with the first build. A workspace build script runs once in each worktree.
+Compare the `compiled` and `reused` counts with the first build. A workspace build script can run again when it sees a different checkout path.
 
 Return to the original checkout when you finish the comparison. Remove the temporary worktree there.
 
@@ -60,6 +60,6 @@ build        passed     17ms  3 units reused
 
 ## Limits
 
-- A workspace package's build script runs once in each worktree. So does a compile that takes a path from its result, or whose proc macro can read the worktree. Registry and git packages build once for all worktrees.
+- A workspace build script can observe its checkout path. So does a compile that takes a path from its result, or whose proc macro can read the worktree. Registry and Git packages can share outputs when their build inputs match.
 - The first edit of a crate in a new worktree can need a full compile. A supported nightly toolchain can reuse unchanged compiler work.
-- `sr clean` removes the build state and `target/` of this worktree. The store keeps the shared outputs.
+- In a native worktree, `sr clean` removes its build state and `target/`. In a Cargo trial, it removes only the trial outputs. The store keeps shared outputs.
