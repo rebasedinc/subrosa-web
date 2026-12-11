@@ -176,7 +176,7 @@ export function Download({
         </Card>
       </div>
 
-      <p className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm text-muted-foreground">
+      <p className="mt-10 flex flex-col items-center gap-x-6 text-sm text-muted-foreground sm:flex-row sm:flex-wrap sm:justify-center">
         <a href={`${docs}/install#check-an-archive-by-hand`} className={footLink}>
           {chinese ? "手动验证压缩包" : "Verify an archive by hand"}
         </a>

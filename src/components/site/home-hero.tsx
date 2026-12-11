@@ -8,7 +8,7 @@ export function HomeHero({ chinese = false }: { chinese?: boolean }) {
   return (
     <main className="page-gutter flex flex-1 flex-col items-center justify-center gap-12 py-16 text-center md:gap-14">
       <h1>
-        <LogoMark alt="subrosa" className="h-[clamp(9.5rem,18vw,14rem)]" />
+        <LogoMark alt="subrosa" className="h-[clamp(12rem,26vw,19rem)]" />
       </h1>
       <div className="flex flex-col items-center gap-5">
         <Link
