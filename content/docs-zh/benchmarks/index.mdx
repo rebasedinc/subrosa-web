@@ -1,6 +1,6 @@
 ---
-title: Subrosa v0.1 性能基准
-description: 发布版本的耗时、CPU 时间、峰值内存、磁盘写入量与测量范围。
+title: 基准
+description: 发布构建的耗时、CPU 时间、峰值内存、磁盘写入量和覆盖率。
 ---
 
 import { DailyBenchmarks } from "../../../src/components/benchmarks/daily";
@@ -11,84 +11,88 @@ import {
   ResolutionComparison,
   WorkflowComparison,
 } from "../../../src/components/benchmarks/overview";
+import {
+  ArchiveSizes,
+  ColdBuildSummary,
+  CompatibilitySummary,
+  EvidenceLink,
+  Finding,
+  ResolutionSummary,
+  RunSummary,
+} from "../../../src/components/benchmarks/summary";
 
 <BenchmarkOverview />
 
-12 月 10 日的测量使用 v0.1 冻结提交 `c2aeb142` 对应的可执行文件。每组数据包含两种工具各一次运行。M1 Pro 完成了全部 12 项日常工作流。Windows 上的两个 ripgrep 命令均未在时限内完成配对测量。
+<RunSummary />
 
-| v0.1        | 日常工作流 | 冷构建项目 | 配对测量 |
-| ----------- | ---------- | ---------- | -------- |
-| macOS Arm64 | 12/12      | 4/10       | 47       |
-| Linux x64   | 10/12      | 0/10       | 40       |
-| Linux Arm64 | 1/12       | 0/10       | 4        |
-| Windows x64 | 0/12       | 0/10       | 0        |
+## 针对 Cargo 的冷构建 [#native-cold-builds]
 
-## 与 Cargo 对比的冷构建 [#native-cold-builds]
-
-Mac 完成了四个项目。Subrosa 构建 semver 和 Tokio 的耗时比 Cargo 少 10% 以上。ripgrep 和 image 的耗时差在 10% 以内。远程冷构建的 30 组配对均未完成。 [Mac 冷构建结果](/zh/docs/benchmarks/macos-arm64)
+<ColdBuildSummary /> [精确测量](#exact-measurements)
 
 ## 工作树性能 [#worktree-performance]
 
-在 M1 Pro 上，第二个 ripgrep 工作树的构建耗时为 Subrosa 109 ms、Cargo 5.328 s。Cargo 使用独立的目标目录，Subrosa 使用共享存储。
+<Finding kind="worktree" /> Cargo 使用了独立的 target 目录。Subrosa 共享了其共享存储。
 
 <WorkflowComparison workflow="reuse" />
 
 ## 新工作树中的首次编辑 [#first-edit-in-a-new-worktree]
 
-M1 Pro 上，两种工具的首次编辑构建耗时均为 0.681 s（保留三位小数）。
+<Finding kind="firstEdit" />
 
 <WorkflowComparison workflow="firstEdit" />
 
 ## 日常开发 [#daily-development]
 
-在 M1 Pro 上，Cargo 和 Subrosa 冷检查 ripgrep 分别耗时 5.000 s 和 7.155 s。源码不变时重查分别耗时 0.169 s 和 0.014 s。[Mac 测量记录](/zh/docs/benchmarks/macos-arm64)
+热检查和冷检查回答的是不同的问题。 <Finding kind="check" /> [精确测量](#exact-measurements)
 
 <WorkflowComparison workflow="development" />
 
-## 重新构建文档 [#documentation-rebuilds]
+## 文档重建 [#documentation-rebuilds]
 
-先构建 ripgrep 文档，再修改源码并测量第二次构建。完整数据还列出 CPU 时间和峰值内存。
+此阶段会在一次文档构建之后修改 ripgrep 源码，并对第二次调用计时。精确测量包括 CPU 时间和峰值内存。
 
 <WorkflowComparison workflow="docs" />
 
 ## 五个并发构建 [#concurrent-resources]
 
-在 M1 Pro 上，Cargo 和 Subrosa 完成五个并发 ripgrep 构建分别需要 25.222 s 和 7.374 s，分别消耗 168.7 和 34.2 CPU 秒。
+<Finding kind="concurrent" />
 
 <WorkflowComparison workflow="concurrent" />
 
-## 测试与覆盖率 [#testing-and-coverage]
+## 测试和覆盖率 [#testing-and-coverage]
 
-semver 的数据分别列出未改动时的测试、重新执行和验证复用结果的耗时。按 CI 要求选择对应的测量项。[测试复用](/docs/concepts/reuse)
+semver 行区分未变化的测试运行、一次全新执行，以及对复用通过项的验证。请比较与你的 CI 策略相匹配的那一行。 [测试复用](/docs/concepts/reuse)
 
 <WorkflowComparison workflow="testing" />
 
 ## 发布归档大小 [#disk-and-distribution]
 
-六个原生可执行文件解压后为 22.65–40.19 MiB，下载大小为 10.87–14.42 MiB。归档不含 Rust 工具链和构建存储。[归档记录](/benchmark-evidence/v0.1/archives.json)
+<ArchiveSizes /> 这些归档不包含 Rust 工具链和构建存储。
+<EvidenceLink file="archives.json">归档记录</EvidenceLink>
 
 <DistributionComparison />
 
-## 完整测量数据 [#exact-measurements]
+## 精确测量 [#exact-measurements]
 
-每个单元格先列对照工具，再列 Subrosa。[下载 JSON 数据](/benchmark-data.json)或查看[资源计数器的测量方法](/zh/docs/benchmarks/methodology)。
+每个单元格先列出对比工具，再列出 Subrosa。下载 [数据为 JSON](/benchmark-data.json) 或阅读 [每个计数器是如何测量的](/docs/benchmarks/methodology).
 
 <DailyBenchmarks />
 
 ## 原始结果 [#raw-results]
 
-[配对样本与资源计数器](/benchmark-evidence/v0.1/measurements.jsonl.gz) · [测量范围](/benchmark-evidence/v0.1/coverage.json) · [测量方法](/zh/docs/benchmarks/methodology)
+<EvidenceLink file="measurements.jsonl.gz">成对样本和资源计数器</EvidenceLink> ·
+<EvidenceLink file="coverage.json">运行覆盖率</EvidenceLink> · [方法](/docs/benchmarks/methodology)
 
-## 早期依赖解析研究 [#dependency-resolution]
+## 早前的依赖解析研究 [#dependency-resolution]
 
-在提交 `3530ef3a` 上，两种工具都成功解析了 387,507 个相同的 crate，其中 310,330 个的依赖图完全一致。
+<ResolutionSummary />
 
 <ResolutionComparison />
 
-## 早期构建兼容性研究 [#compatibility-and-migration]
+## 早前的构建兼容性研究 [#compatibility-and-migration]
 
-在提交 `3530ef3a` 上，Linux x64 上排名前 1,000 的 crate 中有 867 个得到了可判定的结果。Subrosa 与 Cargo 在其中 854 个上的构建结果一致。此处只比较所测的构建。
+<CompatibilitySummary /> 本研究中的一次匹配仅覆盖被测试的构建。
 
 <BuildCompatibility />
 
-[历史测量结果](/zh/docs/benchmarks/archive)
+[已归档的测量结果](/docs/benchmarks/archive)

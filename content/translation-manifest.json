@@ -20,7 +20,7 @@
     "(docs)/troubleshooting.mdx": "3c33805635753db582552f3a68cde1c9339851deaea4dd7515d9eca419bf76f1",
     "benchmarks/archive/2026-12-06.mdx": "1b07709f22ea78548921213f4f9b0eff862f38e8a698591a3b3f1f1f1d7bd059",
     "benchmarks/archive/index.mdx": "a129bdd43518c4a503bc77f481d6f3cdbd919b5332c5d91a8a255ad6bd87bf6d",
-    "benchmarks/index.mdx": "291d8fc9af19343ccbd3e44ae4bf9d8b819cca9be719a3ad0f75923ed34c9edd",
+    "benchmarks/index.mdx": "2fdb1f97fc23f18f0eadd5fea8e555e4bd6291981ca04ac60383b8195ff02bd5",
     "benchmarks/linux-arm64.mdx": "f4ca45a7ae62372eb52299ae69625c3494499d47c1431e968d615924ad2840a5",
     "benchmarks/linux-x64.mdx": "947de425446c3447854e44b1834793075dc313cfc25ee11199fa2c4100249e46",
     "benchmarks/macos-arm64.mdx": "6521f20357a750e28773c274af4a2f7fc2aca1575044a0c479da723cbf59d3bb",
@@ -40,5 +40,5 @@
     "guides/team-cache.mdx": "728f5c50b687edc6352a4650961afda954fcf3d0093dd1260f2a43d05d68c246",
     "guides/toolchains.mdx": "2514b8a71688c604a18204d5195cf6c056a3afeb882f1ff17de44363a059cc66"
   },
-  "stale": ["benchmarks/index.mdx"]
+  "stale": []
 }
