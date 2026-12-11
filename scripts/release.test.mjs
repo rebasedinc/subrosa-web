@@ -143,32 +143,45 @@ const compatibility = [
   "| No result | 1 |",
 ].join("\n");
 
-function requests(latest, revisionForTag = revision, sourcePaths = paths) {
+function requests(latest, revisionForTag = revision, sourcePaths = paths, docs) {
   const root = "https://api.github.com/repos/rebasedinc/subrosa";
+  const revisionForTagSource = docs?.revision ?? revisionForTag;
   const responses = new Map([
     [root + "/releases/latest", Response.json(latest)],
     [root + "/commits/" + tag, Response.json({ sha: revisionForTag })],
     [
-      root + "/git/trees/" + revisionForTag + "?recursive=1",
+      root + "/commits/" + tag + "-docs",
+      docs ? Response.json({ sha: docs.revision }) : new Response(null, { status: 422 }),
+    ],
+    ...(docs
+      ? [
+          [
+            `${root}/compare/${revisionForTag}...${docs.revision}`,
+            Response.json({ status: docs.status ?? "ahead" }),
+          ],
+        ]
+      : []),
+    [
+      root + "/git/trees/" + revisionForTagSource + "?recursive=1",
       Response.json({
         tree: sourcePaths.map((path) => ({ type: "blob", path })),
         truncated: false,
       }),
     ],
     [
-      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revisionForTag}/benchmarks/README.md`,
+      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revisionForTagSource}/benchmarks/README.md`,
       new Response(markdown),
     ],
     [
-      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revisionForTag}/benchmarks/resolution/README.md`,
+      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revisionForTagSource}/benchmarks/resolution/README.md`,
       new Response(resolution),
     ],
     [
-      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revisionForTag}/benchmarks/release/README.md`,
+      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revisionForTagSource}/benchmarks/release/README.md`,
       new Response(distribution),
     ],
     [
-      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revisionForTag}/benchmarks/compatibility/README.md`,
+      `https://raw.githubusercontent.com/rebasedinc/subrosa/${revisionForTagSource}/benchmarks/compatibility/README.md`,
       new Response(compatibility),
     ],
   ]);
@@ -233,6 +246,23 @@ test("a published release links its own guides and preserves the benchmark revis
     cargo: 30,
     download: 10,
   });
+});
+
+test("a docs tag supplies the guides and reports written after the frozen release commit", async () => {
+  const docs = { revision: "7".repeat(40) };
+  const later = [...paths, "docs/guides/concepts/store.md"];
+  const result = await publishedRelease(requests(published, revision, later, docs));
+  expect(result.release.revision).toBe(revision);
+  expect(result.release.docs).toEqual({ tag: tag + "-docs", revision: docs.revision });
+  expect(result.release.guides).toContain("docs/guides/concepts/store.md");
+  expect(result.benchmarks.revision).toBe("2".repeat(40));
+});
+
+test("a docs tag that does not contain the release commit blocks the update", async () => {
+  const docs = { revision: "8".repeat(40), status: "diverged" };
+  await expect(publishedRelease(requests(published, revision, paths, docs))).rejects.toThrow(
+    "must be the release commit or a later commit that contains it",
+  );
 });
 
 // Publishing the frozen tag must keep the results collected with its verified executables.
