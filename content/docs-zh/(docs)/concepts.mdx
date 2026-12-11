@@ -11,9 +11,9 @@ description: 了解 Subrosa 的共享存储、构建缓存和并发工作方式�
 
 `sr` 验证编译器、配置和操作输入后，可以复用已有产物。通过的测试结果也按相同规则复用。状态行会统计各种结果，例如 `0 compiled, 72 reused`。
 
-在第二个工作树中构建同一版本时，可以直接使用共享存储中的产物。Linux x64 上，第二个工作树中的 `ripgrep` 构建耗时分别是 `sr` 55 ms、Cargo 5.922 s。这是五组配对试验的中位数。
+构建脚本会在每个工作树中执行一次。首次编辑可能需要完整编译。
 
-构建脚本会在每个工作树中执行一次。首次在新工作树中修改某个 crate 时，可能需要完整编译。在同一平台上，该场景下 `sr` 用时 1.409 s，Cargo 用时 0.402 s。[性能基准](/docs/benchmarks#subrosa-vs-cargo-cache)列出了工作负载和样本量。
+M1 Pro 在第二个 ripgrep 工作树中构建时，Subrosa 用时 109 ms，Cargo 用时 5.328 s。首次编辑后两者均用时 0.681 s。[v0.1 测量结果](/zh/docs/benchmarks/macos-arm64)
 
 在含有 `subrosa.toml` 的工作区中，运行 `sr why rebuild <crate>` 可以查看 crate 的重建原因。
 

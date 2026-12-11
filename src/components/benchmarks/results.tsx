@@ -183,8 +183,7 @@ export function ReportSource({ run }: { run: BenchmarkRun }) {
   const chinese = useChinese();
   return (
     <p className="text-sm text-muted-foreground">
-      {chinese ? run.labelZh : run.label} · {chinese ? "数据版本" : "Evidence revision"}{" "}
-      <code>{run.revision.slice(0, 12)}</code> ·{" "}
+      {chinese ? run.labelZh : run.label} ·
       <a href={run.workflowResults}>
         {chinese ? "上游基准套件（英文）" : "Upstream benchmark suite"}
       </a>
@@ -202,7 +201,6 @@ function WorkflowDetail({ name, result }: { name: string; result: WorkflowCompar
           <code>{result.command}</code>
         </div>
         <div>
-          {chinese ? "版本" : "Revision"} <code>{result.revision.slice(0, 12)}</code> ·{" "}
           <a href={result.evidence} className={sourceLink}>
             {chinese ? "原始样本" : "Raw samples"}
           </a>
@@ -249,12 +247,7 @@ export function HostResults({ run, slug }: { run: BenchmarkRun; slug: string }) 
           <div className="py-3">
             <dt className="font-medium">{labels.docs}</dt>
             <dd className="mt-1 text-sm text-muted-foreground">
-              {chinese ? "版本" : "Revision"}{" "}
-              <code>
-                {docs.revision.slice(0, 12)}
-                {docs.revision.endsWith("-dirty") ? "-dirty" : ""}
-              </code>{" "}
-              ·{" "}
+              {chinese ? "版本" : "Revision"} {chinese ? "历史测量" : "Archived measurement"} ·{" "}
               <a href={run.docsRebuildMethod} className={sourceLink}>
                 {chinese ? "文档测试设置与工具链" : "Docs workload and toolchain"}
               </a>

@@ -1,20 +1,7 @@
 ---
-title: Benchmarks
-description: Compare subrosa and Cargo on concurrent builds, worktree reuse, documentation rebuilds, and executable size.
+title: Subrosa v0.1 benchmarks
+description: Elapsed time, CPU time, peak memory, disk writes, and coverage for the release build.
 ---
-
-import {
-  ExactResults,
-  FootprintChart,
-  TimingChart,
-} from "../../../src/components/benchmarks/charts";
-import {
-  BinaryFootprint,
-  DocsRebuildTable,
-  ReportSource,
-  WorkflowTable,
-} from "../../../src/components/benchmarks/results";
-import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 import { DailyBenchmarks } from "../../../src/components/benchmarks/daily";
 import {
@@ -27,134 +14,67 @@ import {
 
 <BenchmarkOverview />
 
-[Methodology](/docs/benchmarks/methodology) · [Reproduce a row](/docs/benchmarks/methodology#daily-workflows) · [Raw samples](#raw-results) · [Hardware and measurements](#exact-measurements) · [Historical reports](/docs/benchmarks/archive)
+Each pair contains one run per tool. The M1 Pro completed all twelve daily workflows. Windows reached the time limit before either ripgrep command produced a pair.
 
-The December 10 homepage runs measured a second ripgrep worktree and five concurrent Tokio builds on four platforms. [Results, raw data, and reproduction commands](/docs/benchmarks/methodology#december-10)
+| v0.1        | Daily workflows | Cold projects | Timing pairs |
+| ----------- | --------------- | ------------- | ------------ |
+| macOS Arm64 | 12/12           | 4/10          | 47           |
+| Linux x64   | 10/12           | 0/10          | 40           |
+| Linux Arm64 | 1/12            | 0/10          | 4            |
+| Windows x64 | 0/12            | 0/10          | 0            |
 
-### Cold builds against Cargo [#native-cold-builds]
+## Cold builds against Cargo [#native-cold-builds]
 
-The corpus contains ten projects. Counts exclude trials with the wrong compiler or suppressed project flags. The 10% band uses each project’s Cargo wall time.
+Four Mac projects finished. Subrosa took over 10% less time for semver and Tokio. Ripgrep and image finished within 10% of Cargo. The remote cold suite completed zero of thirty pairs. [Mac cold builds](/docs/benchmarks/macos-arm64)
 
-| Platform    | Paired projects | Over 10% faster | Within 10% | Over 10% slower |
-| ----------- | --------------- | --------------- | ---------- | --------------- |
-| Linux x64   | 9 / 10          | 2               | 7          | 0               |
-| Linux Arm64 | 8 / 10          | 4               | 4          | 0               |
-| Windows x64 | 5 / 10          | 2               | 3          | 0               |
+## Worktree performance [#worktree-performance]
 
-The measured corpus falls short of the 95% cold-build win target.
-
-[Download the follow-up records](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
-
-## Worktree performance
-
-Building the same revision in a second worktree can reuse outputs from subrosa’s shared store. Cargo uses a separate target in this setup. See [first edits](#first-edit-in-a-new-worktree) for the cost after a source change.
+The second ripgrep worktree took 109 ms with Subrosa and 5.328 s with Cargo on the M1 Pro. Cargo used separate target directories. Subrosa shared its store.
 
 <WorkflowComparison workflow="reuse" />
 
-### First edit in a new worktree
+## First edit in a new worktree [#first-edit-in-a-new-worktree]
 
-A source edit changes inputs and can require a full compile. See how that changes the comparison across platforms.
+On the M1 Pro, the first edit took 0.681 s with each tool to three decimal places.
 
 <WorkflowComparison workflow="firstEdit" />
 
-## Daily development
-
-Compare a cold build, an edit and build, a warm no-op check, and a docs rebuild on Linux x64. The [exact measurements](#exact-measurements) include the other hosts.
+## Daily development [#daily-development]
 
 <WorkflowComparison workflow="development" />
 
-### Documentation rebuilds
-
-This workload rebuilds ripgrep’s docs after a source edit. The chart includes the platforms where Cargo led.
+## Documentation rebuilds [#documentation-rebuilds]
 
 <WorkflowComparison workflow="docs" />
 
-## Concurrent builds and resource use [#concurrent-resources]
+## Five concurrent builds [#concurrent-resources]
 
-CPU time measures work across all cores. [Concurrent wall time](#five-concurrent-builds) measures how long you wait for all five requests to finish.
+Five ripgrep requests took 25.222 s with Cargo and 7.374 s with Subrosa on the M1 Pro. The jobs used 168.7 and 34.2 CPU-seconds, respectively.
 
 <WorkflowComparison workflow="concurrent" />
 
-## Testing and coverage
+## Testing and coverage [#testing-and-coverage]
 
 <WorkflowComparison workflow="testing" />
 
-[See test reuse policy and verification](/docs/development#testing).
-
-## Dependency resolution
-
-<ResolutionComparison />
-
-## Compatibility and migration
-
-<BuildCompatibility />
-
-[Preview migration](/docs/guides/migrate#preview) to evaluate your own project in an isolated copy. [Support and limits](/docs/support) maps the workflows you can try and the Cargo tools you should keep.
-
-## Disk usage and distribution size [#disk-and-distribution]
-
-Open the [host measurements](#exact-measurements) to compare logical and allocated worktree sizes.
-
-### Binary footprint
-
-Compare standalone executables across four platforms. An earlier macOS run also measured [Cargo with Nextest and cargo-llvm-cov](#cargo-with-plugins).
+## Release archive sizes [#disk-and-distribution]
 
 <DistributionComparison />
 
-## Exact measurements
+## Exact measurements [#exact-measurements]
 
 <DailyBenchmarks />
 
-## Raw samples and earlier paired report [#raw-results]
+## Raw results [#raw-results]
 
-<ReportSource run={currentBenchmarkRun} />
+[Paired samples and resource counters](/benchmark-evidence/v0.1/measurements.jsonl.gz) · [Run coverage](/benchmark-evidence/v0.1/coverage.json) · [Methods](/docs/benchmarks/methodology)
 
-### Five concurrent builds
+## Earlier dependency resolution study [#dependency-resolution]
 
-Five cold ripgrep build requests per tool. Cargo uses separate target directories, and subrosa shares its store across the five clients.
+<ResolutionComparison />
 
-<TimingChart run={currentBenchmarkRun} workflow="concurrent" />
+## Earlier build compatibility study [#compatibility-and-migration]
 
-Each bar shows the median elapsed time for one tool on one host. {currentBenchmarkRun.notes.concurrent} [Reproduce this workload](/docs/benchmarks/methodology#five-concurrent-builds).
+<BuildCompatibility />
 
-<ExactResults>
-  <WorkflowTable run={currentBenchmarkRun} workflow="concurrent" />
-</ExactResults>
-
-### subrosa vs Cargo cache
-
-A build of the same revision in a second worktree can reuse subrosa outputs from the shared store. Cargo builds into a separate target directory in this setup.
-
-<TimingChart run={currentBenchmarkRun} workflow="secondWorktree" />
-<ExactResults>
-  <WorkflowTable run={currentBenchmarkRun} workflow="secondWorktree" />
-</ExactResults>
-
-### Earlier first-edit trials [#earlier-first-edit]
-
-{currentBenchmarkRun.notes.firstEdit} This workflow changes an input and can require a full compile in subrosa.
-
-<TimingChart run={currentBenchmarkRun} workflow="firstEdit" />
-<ExactResults>
-  <WorkflowTable run={currentBenchmarkRun} workflow="firstEdit" />
-</ExactResults>
-
-### Earlier documentation rebuild trials [#earlier-documentation-rebuilds]
-
-This workload measures the docs rebuild after one ripgrep edit. {currentBenchmarkRun.notes.docsRebuild}
-
-<TimingChart run={currentBenchmarkRun} workflow="docs" />
-<ExactResults>
-  <DocsRebuildTable run={currentBenchmarkRun} />
-</ExactResults>
-
-### Cargo with plugins [#cargo-with-plugins]
-
-Uncompressed executables measured on {currentBenchmarkRun.subrosaSizeBuild.host}. The Cargo configurations include Nextest and cargo-llvm-cov. Rust toolchains, build caches, and compressed downloads are outside this measurement.
-
-<FootprintChart run={currentBenchmarkRun} />
-<ExactResults>
-  <BinaryFootprint run={currentBenchmarkRun} />
-</ExactResults>
-
-[Methodology](/docs/benchmarks/methodology) · [Report archive](/docs/benchmarks/archive)
+[Archived measurements](/docs/benchmarks/archive)

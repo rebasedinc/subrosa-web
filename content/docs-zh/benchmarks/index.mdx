@@ -1,21 +1,7 @@
 ---
-title: 性能基准
-description: 比较 Subrosa 与 Cargo 的并发构建、工作树缓存复用、文档重建耗时和可执行文件大小。
+title: Subrosa v0.1 性能基准
+description: 发布版本的耗时、CPU 时间、峰值内存、磁盘写入量与测量范围。
 ---
-
-import {
-  ExactResults,
-  FootprintChart,
-  TimingChart,
-  TimingSummary,
-} from "../../../src/components/benchmarks/charts";
-import {
-  BinaryFootprint,
-  DocsRebuildTable,
-  ReportSource,
-  WorkflowTable,
-} from "../../../src/components/benchmarks/results";
-import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
 
 import { DailyBenchmarks } from "../../../src/components/benchmarks/daily";
 import {
@@ -28,51 +14,42 @@ import {
 
 <BenchmarkOverview />
 
-[测试方法](/docs/benchmarks/methodology) · [复现测量](/docs/benchmarks/methodology#daily-workflows) · [原始样本](#raw-results) · [主机详情](#exact-measurements) · [报告存档](/docs/benchmarks/archive)
+每组数据包含两种工具各一次运行。M1 Pro 完成了全部 12 项日常工作流。Windows 上的两个 ripgrep 命令均未在时限内完成配对测量。
 
-12 月 10 日的首页测量覆盖四个平台，分别测试了第二个 ripgrep 工作树和五个并行的 Tokio 构建。[测量结果、原始数据与复现命令](/zh/docs/benchmarks/methodology#december-10)
+| v0.1        | 日常工作流 | 冷构建项目 | 配对测量 |
+| ----------- | ---------- | ---------- | -------- |
+| macOS Arm64 | 12/12      | 4/10       | 47       |
+| Linux x64   | 10/12      | 0/10       | 40       |
+| Linux Arm64 | 1/12       | 0/10       | 4        |
+| Windows x64 | 0/12       | 0/10       | 0        |
 
-### 冷构建与 Cargo 的对比 [#native-cold-builds]
+## 与 Cargo 对比的冷构建 [#native-cold-builds]
 
-测试集包含十个项目。统计排除了编译器版本不符或项目编译参数被覆盖的测量。10% 波动区间以各项目的 Cargo 耗时为基准。
+Mac 完成了四个项目。Subrosa 构建 semver 和 Tokio 的耗时比 Cargo 少 10% 以上。ripgrep 和 image 的耗时差在 10% 以内。远程冷构建的 30 组配对均未完成。 [Mac 冷构建结果](/zh/docs/benchmarks/macos-arm64)
 
-| 平台        | 已配对项目 | 快逾 10% | 相差不超过 10% | 慢逾 10% |
-| ----------- | ---------- | -------- | -------------- | -------- |
-| Linux x64   | 9 / 10     | 2        | 7              | 0        |
-| Linux Arm64 | 8 / 10     | 4        | 4              | 0        |
-| Windows x64 | 5 / 10     | 2        | 3              | 0        |
+## 工作树性能 [#worktree-performance]
 
-当前结果尚未达到 95% 的冷构建胜率目标。
-
-[下载复测记录](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
-
-## 工作树之间的复用 [#worktree-performance]
-
-在第二个工作树中构建同一版本时，Subrosa 可以复用共享存储中的构建产物。Cargo 在这项测试中使用独立的目标目录。首次改动源码后的表现见[首次修改](#first-edit-in-a-new-worktree)。
+在 M1 Pro 上，第二个 ripgrep 工作树的构建耗时为 Subrosa 109 ms、Cargo 5.328 s。Cargo 使用独立的目标目录，Subrosa 使用共享存储。
 
 <WorkflowComparison workflow="reuse" />
 
-### 在新工作树中首次修改 [#first-edit-in-a-new-worktree]
+## 新工作树中的首次编辑 [#first-edit-in-a-new-worktree]
 
-首次修改会改变构建输入，可能需要重新编译。下图显示各平台的对比结果。
+M1 Pro 上，两种工具的首次编辑构建耗时均为 0.681 s（保留三位小数）。
 
 <WorkflowComparison workflow="firstEdit" />
 
 ## 日常开发 [#daily-development]
 
-比较冷构建、修改后构建、无改动检查及文档重建。图中数据来自 Linux x64；[各平台实测数据](#exact-measurements)包含其余平台的结果。
-
 <WorkflowComparison workflow="development" />
 
-### 文档重建 [#documentation-rebuilds]
-
-对 ripgrep 改动一处源码后测量文档重建。图中包括 Cargo 耗时较短的平台。
+## 重新构建文档 [#documentation-rebuilds]
 
 <WorkflowComparison workflow="docs" />
 
-## 并发构建与资源占用 [#concurrent-resources]
+## 五个并发构建 [#concurrent-resources]
 
-这里比较 CPU 总时间。[并发耗时](#five-concurrent-builds)记录五个请求全部完成所需的时间，两个指标分别反映资源占用和等待时间。
+在 M1 Pro 上，Cargo 和 Subrosa 完成五个并发 ripgrep 构建分别需要 25.222 s 和 7.374 s，分别消耗 168.7 和 34.2 CPU 秒。
 
 <WorkflowComparison workflow="concurrent" />
 
@@ -80,84 +57,24 @@ import {
 
 <WorkflowComparison workflow="testing" />
 
-[测试复用策略和验证](/docs/development#testing)
-
-## 依赖解析 [#dependency-resolution]
-
-<ResolutionComparison />
-
-## 兼容性与迁移 [#compatibility-and-migration]
-
-<BuildCompatibility />
-
-[迁移预览](/docs/guides/migrate#preview)可以在独立副本中评估你自己的项目。[支持范围和限制](/docs/support)说明哪些工作流可以用 Subrosa、何时应继续使用 Cargo。
-
-## 磁盘占用与发行体积 [#disk-and-distribution]
-
-展开[主机测量表](#exact-measurements)可以查看工作树占用的逻辑和分配空间。
-
-### 可执行文件大小 [#binary-footprint]
-
-比较四个平台上的独立可执行文件。更早的 macOS 测量还比较了 [Cargo、Nextest 与 cargo-llvm-cov 的组合](#cargo-with-plugins)。
+## 发布归档大小 [#disk-and-distribution]
 
 <DistributionComparison />
 
-## 各平台实测数据 [#exact-measurements]
+## 完整测量数据 [#exact-measurements]
 
 <DailyBenchmarks />
 
-## 原始样本与早期配对报告 [#raw-results]
+## 原始结果 [#raw-results]
 
-<ReportSource run={currentBenchmarkRun} />
+[配对样本与资源计数器](/benchmark-evidence/v0.1/measurements.jsonl.gz) · [测量范围](/benchmark-evidence/v0.1/coverage.json) · [测量方法](/zh/docs/benchmarks/methodology)
 
-### 五个并发冷构建 [#five-concurrent-builds]
+## 早期依赖解析研究 [#dependency-resolution]
 
-每种工具同时发起五个 ripgrep 冷构建。Cargo 使用独立的目标目录，Subrosa 的五个客户端共用一个存储。
+<ResolutionComparison />
 
-<TimingChart run={currentBenchmarkRun} workflow="concurrent" />
+## 早期构建兼容性研究 [#compatibility-and-migration]
 
-每条柱形表示一种工具在同一平台上的耗时中位数。各平台的样本量列在下方。[复现步骤](/docs/benchmarks/methodology#five-concurrent-builds)。
+<BuildCompatibility />
 
-<ExactResults>
-  <WorkflowTable run={currentBenchmarkRun} workflow="concurrent" />
-</ExactResults>
-
-### Subrosa 与 Cargo 的构建缓存 [#subrosa-vs-cargo-cache]
-
-在第二个工作树中构建相同版本时，Subrosa 可以复用共享存储中的产物。这个测试中，Cargo 为各工作树分别使用独立的目标目录。
-
-<TimingChart run={currentBenchmarkRun} workflow="secondWorktree" />
-<ExactResults>
-  <WorkflowTable run={currentBenchmarkRun} workflow="secondWorktree" />
-</ExactResults>
-
-### 早期试验：在新工作树中首次修改 [#earlier-first-edit]
-
-首次修改会改变构建输入，Subrosa 可能需要重新完整编译。
-
-<TimingSummary run={currentBenchmarkRun} workflow="firstEdit" />
-<TimingChart run={currentBenchmarkRun} workflow="firstEdit" />
-<ExactResults>
-  <WorkflowTable run={currentBenchmarkRun} workflow="firstEdit" />
-</ExactResults>
-
-### 早期试验：文档重建 [#earlier-documentation-rebuilds]
-
-在 ripgrep 项目中修改一处代码，再重新构建文档。
-
-<TimingSummary run={currentBenchmarkRun} workflow="docs" />
-<TimingChart run={currentBenchmarkRun} workflow="docs" />
-<ExactResults>
-  <DocsRebuildTable run={currentBenchmarkRun} />
-</ExactResults>
-
-### Cargo 与插件的体积 [#cargo-with-plugins]
-
-在 {currentBenchmarkRun.subrosaSizeBuild.host} 上测量未压缩的可执行文件。Cargo 工具组合包含 Nextest 和 cargo-llvm-cov。此处只统计工具本身的可执行文件，Rust 工具链、构建缓存和压缩下载包另计。
-
-<FootprintChart run={currentBenchmarkRun} />
-<ExactResults>
-  <BinaryFootprint run={currentBenchmarkRun} />
-</ExactResults>
-
-[测试方法](/docs/benchmarks/methodology) · [报告存档](/docs/benchmarks/archive)
+[历史测量结果](/zh/docs/benchmarks/archive)

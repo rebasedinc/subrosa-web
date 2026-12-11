@@ -134,7 +134,6 @@ function runStatus(result: HeroBenchmark, chinese: boolean) {
   const labels = {
     qualified: ["Verified", "已验证"],
     candidate: ["Candidate", "候选数据"],
-    retained: ["Retained", "保留数据"],
     archived: ["Archived run", "历史实测"],
     daily: ["Daily run", "日常测量"],
     pending: ["Pending", "待测"],
@@ -244,22 +243,7 @@ function RunDetails({
           </details>
         )}
         <p className="bench-revision">
-          {result.revision ? (
-            <>
-              sr <code title={result.revision}>{result.revision.slice(0, 8)}</code>
-            </>
-          ) : (
-            <>
-              {chinese ? "报告" : "Report"} · {report.date}
-            </>
-          )}
-          {result.projectRevision && (
-            <>
-              {" "}
-              · {scenarios[result.scenario].project}{" "}
-              <code title={result.projectRevision}>{result.projectRevision.slice(0, 8)}</code>
-            </>
-          )}
+          {result.pairs ? report.version : chinese ? "等待测量结果" : "Awaiting measurements"}
         </p>
         <Separator />
         <div className="bench-detail-links">

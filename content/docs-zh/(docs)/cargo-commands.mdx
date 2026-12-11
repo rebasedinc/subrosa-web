@@ -34,7 +34,7 @@ description: 查找与 Cargo 命令对应的 sr 命令和行为差异。
 | `cargo yank`                          | [`sr yank`](/docs/reference/commands/sr-yank)                     |                                                      |
 | `cargo clean`                         | [`sr clean`](/docs/reference/commands/sr-clean)                   | 共享存储中的产物会保留。                             |
 
-对于调用 `$CARGO` 的工具，请将 `CARGO` 指向 `sr` 的绝对路径。原生项目会响应 `metadata`、`locate-project` 和 `--version`。构建时使用 `--message-format=json` 可获取输出路径和复用状态。需要向 `rustc` 传递额外编译器参数时，继续使用 Cargo。[已验证的工具](https://github.com/rebasedinc/subrosa/blob/888d0934acfcb45a108f1c474d3f870c1d3d8aa7/docs/guides/reference/tools.md)
+对于调用 `$CARGO` 的工具，请将 `CARGO` 指向 `sr` 的绝对路径。原生项目会响应 `metadata`、`locate-project` 和 `--version`。构建时使用 `--message-format=json` 可获取输出路径和复用状态。需要向 `rustc` 传递额外编译器参数时，继续使用 Cargo。[已验证的工具](https://github.com/rebasedinc/subrosa/blob/subrosa-v0.1.0/docs/guides/reference/tools.md)
 
 完整的元数据包含 Cargo 为 `plugin?/active` 等特性引用解析的可选包。只需工作区声明时，运行 `metadata --no-deps`。
 

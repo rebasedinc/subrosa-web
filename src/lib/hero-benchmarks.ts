@@ -66,11 +66,6 @@ function readPair(raw: string | undefined, scale = 1) {
 export type ResourceKey = "cpuMs" | "memoryMiB" | "diskMiB" | "writesMiB";
 type Resources = Partial<Record<ResourceKey, number>>;
 type ResourceReadings = Partial<Record<BenchmarkTool, Resources>>;
-type RetainedPair = (typeof report.retainedWorktrees)[number] & {
-  resources?: ResourceReadings;
-  editResources?: ResourceReadings;
-};
-
 const archived = campaign.runs.map((entry) => ({
   run: qualifiedHeroBenchmarks([entry], entry.subrosaRevision, true)[0],
   sourcePath: entry.sourcePath,
@@ -174,27 +169,20 @@ export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPl
     ({ run }) =>
       run.workflow === workflow &&
       run.platform === platform &&
-      (!published || run.subrosaRevision === published.subrosaRevision),
+      run.subrosaRevision === (release.revision || report.revision),
   );
   const run = published ?? history?.run;
   const excluded = run ? (excludedSetups(run) ?? []) : [];
   const host = platformNames[platform];
-  const retained: RetainedPair | undefined =
-    !run && workflow === "worktrees"
-      ? report.retainedWorktrees?.find((entry) => platformLabel(entry.host) === host)
-      : undefined;
   const samples = report.platforms.find((entry) => platformLabel(entry.name) === host)?.samples;
   const spec = workflow !== "ci" ? dailyWorkloads[workflow] : undefined;
   const daily =
-    !run && !retained && spec
-      ? samples?.find((row) => row[1] === spec[0] && row[2] === spec[1])
-      : undefined;
+    !run && spec ? samples?.find((row) => row[1] === spec[0] && row[2] === spec[1]) : undefined;
   const time = readPair(daily?.[4], 1000);
   const useDaily = Boolean(time && time.cargo > 0 && time.subrosa > 0 && Number(daily?.[3]) > 0);
   const rows = rankedRows(
     workflow,
     run?.mediansMs ??
-      retained?.mediansMs ??
       (useDaily && time && spec ? { subrosa: time.subrosa, [spec[2]]: time.cargo } : {}),
     excluded,
   );
@@ -213,17 +201,11 @@ export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPl
         : [],
     ),
   );
-  const editRows = rankedRows(
-    workflow,
-    retained?.firstEdit ?? readPair(dailyEdit?.[4], 1000) ?? editTimes,
-    excluded,
-  );
+  const editRows = rankedRows(workflow, readPair(dailyEdit?.[4], 1000) ?? editTimes, excluded);
   const resources = run
     ? sampleResources(singleTrial(run, measuredStep[workflow]))
-    : (retained?.resources ?? dailyResources(daily, spec?.[2] ?? "cargo"));
-  const editResources = run
-    ? sampleResources(editSamples)
-    : (retained?.editResources ?? dailyResources(dailyEdit, "cargo"));
+    : dailyResources(daily, spec?.[2] ?? "cargo");
+  const editResources = run ? sampleResources(editSamples) : dailyResources(dailyEdit, "cargo");
   const scenario: BenchmarkScenario =
     useDaily && workflow === "parallel"
       ? "parallelDaily"
@@ -236,11 +218,9 @@ export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPl
       : "candidate"
     : history
       ? "archived"
-      : retained
-        ? "retained"
-        : useDaily
-          ? "daily"
-          : "pending";
+      : useDaily
+        ? "daily"
+        : "pending";
   return {
     rows,
     editRows,
@@ -249,8 +229,8 @@ export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPl
     excluded,
     scenario,
     source,
-    pairs: run?.trials ?? retained?.pairs ?? (useDaily ? Number(daily?.[3]) : undefined),
-    editPairs: run?.trials ?? retained?.pairs ?? (dailyEdit ? Number(dailyEdit[3]) : undefined),
+    pairs: run?.trials ?? (useDaily ? Number(daily?.[3]) : undefined),
+    editPairs: run?.trials ?? (dailyEdit ? Number(dailyEdit[3]) : undefined),
     supporting: run
       ? benchmarkSupportingMetrics[workflow].flatMap((key: BenchmarkMetric) => {
           const value = run.supporting?.[key];
@@ -272,10 +252,8 @@ export function heroBenchmark(workflow: BenchmarkWorkflow, platform: BenchmarkPl
         )
       : [],
     evidence:
-      history && release.tag
-        ? `${site.repo}/blob/${campaign.evidenceRevision}/${history.sourcePath}`
-        : undefined,
-    reproduce: run && `${site.repo}/blob/${run.subrosaRevision}/${run.reproduce}`,
+      history && release.tag ? `${site.repo}/blob/${release.tag}/${history.sourcePath}` : undefined,
+    reproduce: run && release.tag && `${site.repo}/blob/${release.tag}/${run.reproduce}`,
     method: useDaily ? "daily-workflows" : `hero-${workflow}`,
   } as const;
 }

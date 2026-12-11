@@ -1,31 +1,30 @@
 ---
-title: macOS (Apple Silicon)
-description: Compare subrosa and Cargo for concurrent builds, worktree reuse, and docs rebuilds on Arm64 macOS.
+title: macOS Arm64 · v0.1
+description: Completed release measurements and coverage on this platform.
 ---
 
-import { HostResults } from "../../../src/components/benchmarks/results";
-import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
+The 10-core Apple M1 Pro had 16 GiB of memory and ran on AC power. It completed 12 daily workflows and four cold projects.
 
-## December 10 daily measurements
+Each cell gives Cargo first and Subrosa second. Each tool ran once per phase.
 
-At revision `888d0934`, an unchanged ripgrep build took 170.7 ms with Cargo and 13.5 ms with subrosa. Each tool ran once. [Compare time, CPU, memory, and disk use for all twelve workflows](/docs/benchmarks#exact-measurements).
+| Phase                                            | Elapsed (s)     | CPU (s)          | Peak memory (MiB) | Device writes (MiB) |
+| ------------------------------------------------ | --------------- | ---------------- | ----------------- | ------------------- |
+| ripgrep cold build, defaults                     | 7.573 / 6.409   | 30.743 / 32.243  | 736.4 / 590.6     | 317.7 / 290.7       |
+| ripgrep warm no-op build, defaults               | 0.181 / 0.014   | 0.162 / 0.014    | 14.5 / 0.2        | 4.3 / 0.5           |
+| ripgrep worktree 2 build                         | 5.328 / 0.109   | 28.674 / 0.109   | 725.0 / 9.8       | 235.7 / 2.3         |
+| ripgrep worktree 2, first edit in a new worktree | 0.681 / 0.681   | 1.144 / 1.157    | 176.2 / 162.8     | 36.7 / 52.0         |
+| ripgrep cold, 5 clients of each                  | 25.222 / 7.374  | 168.712 / 34.205 | 3226.9 / 724.2    | 1377.4 / 319.4      |
+| ripgrep cold check, defaults                     | 5.000 / 7.155   | 19.100 / 20.773  | 679.7 / 541.5     | 304.7 / 850.2       |
+| ripgrep cold build, release                      | 14.742 / 16.734 | 88.367 / 87.193  | 965.6 / 966.3     | 414.9 / 282.9       |
+| semver edit, test, defaults                      | 1.334 / 0.497   | 2.435 / 1.612    | 249.3 / 245.4     | 19.4 / 11.8         |
 
-The compressed archive for this revision measured 10.84 MiB. [Release rehearsal](https://github.com/rebasedinc/subrosa/actions/runs/48537120181)
+## Cold project builds
 
-[Download the raw samples (gzipped JSON Lines)](/benchmark-evidence/2026-12-10/macos-arm64.jsonl.gz)
+| Phase   | Elapsed (s)     | CPU (s)       | Peak memory (MiB) | Device writes (MiB) |
+| ------- | --------------- | ------------- | ----------------- | ------------------- |
+| semver  | 1.257 / 0.736   | 1.01 / 0.85   | 105.7 / 65.7      | 10.4 / 7.5          |
+| ripgrep | 6.519 / 5.906   | 30.14 / 31.64 | 764.2 / 601.5     | 269.4 / 279.0       |
+| tokio   | 7.001 / 4.374   | 20.84 / 15.17 | 629.6 / 520.7     | 241.7 / 130.8       |
+| image   | 14.519 / 13.606 | 65.74 / 70.01 | 1093.2 / 903.6    | 709.0 / 511.2       |
 
-## Native benchmark follow-up
-
-Cold builds use each project’s pinned Rust compiler. Wasmtime’s native build selects `wasmtime-cli`. The full workspace also contains a WebAssembly-only adapter.
-
-Cargo and subrosa both built the native Wasmtime CLI. A separate local gate ran at the same time, so this result verifies build completion only.
-
-[Download command receipts and measurements](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
-
-## Build and documentation timings
-
-Elapsed times for five concurrent cold ripgrep builds, reuse in a second worktree, a first edit, and a docs rebuild after an edit. Shorter is better.
-
-<HostResults run={currentBenchmarkRun} slug="macos-arm64" />
-
-[Compare all hosts](/docs/benchmarks) · [Reproduce these workloads](/docs/benchmarks/methodology)
+[All v0.1 measurements](/docs/benchmarks#exact-measurements) · [Coverage record](/benchmark-evidence/v0.1/coverage.json)

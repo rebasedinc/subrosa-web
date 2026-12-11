@@ -1,7 +1,7 @@
 {
   "pages": {
     "(docs)/cargo-commands.mdx": "130bd8da36f2e98ef859062d34b17fbdbfcafed12350850bdcfca30439532f7f",
-    "(docs)/concepts.mdx": "14f29049724a7400ef179de97285282b1dde76281b36a25c8f212cd03a65d056",
+    "(docs)/concepts.mdx": "5fccaccd4f01c451c17eb0c2cf8b806984f02aa62351066d4b04526fba78ba1f",
     "(docs)/development.mdx": "72798f5e2bf78cd72bb10b1691b3a31d6b8f619ae7fd4dfba52397199ef19fc9",
     "(docs)/index.mdx": "94beb74f5a3ed0d48985a8f1645438e8145b442619f148b874468831dd8f328c",
     "(docs)/install.mdx": "0852c06ab368e9c96c7520433a00cf3ce12add89059852fb35ce8c358267c079",
@@ -9,17 +9,17 @@
     "(docs)/quickstart.mdx": "2b0807eb3243269a69c6d4a437d83f162f41038aa810689c519b357e06793fbe",
     "(docs)/support.mdx": "e6e801ec87c3667f96e45a1101506924bb1e5c625eeac44ba89ff261fa29ad15",
     "(docs)/troubleshooting.mdx": "c23886206d0466db15ca94fbdb7a04c0aa0c20ed8e12e2d61b7eec8686c51f8f",
-    "benchmarks/archive/2026-12-06.mdx": "53cd4abc8577342f55c031448fe61becbcc14253e6732066694486451f604da5",
-    "benchmarks/archive/index.mdx": "f2f62cc710d548f4b8b90139a695f013042d4947e5214a52f658483dc0c21e06",
-    "benchmarks/index.mdx": "9e26aba6c9d8810a395eaabf15fe1faf407ad70515c16f42e0c69f9daa8a84fe",
-    "benchmarks/linux-arm64.mdx": "4b1c6953db883179aed005ad0621b3c026127d8836a932edc4e7d412f681a902",
-    "benchmarks/linux-x64.mdx": "64ffa0f963c49a8b33a32cf3219569aaad0b711d7b1292857fe4425007edba14",
-    "benchmarks/macos-arm64.mdx": "ee10ab0768fe816d669a11084a2823cb229938ba0bf75dd05413bb8359b49cd8",
-    "benchmarks/methodology.mdx": "1b1c8f1a956c7c58ecc9ca9a02fa38c74e136c075adf3c1eba43140ec2c703d5",
-    "benchmarks/windows-x64.mdx": "0399d5226af0474d3aea7ef1051fd27fdeea4030a00c1c6f2284f116ff911ee7",
+    "benchmarks/archive/2026-12-06.mdx": "56d730d681187008e0ebe8b3d064169ee15f898bc09092613af67e2dcbb7cfd1",
+    "benchmarks/archive/index.mdx": "a129bdd43518c4a503bc77f481d6f3cdbd919b5332c5d91a8a255ad6bd87bf6d",
+    "benchmarks/index.mdx": "7adf66e53179281154050306e88b0eb21643ed5d86b89edd27cf874bc4e46392",
+    "benchmarks/linux-arm64.mdx": "f4ca45a7ae62372eb52299ae69625c3494499d47c1431e968d615924ad2840a5",
+    "benchmarks/linux-x64.mdx": "947de425446c3447854e44b1834793075dc313cfc25ee11199fa2c4100249e46",
+    "benchmarks/macos-arm64.mdx": "6521f20357a750e28773c274af4a2f7fc2aca1575044a0c479da723cbf59d3bb",
+    "benchmarks/methodology.mdx": "b89b6cf309b37603140b1991a3f36a04d4729bc1532048a184bce3b60ddda534",
+    "benchmarks/windows-x64.mdx": "e2fa8294cd69420cbccf59ea2f9dcb12ca2c45e5c7fec022ef8f08a0f4e99e90",
     "guides/agents.mdx": "84bdfdc89592c1f35bc21c4cc240d000a67065f70f1c0bad792767ae31e69b6d",
     "guides/async-builds.mdx": "059d8f14c190ced055b5d53a32a6b15c6260973a0910d9c364130f856550e1d0",
-    "guides/ci.mdx": "1e9fda55cf2d343e5d39a009ae7b0ee0838cec0c42c54c2d734b62ead4d4980f",
+    "guides/ci.mdx": "572c6a819342d05d523e1a74d07df0d67ba2ac402503b4e2f545cde7cd46ae55",
     "guides/containers.mdx": "7a9cdb3b73c32ccd4bc65ca548ae03c6fb5c87e734c402378767f7f8aa560061",
     "guides/dependency-policy.mdx": "caaf7b8f41cd3137db220eacafd19dc5d4255806bf19a5efffeb3308f62731b0",
     "guides/editors.mdx": "9cd8767f146659c95e92baaf95cb759c3abf10cbb6fc2818c832325b46525aca",
@@ -28,8 +28,8 @@
     "guides/manifest.mdx": "4bc71a6e39ce0476f1176ab1ba6bcebbf592a4a332af81a04414e52202c25970",
     "guides/migrate.mdx": "ae1fb314e0ca0b8e62c1340ac87f6ae657e675ad50ab3ed0dea9605e6522ee0f",
     "guides/parallel-work.mdx": "e6cc61999b5df296b142e136b5f531a9dd8771375f878b5cbbe7a3a5b67deb69",
-    "guides/team-cache.mdx": "426eed1d57cf5202df5565a16967d16956b12a435fe3bdbd5f581d0d82f8d1cb",
-    "guides/toolchains.mdx": "25053f062c00e632f8242acb554579097229c5f00f5b7198d6b255ccbc75d7e7"
+    "guides/team-cache.mdx": "1a6e3535a794c5521c3d9ed68214d6bb91382642ceb01fd15bd46f09d245b98a",
+    "guides/toolchains.mdx": "2c5940b5c82c06caa59392609ae875695a49a942f2644259da523ad04226388e"
   },
   "stale": []
 }

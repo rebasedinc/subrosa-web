@@ -169,7 +169,7 @@ These steps use `semver` 1.0.28. The examples show the final status line of each
    sr --offline build --locked --isolated -p ripgrep --kind bin
    ```
 
-6. Check each `target/debug/rg` against the [frozen input](https://github.com/rebasedinc/subrosa/blob/c2aeb142d5381054eb7516235b3125552165c550/benches/upgrade/control.md#executables-and-worktrees).
+6. Check each `target/debug/rg` against the [frozen input](https://github.com/rebasedinc/subrosa/blob/subrosa-v0.1.0/benches/upgrade/control.md#executables-and-worktrees).
 
 7. Time five alternating pairs of entire commands on an idle host. Reverse the order for every other pair.
 
@@ -179,7 +179,7 @@ These steps use `semver` 1.0.28. The examples show the final status line of each
 
 Divide each Cargo time by its paired subrosa time. Record all five ratios and their median.
 The warm-build target is a 10× median above the same-binary noise range. The unchanged build must start zero compilers or linkers.
-Use matching features, debug information, incremental settings, and linkers. [Measurement controls](https://github.com/rebasedinc/subrosa/blob/c2aeb142d5381054eb7516235b3125552165c550/benches/README.md#paired-measures)
+Use matching features, debug information, incremental settings, and linkers. [Measurement controls](https://github.com/rebasedinc/subrosa/blob/subrosa-v0.1.0/benches/README.md#paired-measures)
 
 ## Next
 

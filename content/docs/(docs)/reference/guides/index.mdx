@@ -1,5 +1,6 @@
 ---
 title: "subrosa"
+reviewedFor: c2aeb142d5381054eb7516235b3125552165c550
 ---
 
 subrosa builds and manages Rust projects. Its command is `sr`. These guides are for Rust developers and their agents.
@@ -23,19 +24,16 @@ curl -fsSL https://github.com/rebasedinc/subrosa/releases/latest/download/instal
 irm https://github.com/rebasedinc/subrosa/releases/latest/download/install.ps1 | iex    # Windows x86_64
 ```
 
-![Wall time for twelve workflows on four platforms](https://raw.githubusercontent.com/rebasedinc/subrosa/c2aeb142d5381054eb7516235b3125552165c550/benchmarks/workflows.svg)
+## v0.1 benchmarks
 
-The December 10 suite measured twelve workflows on each of four hosts at `888d0934`.
-On the Mac, one unchanged ripgrep build took 170.7 ms with Cargo and 13.5 ms with subrosa.
-Compare elapsed time, CPU time, peak memory, and disk use in the full report.
-[Current benchmarks and raw samples](https://github.com/rebasedinc/subrosa/blob/c2aeb142d5381054eb7516235b3125552165c550/benchmarks/README.md) · [Counter definitions](https://github.com/rebasedinc/subrosa/blob/c2aeb142d5381054eb7516235b3125552165c550/benches/README.md#workflow-cpu-and-memory)
+The M1 Pro completed twelve daily workflows and four cold project builds. Linux x64 completed ten daily workflows. Linux Arm64 completed the four ripgrep build phases.
+Windows reached the time limit before it recorded a pair.
+[Release measurements](/docs/benchmarks) · [Coverage and performance limits](/docs/benchmarks)
 
-For cold builds and test reuse, match your project compiler and both executable revisions. [Native benchmark corrections](https://github.com/rebasedinc/subrosa/blob/c2aeb142d5381054eb7516235b3125552165c550/benchmarks/raw/2026-12-10/additional/follow-up.md)
-
-subrosa resolved 99.00% of 391,462 crates. The top 1,000 build comparison matched Cargo on 854 of 867 judged crates (98.50%). [Registry results](https://github.com/rebasedinc/subrosa/blob/c2aeb142d5381054eb7516235b3125552165c550/benchmarks/resolution/README.md) · [Build results](https://github.com/rebasedinc/subrosa/blob/c2aeb142d5381054eb7516235b3125552165c550/benchmarks/compatibility/README.md)
+## Migration examples
 
 The Bun example compares a Cargo workspace before import and after export.
-[Bun migration results](https://github.com/rebasedinc/subrosa/blob/c2aeb142d5381054eb7516235b3125552165c550/benchmarks/bun/README.md)
+[Bun migration results](https://github.com/rebasedinc/subrosa/blob/subrosa-v0.1.0/benchmarks/bun/README.md)
 
 These examples come from the `semver` project of [First steps](/docs/reference/guides/first-steps). Each one shows the final line of its
 output.
@@ -119,4 +117,4 @@ Finished export · 2 files, 0 written
 - Ask a question in [GitHub Discussions](https://github.com/rebasedinc/subrosa/discussions).
 - Report a defect in [GitHub issues](https://github.com/rebasedinc/subrosa/issues). Include the version, the host, the
   command, and the diagnostic code.
-- Report a vulnerability privately, as the [security policy](https://github.com/rebasedinc/subrosa/blob/c2aeb142d5381054eb7516235b3125552165c550/SECURITY.md) tells. Do not open a public issue.
+- Report a vulnerability privately, as the [security policy](https://github.com/rebasedinc/subrosa/blob/subrosa-v0.1.0/SECURITY.md) tells. Do not open a public issue.

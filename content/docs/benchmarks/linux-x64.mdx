@@ -1,81 +1,23 @@
 ---
-title: Linux x64
-description: Compare subrosa and Cargo for concurrent builds, worktree reuse, and docs rebuilds on x64 Linux.
+title: Linux x64 · v0.1
+description: Completed release measurements and coverage on this platform.
 ---
 
-import { HostResults } from "../../../src/components/benchmarks/results";
-import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
+The eight-vCPU Linux x64 runner had 16 GiB of memory. Ten daily workflows finished. The separate cold runner reached the deadline after building the benchmark driver.
 
-## December 10 daily measurements
+Each cell gives Cargo first and Subrosa second. Each tool ran once per phase.
 
-At revision `888d0934`, an unchanged ripgrep build took 59.5 ms with Cargo and 7.9 ms with subrosa. Each tool ran once. [Compare time, CPU, memory, and disk use for all twelve workflows](/docs/benchmarks#exact-measurements).
+| Phase                                            | Elapsed (s)   | CPU (s)         | Peak memory (MiB) | Device writes (MiB) |
+| ------------------------------------------------ | ------------- | --------------- | ----------------- | ------------------- |
+| ripgrep cold build, defaults                     | 6.302 / 6.005 | 24.224 / 24.247 | 628.1 / 505.5     | 2.8 / 0.2           |
+| ripgrep warm no-op build, defaults               | 0.060 / 0.007 | 0.063 / 0.007   | 9.8 / 0.7         | 9.9 / 5.2           |
+| ripgrep worktree 2 build                         | 6.056 / 0.055 | 24.343 / 0.043  | 604.4 / 4.0       | 233.3 / 0.2         |
+| ripgrep worktree 2, first edit in a new worktree | 0.394 / 0.418 | 0.549 / 0.618   | 136.8 / 130.8     | 0.1 / 0.5           |
+| ripgrep cold check, defaults                     | 3.645 / 3.300 | 13.935 / 13.988 | 562.5 / 398.2     | 2.8 / 0.2           |
+| semver edit, test, defaults                      | 0.352 / 0.428 | 0.961 / 1.211   | 107.1 / 179.6     | 0.1 / 0.7           |
 
-The compressed archives for this revision measured 12.36 MiB for gnu and 12.45 MiB for musl. [Release rehearsal](https://github.com/rebasedinc/subrosa/actions/runs/48537120181)
+[All v0.1 measurements](/docs/benchmarks#exact-measurements) · [Coverage record](/benchmark-evidence/v0.1/coverage.json)
 
-[Download the raw samples (gzipped JSON Lines)](/benchmark-evidence/2026-12-10/linux-x64.jsonl.gz)
+## Earlier runtime study
 
-## December 10 test scheduling
-
-Both subrosa revisions produced the same named test outcomes. Each cell gives elapsed milliseconds for `d64127b8` first and `888d0934` second. Each tool ran once.
-
-The five-worktree measurement includes two builds, two checks, and one test verification.
-
-| Project | Cases | Reuse (ms)    | Verify (ms)   | Five worktrees (ms) |
-| ------- | ----- | ------------- | ------------- | ------------------- |
-| semver  | 20    | 18.3 / 19.2   | 53.1 / 56.5   | 145.4 / 99.1        |
-| ripgrep | 38    | 22.9 / 24.9   | 341.3 / 361.7 | 233.4 / 240.5       |
-| tokio   | 17    | 24.9 / 25.0   | 50.1 / 59.2   | 216.7 / 188.2       |
-| uv      | 63    | 366.8 / 382.0 | 739.7 / 898.3 | 663.2 / 673.7       |
-| zed     | 19    | 124.2 / 117.3 | 97.3 / 124.4  | 469.7 / 653.6       |
-
-### Cold development builds
-
-Each row measures one build with Cargo and one with subrosa. The Zed run omitted its project flags, so the table excludes it.
-
-| Project      | Cargo / subrosa (ms)  |
-| ------------ | --------------------- |
-| semver       | 453.1 / 249.7         |
-| image        | 10,634.4 / 10,197.8   |
-| serde_json   | 1,614.0 / 1,455.2     |
-| ripgrep      | 4,903.9 / 4,712.1     |
-| tokio        | 5,421.4 / 3,173.8     |
-| uv           | 105,520.9 / 109,896.4 |
-| bevy         | 127,933.4 / 122,880.2 |
-| iggy         | 297,626.8 / 313,012.6 |
-| wasmtime-cli | 99,234.3 / 101,675.2  |
-
-Of ten projects, 9 supplied a cold-build pair. subrosa finished over 10% faster on 2 and over 10% slower on 0. The other 7 pairs fell within 10% of Cargo.
-
-### Runtime costs
-
-The round-trip budget is 20,000 ns.
-
-| Start (ns) | Yield (ns) | Round trip (ns) | Wake p99 (ns) | Idle polls | Result           |
-| ---------- | ---------- | --------------- | ------------- | ---------- | ---------------- |
-| 62,066     | 278        | 20,626          | 26,295        | 2          | Exceeded a bound |
-
-This host completed 29 of 32 additional commands. The download includes the status of each command.
-
-[Download the additional samples and command receipts](/benchmark-evidence/2026-12-10/additional-linux-x64.jsonl.gz)
-
-## Native benchmark follow-up
-
-Cold builds use each project’s pinned Rust compiler. Wasmtime’s native build selects `wasmtime-cli`. The full workspace also contains a WebAssembly-only adapter.
-
-Runtime wake latency at the 99th percentile was 7,982 ns. The limit was 50,000 ns.
-
-| Project  | Workload     | Comparison | Comparison (ms) | `888d0934` (ms) |
-| -------- | ------------ | ---------- | --------------- | --------------- |
-| uv       | workspace    | Cargo      | 105,520.9       | 109,896.4       |
-| iggy     | workspace    | Cargo      | 297,626.8       | 313,012.6       |
-| wasmtime | wasmtime-cli | Cargo      | 99,234.3        | 101,675.2       |
-
-[Download command receipts and measurements](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
-
-## Build and documentation timings
-
-Elapsed times for five concurrent cold ripgrep builds, reuse in a second worktree, a first edit, and a docs rebuild after an edit. Shorter is better.
-
-<HostResults run={currentBenchmarkRun} slug="linux-x64" />
-
-[Compare all hosts](/docs/benchmarks) · [Reproduce these workloads](/docs/benchmarks/methodology)
+The wake limit at the 99th percentile is 50 µs. The median round-trip limit is 20 µs. The earlier study recorded median round trips of 20.626 µs and 5.666 µs on two Linux x64 hosts. The release run did not repeat this test. [Earlier records](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)

@@ -11,9 +11,9 @@ The store is one directory for the machine. It holds toolchains, sources, and bu
 
 `sr` reuses an output when it verifies the compiler, the configuration, and the inputs of the action. It reuses a passed test while the inputs that the test observed match. The status line counts each result: `72 units reused`.
 
-A second worktree of the same revision builds from the store. On Linux Arm64, `ripgrep` in a second worktree took 59 ms with `sr` and 7.859 s with Cargo. These are medians of five paired trials.
+A build script runs once in each worktree. The first edit can require a full compile.
 
-Reuse has limits. A build script runs once in each worktree. The first edit of a crate in a new worktree can need a full compile. On the same host, that edit took 2.031 s with `sr` and 1.175 s with Cargo. [Run results](/docs/benchmarks#subrosa-vs-cargo-cache) lists the workloads and sample counts.
+An M1 Pro built a second ripgrep worktree in 109 ms with Subrosa and 5.328 s with Cargo. The first edit took 0.681 s with each tool. [v0.1 measurements](/docs/benchmarks/macos-arm64)
 
 In a workspace with `subrosa.toml`, run `sr why rebuild <crate>` to see why a crate rebuilt.
 

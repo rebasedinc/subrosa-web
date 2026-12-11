@@ -83,6 +83,6 @@ sr build --release --format json
 
 远程存储不可用时，开发者构建会回退到本地。GitHub 操作默认要求远程存储可用。设置 `SUBROSA_REMOTE_REQUIRED=true` 表示必须使用远程存储，设置 `SUBROSA_REMOTE_REQUIRED=false` 则允许回退。要在受保护的构建机器上独立重建每次命中的产物并比较输出树，可设置 `SUBROSA_VERIFY_SAMPLE=1/1`。
 
-一次 macOS Arm64 测量中，Cargo 冷构建 `regex-syntax` 0.8.12 发布库耗时 2.028 秒。受保护构建耗时 2.585 秒，签名和发布另耗时 55 毫秒。一个空的 Subrosa 存储在 504 毫秒内恢复了库，编译器启动 0 次，速度约为 Cargo 冷构建的 4 倍。随后的构建耗时 11.7 毫秒，S3 请求数为 0。
+在早期 macOS Arm64 研究中，Cargo 冷构建 `regex-syntax` 0.8.12 发布库耗时 2.028 秒。受保护构建耗时 2.585 秒，签名和发布另耗时 55 毫秒。一个空的 Subrosa 存储在 504 毫秒内恢复了库，编译器启动 0 次，速度约为 Cargo 冷构建的 4 倍。随后的构建耗时 11.7 毫秒，S3 请求数为 0。
 
 此处的存储桶通过本机回环连接访问。请在团队自己的网络上测量实际耗时和传输字节数。

@@ -5,7 +5,7 @@ title: "Migrate from Cargo"
 Move a Cargo project to subrosa, and read the import report.
 
 Bun's Rust workspace provides a larger example. The guide builds `bun_hpack`, compares its 57 codec tests, and identifies the settings that changed on export.
-[Bun migration example](https://github.com/rebasedinc/subrosa/blob/c2aeb142d5381054eb7516235b3125552165c550/benchmarks/bun/README.md)
+[Bun migration example](https://github.com/rebasedinc/subrosa/blob/subrosa-v0.1.0/benchmarks/bun/README.md)
 
 ## Try the project first
 
@@ -145,7 +145,7 @@ sr --set "toolchains.nightly-2026-11-14=$bun_toolchain" test --locked -p bun_hpa
 ```
 
 All three builds passed the same 57 codec tests. The comparison includes the original Cargo workspace and the exported Cargo workspace.
-[Source revisions, code generation, and results](https://github.com/rebasedinc/subrosa/blob/c2aeb142d5381054eb7516235b3125552165c550/benchmarks/bun/README.md)
+[Source revisions, code generation, and results](https://github.com/rebasedinc/subrosa/blob/subrosa-v0.1.0/benchmarks/bun/README.md)
 
 ## Next
 

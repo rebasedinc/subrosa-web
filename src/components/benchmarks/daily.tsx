@@ -71,17 +71,15 @@ export function DailyBenchmarks() {
     ? ["系统", "硬件", "逻辑 CPU 数", "内存", "测试所用 CPU"]
     : ["Host", "Hardware", "Logical CPUs", "Installed memory", "Benchmark CPU allocation"];
   const reports = [
-    ["README.md", zh ? "测量方法与原始记录" : "Methods and raw samples"],
     ["resolution", zh ? "crates.io 解析率" : "crates.io resolution"],
     ["compatibility", zh ? "前 1,000 个 crate 的构建结果" : "Top 1,000 crate builds"],
-    ["release", zh ? "可执行文件大小" : "Executable sizes"],
+
     ["bun", zh ? "Bun 迁移" : "Bun migration"],
   ];
   return (
     <section>
       <p>
-        {report.date} UTC · {zh ? "测量版本" : "Measured revision"}{" "}
-        <code>{report.revision.slice(0, 12)}</code> ·{" "}
+        {report.date} · {report.version} ·{" "}
         <a href="/benchmark-data.json" download>
           {zh ? "下载图表数据（JSON）" : "Download chart data (JSON)"}
         </a>
@@ -100,8 +98,16 @@ export function DailyBenchmarks() {
           <summary className="cursor-pointer py-2.5 text-sm font-medium">
             {platformLabel(host.name)}
           </summary>
-          <Measurements labels={columns} rows={host.samples} />
-          <Measurements labels={disk} rows={host.disk} />
+          {host.samples.length ? (
+            <Measurements labels={columns} rows={host.samples} />
+          ) : (
+            <p>
+              {zh
+                ? "在时限内没有完成配对测量。"
+                : "The time limit expired before a pair completed."}
+            </p>
+          )}
+          {host.disk.length > 0 && <Measurements labels={disk} rows={host.disk} />}
         </details>
       ))}
       {release.revision && (
@@ -109,7 +115,7 @@ export function DailyBenchmarks() {
           {reports.map(([path, title]) => (
             <li key={path}>
               <a
-                href={`${site.repo}/blob/${release.revision}/benchmarks/${path === "README.md" ? path : path + "/README.md"}`}
+                href={`${site.repo}/blob/${release.tag}/benchmarks/${path === "README.md" ? path : path + "/README.md"}`}
               >
                 {title}
               </a>

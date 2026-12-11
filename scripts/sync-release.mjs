@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import reviewed from "../content/benchmark-report.json";
 import campaign from "../content/benchmark-campaign.json";
 import { benchmarkMatrix, qualifiedHeroBenchmarks } from "../src/lib/hero-benchmark-results.ts";
 import { benchmarkReport, save } from "./release-data.mjs";
@@ -95,14 +96,17 @@ export async function publishedRelease(request = fetch) {
   }
   return {
     release: { tag, revision, guides },
-    benchmarks: benchmarkReport(
-      markdown,
-      resolution,
-      distribution,
-      compatibility,
-      supplemental,
-      qualified,
-    ),
+    benchmarks:
+      reviewed.tag === tag && reviewed.revision === revision
+        ? { ...reviewed, hero: qualified }
+        : benchmarkReport(
+            markdown,
+            resolution,
+            distribution,
+            compatibility,
+            supplemental,
+            qualified,
+          ),
   };
 }
 

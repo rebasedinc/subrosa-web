@@ -235,6 +235,18 @@ test("a published release links its own guides and preserves the benchmark revis
   });
 });
 
+// Publishing the frozen tag must keep the results collected with its verified executables.
+test("v0.1 publication preserves the reviewed measurements and the Windows coverage gap", async () => {
+  const { default: reviewed } = await import("../content/benchmark-report.json");
+  const { benchmarks } = await publishedRelease(requests(published, reviewed.revision));
+  expect(benchmarks.tag).toBe(published.tag_name);
+  const mac = benchmarks.platforms.find((host) => host.name === "macOS Arm64");
+  expect(mac.samples.find((row) => row[1] === "semver cold build, dev")[4]).toBe(
+    "1.257445 / 0.736401",
+  );
+  expect(benchmarks.platforms.find((host) => host.name === "Windows x64").samples).toEqual([]);
+});
+
 // Qualification uses the measured commit even when the release has only its signed distribution files.
 test("the 21 release assets and exact-commit campaign records qualify independently", async () => {
   await expect(

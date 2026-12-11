@@ -60,15 +60,9 @@ export function BenchmarkOverview() {
         ]
       : []),
     {
-      value: report.resolution.completed.count.toLocaleString(zh ? "zh-CN" : "en-US"),
-      title: zh ? "已比较的 crate" : "Crates evaluated",
-      detail: zh ? "crates.io 依赖解析" : "crates.io dependency resolution",
-      href: "#dependency-resolution",
-    },
-    {
-      value: String(report.platforms.length),
-      title: zh ? "实测主机平台" : "Measured host platforms",
-      detail: zh ? "macOS、Linux 和 Windows" : "macOS, Linux, and Windows",
+      value: String(report.platforms.filter((platform) => platform.samples.length).length),
+      title: zh ? "完成配对测量的平台" : "Platforms with paired measurements",
+      detail: zh ? "macOS 和两种 Linux 架构" : "macOS and two Linux architectures",
       href: "#exact-measurements",
     },
   ];
@@ -90,8 +84,8 @@ export function BenchmarkOverview() {
         ))}
       </div>
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-        {zh ? "保留的工作流数据" : "Retained workflow measurements"} · {report.date} UTC ·{" "}
-        <code title={report.revision}>{report.revision.slice(0, 12)}</code>
+        {zh ? "保留的工作流数据" : "Retained workflow measurements"} · {report.date} ·{" "}
+        {report.version}
       </p>
     </div>
   );
@@ -196,7 +190,6 @@ export function WorkflowComparison({ workflow }: { workflow: keyof typeof workfl
             <tr>
               <th scope="col">{zh ? "场景" : "Scenario"}</th>
               <th scope="col">Subrosa</th>
-              <th scope="col">Cargo</th>
               <th scope="col">{zh ? "配对数" : "Pairs"}</th>
             </tr>
           </thead>
@@ -220,7 +213,7 @@ export function WorkflowComparison({ workflow }: { workflow: keyof typeof workfl
 
 export function ResolutionComparison() {
   const zh = useChinese();
-  const { completed, cargo, subrosa, joint, exact, revision, index } = report.resolution;
+  const { completed, cargo, subrosa, joint, exact } = report.resolution;
   const fmt = (n: number) => n.toLocaleString(zh ? "zh-CN" : "en-US");
   const rows = [
     [zh ? "Subrosa 解析成功" : "Subrosa resolved", subrosa, "bg-chart-1"],
@@ -252,16 +245,14 @@ export function ResolutionComparison() {
         {zh
           ? `共比较 ${fmt(completed.count)} 个 crate。其中 ${fmt(cargo.count - joint.count)} 个 crate 仅 Cargo 解析成功。“完全匹配”要求包版本、功能和绑定一致。`
           : `${fmt(completed.count)} crates compared. Cargo resolved ${fmt(cargo.count - joint.count)} that Subrosa did not resolve. Exact matches agree on package versions, features, and bindings.`}{" "}
-        {zh ? "测量版本" : "Measured revision"}{" "}
-        <code title={revision}>{revision.slice(0, 12)}</code> · crates.io{" "}
-        <code title={index}>{index.slice(0, 12)}</code>
+        {zh ? "发布前研究，2026 年 12 月 7 日。" : "Pre-release study, December 7, 2026."}
         {release.revision && (
           <>
             {" "}
             ·{" "}
             <a
               className="underline"
-              href={`${site.repo}/blob/${release.revision}/benchmarks/resolution/README.md`}
+              href={`${site.repo}/blob/${release.tag}/benchmarks/resolution/README.md`}
             >
               {zh ? "解析报告" : "Resolver report"}
             </a>
@@ -274,7 +265,7 @@ export function ResolutionComparison() {
 
 export function BuildCompatibility() {
   const zh = useChinese();
-  const { matched, judged, selected, revision } = report.compatibility;
+  const { matched, judged, selected } = report.compatibility;
   const number = new Intl.NumberFormat(zh ? "zh-CN" : "en-US");
   const percentage = `${((matched / judged) * 100).toFixed(2)}%`;
   return (
@@ -282,11 +273,11 @@ export function BuildCompatibility() {
       {zh
         ? `在 crates.io 热度排名前 ${number.format(selected)} 的 crate 中，Subrosa 在 Linux x64 上与 Cargo 的构建结果一致率为 ${percentage}（${number.format(matched)} / ${number.format(judged)} 个可判定的 crate）。分母不计入 Cargo 构建失败、缺少前置条件或没有结果的 crate。`
         : `On Linux x64, Subrosa agreed with Cargo on ${number.format(matched)} of ${number.format(judged)} judged crates (${percentage}) from the top ${number.format(selected)} on crates.io. The denominator excludes Cargo failures, missing prerequisites, and any crates without a result.`}{" "}
-      {zh ? "测量版本" : "Measured revision"} <code title={revision}>{revision.slice(0, 12)}</code>.
+      {zh ? "发布前研究。" : "Pre-release study."}
       {release.revision && (
         <>
           {" "}
-          <a href={`${site.repo}/blob/${release.revision}/benchmarks/compatibility/README.md`}>
+          <a href={`${site.repo}/blob/${release.tag}/benchmarks/compatibility/README.md`}>
             {zh ? "查看完整构建报告" : "Read the full build report"}
           </a>
         </>
@@ -297,27 +288,13 @@ export function BuildCompatibility() {
 
 export function DistributionComparison() {
   const zh = useChinese();
-  const { sizes, revision } = report.distribution;
-  const data = sizes.map(({ name, cargo, subrosa }) => ({
-    label: platformLabel(name),
-    cargo,
-    subrosa,
-  }));
+  const { sizes } = report.distribution;
   return (
     <>
-      <ComparisonChart
-        data={data}
-        title={zh ? "各平台的独立可执行文件" : "Standalone executables by platform"}
-        caption={
-          zh
-            ? "未压缩大小（MiB）。Rust 工具链和构建缓存另计。"
-            : "Uncompressed size in MiB. Toolchains and build caches are measured separately."
-        }
-        unit="MiB"
-      />
       <p>
-        {zh ? "测量版本" : "Measured revision"}{" "}
-        <code title={revision}>{revision.slice(0, 12)}</code>.
+        {zh
+          ? "v0.1 原生可执行文件与压缩下载大小。"
+          : "Native executable and compressed download sizes for v0.1."}
       </p>
       <ExactResults>
         <table className="my-3 w-full text-left text-sm tabular-nums">
@@ -325,18 +302,16 @@ export function DistributionComparison() {
             <tr>
               <th scope="col">{zh ? "平台" : "Platform"}</th>
               <th scope="col">Subrosa</th>
-              <th scope="col">Cargo</th>
               <th scope="col">{zh ? "Subrosa 下载" : "Subrosa download"}</th>
             </tr>
           </thead>
           <tbody>
-            {sizes.map(({ name, cargo, subrosa, download }) => (
+            {sizes.map(({ name, subrosa, download }) => (
               <tr key={name} className="border-t border-border">
                 <th className="py-1 font-normal" scope="row">
                   {platformLabel(name)}
                 </th>
                 <td>{subrosa} MiB</td>
-                <td>{cargo} MiB</td>
                 <td>{download} MiB</td>
               </tr>
             ))}

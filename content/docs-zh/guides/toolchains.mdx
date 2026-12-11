@@ -60,7 +60,7 @@ rustflags = ["-Zcodegen-backend=cranelift"]
 
 运行两次 `sr build --release`。Subrosa 在本地复用产物前会检查所选后端及其加载的库。辅助库发生变化时，或验证依据不完整时，都需要重新编译。运行 `sr why rebuild <crate>` 可查看原因。
 
-在 macOS Arm64 上对一个库进行测量时，Cranelift 的首次构建连同工具获取共耗时 1.290 秒。输入不变的第二次构建耗时 16.2 毫秒。另一个等价检出目录的构建耗时 150 毫秒。这两次复用都没有启动编译器。自定义后端使用本地存储。[团队构建缓存的适用条件](/docs/guides/team-cache#eligibility)
+在较早的 macOS Arm64 库测量中，Cranelift 的首次构建连同工具获取共耗时 1.290 秒。输入不变的第二次构建耗时 16.2 毫秒。另一个等价检出目录的构建耗时 150 毫秒。这两次复用都没有启动编译器。自定义后端使用本地存储。[团队构建缓存的适用条件](/docs/guides/team-cache#eligibility)
 
 ## 磁盘空间与 rustup [#disk-use-and-rustup]
 

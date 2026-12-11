@@ -39,17 +39,11 @@ Cloudflare Web Analytics uses automatic setup for the `subrosa.sh` hostname. Clo
 
 The publish workflow reads the public GitHub release without credentials. Both install pages stay pending until GitHub serves a stable release with six archives, their checksums and signatures, and both installers. The commands select that release and its exact commit. Each installer verifies its archive.
 
-The same run reads the guide index and benchmark tables from the release commit. It installs the signed Linux executable and runs `sr debug reference --site` for commands, diagnostics, configuration, environment variables, and manifest keys. It replaces the generated files and removes entries that the release retired. The release sync imports every Markdown guide from that commit. Six use existing site routes. The signed CLI supplies five reference topics. The remaining guides appear under `/docs/reference/guides`. Website-authored onboarding and workflow guides keep their own routes. The English and Chinese pages share the measurements. Each table retains its measured revision. To preview a reviewed candidate report locally, run `bun scripts/release-data.mjs ../subrosa/benchmarks/README.md`.
+The release sync validates the public tag, commit, and 21 distribution assets. For v0.1 it uses the reviewed benchmark report when its release tag and measured commit both match.
+The report includes all 91 completed timing pairs and separately identifies earlier compatibility studies. Both languages link the [raw release measurements](public/benchmark-evidence/v0.1/measurements.jsonl.gz).
 
-To rehearse the guide sync before publication, run `bun scripts/sync-guides.mjs ../subrosa`. It reads the committed files at the local checkout’s HEAD. Both site footers show the public version.
-The operator's `cargo xtask dist publish <tag>` command requests the website update after the signed release becomes public.
-To repeat the update, run `gh workflow run publish.yml --repo rebasedinc/subrosa-web --ref main -f tag=<tag>`.
-The final workflow step reports any editorial translations that still need an update. The daily scheduled run also picks up public releases. The product repository needs no write credential for the website.
+The guide sync uses the release tag for public links. A reference guide with a matching `reviewedFor` revision includes post-build documentation corrections for that exact binary.
+The release workflow still fetches product sources and verifies installers by their immutable revision.
 
-The [December 10 benchmark methods](content/docs/benchmarks/methodology.mdx#december-10) identify the measured revision and the commands for the worktree and parallel results.
-
-The [native cold-build table](content/docs/benchmarks/index.mdx#native-cold-builds) counts completed comparisons and the 10% band. The [follow-up records](public/benchmark-evidence/2026-12-10/follow-up.jsonl.gz) include compiler versions and executable digests.
-
-The homepage reads benchmark evidence from `content/benchmark-campaign.json`. Each record names the measured Subrosa revision, project revision, and source file. The site qualifies a release result only when its measured revision matches the release commit. A record must include every current comparison to qualify. Other records retain their measured revisions in the archive. The release contains 21 distribution assets.
-
-Record the raw measurements and comparison checks in the product repository. Set `evidenceRevision` to the commit that holds the raw files. Set each record's `sourcePath` to its raw file. Preserve its workflow, platform, sample order, and comparator verdicts. The public `/benchmark-data.json` includes the samples and checks. The fifth tab uses the independent Bun contributor and Cargo migration trials in `content/bun-workspace.json`. Update it from named Cargo and Subrosa results on the same pinned Bun revision. Each mark corresponds to the test at the same index in `caseNames`. The methodology links both original migration downloads in `public/benchmark-evidence/`.
+The [benchmark campaign](content/benchmark-campaign.json) keeps historical multi-tool measurements. The public benchmark card requires results for its selected binary and platform.
+The [Bun migration records](content/bun-workspace.json) describe a separate pre-release study. The v0.1 run includes no timed Bevy CI job.

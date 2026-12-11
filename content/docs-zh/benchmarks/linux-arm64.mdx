@@ -1,76 +1,15 @@
 ---
-title: Linux ARM64
-description: 查看 Linux ARM64 上的并发构建、工作树复用与文档重建测试结果。
+title: Linux Arm64 · v0.1
+description: 该平台已完成的发布版本测量及覆盖范围。
 ---
 
-import { HostResults } from "../../../src/components/benchmarks/results";
-import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
+Graviton4 运行器配备 8 个虚拟 CPU 和 16 GiB 内存，完成了 ripgrep 日常构建的四个阶段。独立冷构建运行器在第一项测试中超时。
 
-## 12 月 10 日的日常测量
+各单元格依次列出 Cargo 和 Subrosa。每种工具在每个阶段各运行一次。
 
-在版本 `888d0934` 上，工作树未更改时，Cargo 构建了一次 ripgrep，耗时 55.8 毫秒；Subrosa 耗时 7.6 毫秒。两者各运行一次。[查看十二项工作流的耗时、CPU、内存和磁盘数据](/zh/docs/benchmarks#exact-measurements)。
+| 阶段                 | 耗时（s）     | CPU（s）        | 峰值内存（MiB） | 设备写入（MiB） |
+| -------------------- | ------------- | --------------- | --------------- | --------------- |
+| ripgrep 冷构建       | 7.484 / 6.481 | 26.744 / 26.210 | 702.7 / 490.1   | 65.7 / 191.7    |
+| ripgrep 无变更热构建 | 0.057 / 0.008 | 0.059 / 0.007   | 7.7 / 0.6       | 4.3 / 3.9       |
 
-同一版本的压缩归档大小为 gnu 11.32 MiB、musl 11.41 MiB。[查看发布演练](https://github.com/rebasedinc/subrosa/actions/runs/48537120181)。
-
-[下载原始样本（gzip 压缩的 JSON Lines）](/benchmark-evidence/2026-12-10/linux-arm64.jsonl.gz)
-
-## 12 月 10 日的测试调度 [#december-10-test-scheduling]
-
-两个 Subrosa 版本的各项测试结果相同。每格先列出 `d64127b8` 的耗时，再列出 `888d0934` 的耗时，单位为毫秒。每个版本各运行一次。
-
-五个工作树的测量包括两次构建、两次检查和一次测试验证。
-
-| 项目    | 用例数 | 复用（毫秒）  | 验证（毫秒）  | 五个工作树（毫秒） |
-| ------- | ------ | ------------- | ------------- | ------------------ |
-| semver  | 20     | 25.9 / 26.8   | 64.3 / 84.3   | 126.2 / 117.3      |
-| ripgrep | 38     | 37.2 / 38.6   | 407.9 / 459.2 | 266.4 / 294.3      |
-| tokio   | 17     | 37.8 / 34.5   | 77.6 / 91.3   | 236.0 / 169.2      |
-| uv      | 63     | 424.2 / 412.5 | 860.5 / 929.6 | 816.8 / 778.8      |
-| zed     | 19     | 171.9 / 131.9 | 136.1 / 139.9 | 512.7 / 635.3      |
-
-### 开发配置冷构建 [#cold-development-builds]
-
-每行对应 Cargo 和 Subrosa 各进行一次构建。
-
-| 项目       | Cargo / Subrosa（毫秒） |
-| ---------- | ----------------------- |
-| semver     | 536.5 / 336.0           |
-| image      | 14,156.2 / 13,489.2     |
-| serde_json | 1,968.6 / 1,830.9       |
-| ripgrep    | 7,381.8 / 6,299.1       |
-| tokio      | 6,961.6 / 4,004.2       |
-| uv         | 121,320.0 / 115,972.7   |
-
-十个项目中，6 个取得了成对的冷构建结果。Subrosa 在 3 个项目中快超过 10%，在 0 个项目中慢超过 10%。其余 3 组与 Cargo 的差异在 10% 以内。
-
-### 运行时开销 [#runtime-costs]
-
-往返耗时上限为 20,000 纳秒。
-
-| 启动（纳秒） | 让出（纳秒） | 往返（纳秒） | 唤醒 p99（纳秒） | 空闲轮询次数 | 结果 |
-| ------------ | ------------ | ------------ | ---------------- | ------------ | ---- |
-| 64,954       | 410          | 9,770        | 5,792            | 2            | 通过 |
-
-该平台完成了 29 项补充命令中的 25 项。下载文件列出了每项命令的状态。
-
-[下载补充样本和命令记录](/benchmark-evidence/2026-12-10/additional-linux-arm64.jsonl.gz)
-
-## 原生基准复测 [#native-benchmark-follow-up]
-
-冷构建使用项目固定的 Rust 版本。Wasmtime 的原生构建选择 `wasmtime-cli`，完整工作区还包含仅面向 WebAssembly 的适配器。
-
-| 项目     | 工作负载     | 对比工具 | 对比耗时（ms） | `888d0934`（ms） |
-| -------- | ------------ | -------- | -------------- | ---------------- |
-| bevy     | 工作区       | Cargo    | 891,638.2      | 158,057.7        |
-| wasmtime | wasmtime-cli | Cargo    | 108,613.7      | 102,108.0        |
-| iggy     | 工作区       | Cargo    | 320,908.0      | 303,497.0        |
-
-[下载命令记录与测量数据](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
-
-## 构建与文档耗时 [#build-and-documentation-timings]
-
-比较 ripgrep 的五个并发冷构建、第二个工作树复用、首次修改后构建，以及修改后的文档重建耗时。耗时越短越好。
-
-<HostResults run={currentBenchmarkRun} slug="linux-arm64" />
-
-[比较所有平台](/docs/benchmarks) · [复现这些测试](/docs/benchmarks/methodology)
+[所有 v0.1 测量数据](/zh/docs/benchmarks#exact-measurements) · [测量范围记录](/benchmark-evidence/v0.1/coverage.json)

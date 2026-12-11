@@ -239,7 +239,7 @@ export function BunBenchmarkPanel({ chinese }: { chinese: boolean }) {
         <div className="bun-context-line">
           <span className="bench-project">
             <Package aria-hidden />
-            Bun{" "}
+            Bun · {chinese ? "发布前迁移研究" : "Pre-release migration study"}{" "}
             <span className="bench-condition">
               ·{" "}
               {editing

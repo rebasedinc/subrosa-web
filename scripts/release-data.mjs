@@ -259,19 +259,29 @@ export const save = (file, value) => writeFile(file, JSON.stringify(value, null,
 
 if (import.meta.main) {
   if (process.argv.length !== 3) throw new Error("Pass the path to benchmarks/README.md");
-  await save(
-    "content/benchmark-report.json",
-    benchmarkReport(
-      await readFile(process.argv[2], "utf8"),
-      await readFile(join(dirname(process.argv[2]), "resolution/README.md"), "utf8"),
-      await readFile(join(dirname(process.argv[2]), "release/README.md"), "utf8"),
-      await readFile(join(dirname(process.argv[2]), "compatibility/README.md"), "utf8"),
-      await readFile(join(dirname(process.argv[2]), "additional/README.md"), "utf8").catch(
-        (error) => {
-          if (error.code === "ENOENT") return "";
-          throw error;
-        },
-      ),
-    ),
+  const markdown = await readFile(process.argv[2], "utf8");
+  const source = /\[Machine-readable report\]\((raw\/[a-zA-Z0-9.-]+\/report\.json)\)/.exec(
+    markdown,
   );
+  if (source) {
+    const report = JSON.parse(await readFile(join(dirname(process.argv[2]), source[1]), "utf8"));
+    if (!report.tag || !/^[0-9a-f]{40}$/.test(report.revision))
+      throw new Error("Missing benchmark release identity");
+    await save("content/benchmark-report.json", report);
+  } else
+    await save(
+      "content/benchmark-report.json",
+      benchmarkReport(
+        markdown,
+        await readFile(join(dirname(process.argv[2]), "resolution/README.md"), "utf8"),
+        await readFile(join(dirname(process.argv[2]), "release/README.md"), "utf8"),
+        await readFile(join(dirname(process.argv[2]), "compatibility/README.md"), "utf8"),
+        await readFile(join(dirname(process.argv[2]), "additional/README.md"), "utf8").catch(
+          (error) => {
+            if (error.code === "ENOENT") return "";
+            throw error;
+          },
+        ),
+      ),
+    );
 }

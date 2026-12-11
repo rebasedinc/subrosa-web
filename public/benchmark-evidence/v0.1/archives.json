@@ -1,0 +1,55 @@
+{
+  "version": "v0.1",
+  "revision": "c2aeb142d5381054eb7516235b3125552165c550",
+  "workflow": "https://github.com/rebasedinc/subrosa/actions/runs/48659519811",
+  "archives": [
+    {
+      "target": "aarch64-apple-darwin",
+      "archive": "subrosa-aarch64-apple-darwin.tar.gz",
+      "bytes": 11401374,
+      "sha256": "65606ccccb15f90ada930298f01966052a9e249e3d2ed7f07260fc52e074eac1",
+      "exe_bytes": 23751968,
+      "exe_sha256": "243fda89ce9f6b98572d8405e51ebda7ec0e66778941e2476a923db20a382868"
+    },
+    {
+      "target": "aarch64-unknown-linux-gnu",
+      "archive": "subrosa-aarch64-unknown-linux-gnu.tar.gz",
+      "bytes": 11909539,
+      "sha256": "5621aae822bb7c1ffd73616bd9ca34617f98f9c48be1a5614d0b7fb87a466366",
+      "exe_bytes": 24410208,
+      "exe_sha256": "79848ff8dfcfbc58143a006866a2557f9918827c3135fd98f0355768ba64906c"
+    },
+    {
+      "target": "aarch64-unknown-linux-musl",
+      "archive": "subrosa-aarch64-unknown-linux-musl.tar.gz",
+      "bytes": 11996098,
+      "sha256": "9a0cc9f43cf5a0003cf14e0449c47f0835f47ba40c4ef2666e7099494fb6ac95",
+      "exe_bytes": 24582344,
+      "exe_sha256": "216ee214784d35e28520f7e3178c49f5337329b614d0f737bbfd47b042985f80"
+    },
+    {
+      "target": "x86_64-pc-windows-msvc",
+      "archive": "subrosa-x86_64-pc-windows-msvc.zip",
+      "bytes": 15120548,
+      "sha256": "360bdd74d366aa9b546710248cc9dd284495b8335a508afc677d6f3a01f1677f",
+      "exe_bytes": 42142720,
+      "exe_sha256": "bffea6ee97aed60cf3d3a1e0e0e4bb187cffa2be8cb7733a85300e6c15a9440c"
+    },
+    {
+      "target": "x86_64-unknown-linux-gnu",
+      "archive": "subrosa-x86_64-unknown-linux-gnu.tar.gz",
+      "bytes": 13002750,
+      "sha256": "0caa675a8b45a12b9ee588b4049548ed4522a6013895064bc52ed603b34e823e",
+      "exe_bytes": 29529712,
+      "exe_sha256": "bfe33b6b477be09f3baab210b60b5b94b0dcc49ba5e53c2c1ce00279f78bb3c8"
+    },
+    {
+      "target": "x86_64-unknown-linux-musl",
+      "archive": "subrosa-x86_64-unknown-linux-musl.tar.gz",
+      "bytes": 13088470,
+      "sha256": "e5e5a0f5341e9db58094d5448701f9d74eb4e70664fdd90e82c892bc1614fc2e",
+      "exe_bytes": 29645136,
+      "exe_sha256": "6fae2cc82ad3508435b807fde2be305d0e31a603160acb4e65f3f9f1e4779347"
+    }
+  ]
+}

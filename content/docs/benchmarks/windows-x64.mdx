@@ -1,90 +1,14 @@
 ---
-title: Windows x64
-description: Compare subrosa and Cargo for concurrent builds, worktree reuse, and docs rebuilds on x64 Windows.
+title: Windows x64 · v0.1
+description: Completed release measurements and coverage on this platform.
 ---
 
-import { HostResults } from "../../../src/components/benchmarks/results";
-import { currentBenchmarkRun } from "../../../src/lib/benchmarks";
+The daily build and the dedicated ripgrep cold build both reached the runner deadline. Windows produced zero v0.1 timing pairs.
 
-## December 10 daily measurements
+Cargo and Subrosa each built a crate that rejects a missing `+crt-static` compiler flag. Cargo used the December 5 nightly. Subrosa selected Rust 1.100.1. This flag check supplies no same-compiler timing. The earlier driver suppressed project flags in 24 Windows ripgrep measurements. Those runs cannot establish a release speed comparison.
 
-At revision `888d0934`, an unchanged ripgrep build took 121.4 ms with Cargo and 66.8 ms with subrosa. Each tool ran once. Cargo can retain an old Git revision on this replay, so these Windows timings cannot establish equal-work performance. [Compare time, CPU, memory, and disk use for all twelve workflows](/docs/benchmarks#exact-measurements).
+[All v0.1 measurements](/docs/benchmarks#exact-measurements) · [Coverage record](/benchmark-evidence/v0.1/coverage.json)
 
-The compressed archive for this revision measured 14.38 MiB. [Release rehearsal](https://github.com/rebasedinc/subrosa/actions/runs/48537120181)
+## Earlier runtime study
 
-[Download the raw samples (gzipped JSON Lines)](/benchmark-evidence/2026-12-10/windows-x64.jsonl.gz)
-
-## December 10 test scheduling
-
-Both subrosa revisions produced the same named test outcomes. Each cell gives elapsed milliseconds for `d64127b8` first and `888d0934` second. Each tool ran once.
-
-The five-worktree measurement includes two builds, two checks, and one test verification.
-
-| Project | Cases | Reuse (ms)  | Verify (ms)   | Five worktrees (ms) |
-| ------- | ----- | ----------- | ------------- | ------------------- |
-| semver  | 20    | 79.2 / 75.7 | 288.8 / 325.5 | 463.6 / 405.8       |
-| tokio   | 17    | 62.8 / 66.1 | 233.8 / 260.6 | 347.1 / 361.1       |
-
-### Cold development builds
-
-Each row measures one build with Cargo and one with subrosa.
-
-| Project    | Cargo / subrosa (ms)  |
-| ---------- | --------------------- |
-| semver     | 907.9 / 666.0         |
-| image      | 16,471.4 / 17,783.4   |
-| serde_json | 2,500.6 / 2,319.4     |
-| ripgrep    | 8,530.0 / 9,068.5     |
-| tokio      | 10,252.5 / 5,261.1    |
-| uv         | 105,487.2 / 119,325.8 |
-
-Of ten projects, 5 supplied a cold-build pair. subrosa finished over 10% faster on 2 and over 10% slower on 0. The other 3 pairs fell within 10% of Cargo.
-
-### Incomplete scheduling comparisons
-
-The earlier archive reused none of the named cases after the harness prepared five worktrees. These projects have no paired timing.
-
-| Project | Reused / named cases |
-| ------- | -------------------- |
-| ripgrep | 0 / 38               |
-| uv      | 0 / 63               |
-| zed     | 0 / 19               |
-
-This host completed 18 of 33 additional commands. The download includes the status of each command.
-
-[Download the additional samples and command receipts](/benchmark-evidence/2026-12-10/additional-windows-x64.jsonl.gz)
-
-## Native benchmark follow-up
-
-The earlier archive, `d64127b8`, included a changing compiler-service endpoint in its cache key. All 38 ripgrep cases passed, and the next run reused zero. The Windows scheduling baseline is now `3a6f697`.
-
-The previous driver suppressed Zed’s static runtime flag. MSVC reported LNK2038 while linking WebRTC. The corrected driver preserves the project flags.
-
-Stock Cargo reached the MSVC limit of 65,535 library members while linking Bevy’s optional dynamic library.
-
-Stock Cargo reported E0425 in Iggy’s Kafka gateway. Its pinned source uses `libc::SOMAXCONN`, which is unavailable on Windows.
-
-Runtime wake latency at the 99th percentile was 10,500 ns. The limit was 50,000 ns.
-
-| Project  | Workload       | Comparison | Comparison (ms) | `888d0934` (ms) |
-| -------- | -------------- | ---------- | --------------- | --------------- |
-| ripgrep  | Reuse          | `3a6f697`  | 67.9            | 68.7            |
-| ripgrep  | Verify         | `3a6f697`  | 862.1           | 864.9           |
-| ripgrep  | Five worktrees | `3a6f697`  | 510.2           | 498.6           |
-| uv       | Reuse          | `3a6f697`  | 494.4           | 494.1           |
-| uv       | Verify         | `3a6f697`  | 1,614.6         | 1,870.8         |
-| uv       | Five worktrees | `3a6f697`  | 1,062.5         | 1,069.8         |
-| wasmtime | wasmtime-cli   | Cargo      | 129,541.3       | 124,326.8       |
-| zed      | Reuse          | `3a6f697`  | 186.6           | 185.2           |
-| zed      | Verify         | `3a6f697`  | 330.5           | 354.8           |
-| zed      | Five worktrees | `3a6f697`  | 1,007.7         | 938.2           |
-
-[Download command receipts and measurements](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)
-
-## Build and documentation timings
-
-Elapsed times for five concurrent cold ripgrep builds, reuse in a second worktree, a first edit, and a docs rebuild after an edit. Shorter is better.
-
-<HostResults run={currentBenchmarkRun} slug="windows-x64" />
-
-[Compare all hosts](/docs/benchmarks) · [Reproduce these workloads](/docs/benchmarks/methodology)
+The wake limit at the 99th percentile is 50 µs. The median round-trip limit is 20 µs. An earlier Windows run measured 10.5 µs and 1.9 µs, respectively. The release run did not repeat this test. [Earlier records](/benchmark-evidence/2026-12-10/follow-up.jsonl.gz)

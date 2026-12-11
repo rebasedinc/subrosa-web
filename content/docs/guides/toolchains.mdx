@@ -60,7 +60,7 @@ rustflags = ["-Zcodegen-backend=cranelift"]
 
 Run `sr build --release` twice. subrosa checks the selected backend and the libraries it loads before reusing the output locally. A changed helper invalidates the compile. Incomplete evidence requires another compile. Run `sr why rebuild <crate>` to see the reason.
 
-On one macOS Arm64 library, the first Cranelift build took 1.290 s including tool acquisition. The unchanged build took 16.2 ms. An equivalent second checkout took 150 ms. Both reuse cases started zero compilers. Custom backends use the local store. [Team cache eligibility](/docs/guides/team-cache#eligibility)
+In an earlier macOS Arm64 study, the first Cranelift library build took 1.290 s including tool acquisition. The unchanged build took 16.2 ms. An equivalent second checkout took 150 ms. Both reuse cases started zero compilers. Custom backends use the local store. [Team cache eligibility](/docs/guides/team-cache#eligibility)
 
 ## Disk use and rustup
 
