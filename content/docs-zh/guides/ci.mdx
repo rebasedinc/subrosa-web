@@ -76,7 +76,7 @@ required = ["check", "test", "fmt"]
 
 ### 受变更影响的工作 [#affected-work]
 
-`sr build`、`sr check` 和 `sr test` 支持 `--since <revision>`，只选择该提交以来的变更可能影响的单元。`main...` 以其与 `HEAD` 的合并基点为起点。添加 `--plan` 可预览选择结果。
+`sr build` 和 `sr check` 使用 `--since <revision>` 选择受变更影响的构建单元。`main...` 以其与 `HEAD` 的合并基点为起点。添加 `--plan` 可预览选择结果。在 v0.1.0 中，`sr test --since` 会保留所有匹配的测试，供执行或复用。[新版源码如何选择受影响的测试](/docs/guides#after-v010)
 
 ```console
 $ sr check --since main...
