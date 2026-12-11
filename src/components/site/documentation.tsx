@@ -15,9 +15,9 @@ import { Link } from "@tanstack/react-router";
 import { DocsMenuLinks } from "@/components/site/chrome";
 import { groupPageTree, sidebarComponents } from "@/components/site/docs-sidebar";
 import { Mermaid } from "@/components/site/mermaid";
-import { site } from "@/lib/site";
 import { LogoLockup } from "@/components/site/logo";
 import { cn } from "@/lib/utils";
+import release from "../../../content/release.json";
 import { getDoc } from "@/lib/doc-loader";
 import type { SiteLocale } from "@/lib/locales";
 
@@ -133,6 +133,8 @@ export function Documentation({
   const tree = useMemo(() => groupPageTree(pageTree, locale), [pageTree, locale]);
   const article = clients[locale].useContent(path);
   const isChinese = locale === "zh";
+  // The publish workflow writes the public release into release.json, so the version follows each release.
+  const version = release.tag.replace(/^subrosa-v/, "");
   return (
     <DocsLayout
       tree={tree}
@@ -150,7 +152,11 @@ export function Documentation({
             </Link>
             <a {...props} className={cn(className, "flex-col items-start gap-0 max-md:hidden")}>
               <span className="text-sm font-medium text-fd-foreground">
-                {isChinese ? "版本" : "Version"} {site.version}
+                {version
+                  ? `${isChinese ? "版本" : "Version"} ${version}`
+                  : isChinese
+                    ? "预发布"
+                    : "Pre-release"}
               </span>
               <span className="text-xs font-normal text-fd-muted-foreground">
                 {isChinese ? "测试版文档" : "Beta documentation"}
