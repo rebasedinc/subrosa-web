@@ -49,7 +49,9 @@ The publish workflow reads the public GitHub release without credentials. Both i
 The release sync validates the public tag, commit, and 21 distribution assets. For v0.1 it uses the reviewed benchmark report when its release tag and measured commit both match.
 The report includes all 91 completed timing pairs and separately identifies earlier compatibility studies. Both languages link the [raw release measurements](public/benchmark-evidence/v0.1/measurements.jsonl.gz).
 
-The guide sync uses the release tag for public links. A guide with a matching `reviewedFor` revision retains its reviewed text when the publisher reads the frozen product tree. Set this field only after checking the revised guide against that binary. The publisher reads the next release’s guide when the revision changes.
+The guide sync uses the release tag for public links. The executable is frozen at the release commit, so guides and benchmark reports are often written after it. After you check that later documentation against the released binary, tag its commit `<release tag>-docs`, such as `subrosa-v0.2.0-docs`, and push the tag. The release sync then reads the guides and the benchmark reports from that commit. It refuses a docs tag that does not contain the release commit. Without a docs tag, it reads them from the release commit.
+
+A guide with a matching `reviewedFor` revision retains its reviewed text when the publisher reads the frozen product tree. Set this field only after checking the revised guide against that binary. The publisher reads the next release’s guide when the revision changes. v0.1 uses these fields because it has no docs tag.
 The release workflow still fetches product sources and verifies installers by their immutable revision.
 
 The [benchmark campaign](content/benchmark-campaign.json) keeps historical multi-tool measurements. The public benchmark card requires results for its selected binary and platform.

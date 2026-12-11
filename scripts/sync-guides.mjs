@@ -111,8 +111,10 @@ if (import.meta.main) {
     await syncGuides({ revision, guides }, (path) => git("show", revision + ":" + path));
   } else {
     const release = JSON.parse(await readFile("content/release.json", "utf8"));
-    await syncGuides(release, async (path) => {
-      const url = `https://raw.githubusercontent.com/rebasedinc/subrosa/${release.revision}/${path}`;
+    // A `<release>-docs` tag supplies documentation written after the frozen release commit.
+    const source = release.docs ?? { tag: release.tag, revision: release.revision };
+    await syncGuides({ ...source, guides: release.guides }, async (path) => {
+      const url = `https://raw.githubusercontent.com/rebasedinc/subrosa/${source.revision}/${path}`;
       const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
       if (!response.ok) throw new Error(`${url} returned ${response.status}`);
       return response.text();

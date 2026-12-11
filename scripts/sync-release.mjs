@@ -23,6 +23,21 @@ const reports = [
 ];
 const empty = { tag: "", revision: "", guides: [] };
 
+/** The documentation commit of a release, from its `<release>-docs` tag, or undefined without one. */
+async function releaseDocs(get, read, tag, revision) {
+  const name = `${tag}-docs`;
+  const found = await get(`${api}/commits/${name}`);
+  // GitHub answers 404 or 422 for a ref that does not exist.
+  if (found.status === 404 || found.status === 422) return;
+  if (!found.ok) throw new Error(`GitHub ${name} lookup returned ${found.status}`);
+  const { sha } = await found.json();
+  if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error(`Missing commit of ${name}`);
+  const { status } = await (await read(`${api}/compare/${revision}...${sha}`)).json();
+  if (status !== "ahead" && status !== "identical")
+    throw new Error(`${name} must be the release commit or a later commit that contains it`);
+  return { tag: name, revision: sha };
+}
+
 export async function publishedRelease(request = fetch) {
   // Anonymous requests give the website the same view as a first-time user.
   const get = (url) => request(url, { signal: AbortSignal.timeout(20000) });
@@ -57,9 +72,14 @@ export async function publishedRelease(request = fetch) {
   const commit = await (await read(`${api}/commits/${tag}`)).json();
   const revision = commit.sha;
   if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error("Missing release commit");
-  const base = `https://raw.githubusercontent.com/${repository}/${revision}/benchmarks`;
+  // The executable is frozen at the release commit, so its guides and benchmark reports are often written after
+  // it. The tag `<release>-docs` marks the later commit whose documentation an editor checked against this
+  // release. Without that tag, the documentation comes from the release commit.
+  const docs = await releaseDocs(get, read, tag, revision);
+  const source = docs?.revision ?? revision;
+  const base = `https://raw.githubusercontent.com/${repository}/${source}/benchmarks`;
   const [tree, markdown, resolution, distribution, compatibility] = await Promise.all([
-    read(`${api}/git/trees/${revision}?recursive=1`).then((result) => result.json()),
+    read(`${api}/git/trees/${source}?recursive=1`).then((result) => result.json()),
     read(`${base}/README.md`).then((result) => result.text()),
     read(`${base}/resolution/README.md`).then((result) => result.text()),
     read(`${base}/release/README.md`).then((result) => result.text()),
@@ -95,7 +115,7 @@ export async function publishedRelease(request = fetch) {
       throw new Error(`Missing benchmark instructions: ${reproduce}`);
   }
   return {
-    release: { tag, revision, guides },
+    release: docs ? { tag, revision, guides, docs } : { tag, revision, guides },
     benchmarks:
       reviewed.tag === tag && reviewed.revision === revision
         ? { ...reviewed, hero: qualified }
