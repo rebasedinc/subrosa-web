@@ -1,5 +1,29 @@
 {
-  "tag": "",
-  "revision": "",
-  "guides": []
+  "tag": "subrosa-v0.1.0",
+  "revision": "c2aeb142d5381054eb7516235b3125552165c550",
+  "guides": [
+    "docs/guides/README.md",
+    "docs/guides/agent-workflows.md",
+    "docs/guides/async-builds.md",
+    "docs/guides/ci.md",
+    "docs/guides/containers.md",
+    "docs/guides/editors.md",
+    "docs/guides/export.md",
+    "docs/guides/first-steps.md",
+    "docs/guides/install.md",
+    "docs/guides/manifest.md",
+    "docs/guides/migrate.md",
+    "docs/guides/parallel-work.md",
+    "docs/guides/reference/build-facts.md",
+    "docs/guides/reference/cargo-commands.md",
+    "docs/guides/reference/codes.md",
+    "docs/guides/reference/commands.md",
+    "docs/guides/reference/configuration.md",
+    "docs/guides/reference/environment.md",
+    "docs/guides/reference/manifest-keys.md",
+    "docs/guides/reference/nested-builds.md",
+    "docs/guides/reference/support.md",
+    "docs/guides/reference/tools.md",
+    "docs/guides/replay-the-demo.md"
+  ]
 }
