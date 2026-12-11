@@ -47,7 +47,7 @@ Open `/zh/docs` to preview Simplified Chinese. The localized search asset is `/z
 
 Open [Cloudflare Web Analytics](https://dash.cloudflare.com/?to=/:account/web-analytics) and choose `subrosa.sh` for visits, page views, top pages, referrers, and load times. Cloudflare adds the beacon at the edge.
 
-Documentation search records a lookup when results stay on screen for 800 ms, or when a reader selects a result or dismisses a completed search sooner. The Pages Function at `/api/search-event/*` writes the language, a fixed topic label, and the outcome to the Analytics Engine dataset `subrosa_docs_search`. Free-text queries stay in the browser. All other routes serve static files.
+Documentation search records a lookup when results stay on screen for 800 ms, or when a reader selects a result or dismisses a completed search sooner. The browser sends a `HEAD` request to a static file using a path such as `/api/search-event/zh/install/empty`. The language, topic, and outcome come from fixed lists. Free-text queries stay in the browser. Cloudflare counts these requests in its existing HTTP traffic analytics. Counts can be estimated when Cloudflare samples traffic.
 
 Run `bun run analytics` after signing in with Wrangler for a seven-day report of visits, top pages, searches by topic, empty results, and selections. Add the `results` and `empty` counts to get total searches. A `selected` event counts a result choice. With an API token, set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in your shell. The token needs Account Analytics Read for the site's account.
 

@@ -16,3 +16,4 @@
 /docs-text/reference/guides/first-steps.md /docs-text/quickstart.md 301
 /guides/* /docs/guides/:splat 301
 /benchmarks/* /docs/benchmarks/:splat 301
+/api/search-event/:language/:topic/:outcome /api/search-event/ok.txt 200

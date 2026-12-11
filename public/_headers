@@ -3,3 +3,7 @@
 
 /docs-text/*
   Content-Type: text/markdown; charset=utf-8
+
+/api/search-event/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex

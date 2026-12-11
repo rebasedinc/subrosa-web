@@ -21,25 +21,27 @@ export function searchTopic(query: string) {
   return Object.entries(topics).find(([, pattern]) => pattern.test(query))?.[0] ?? "other";
 }
 
-export function validSearchLabels(labels: unknown): labels is string[] {
-  if (!Array.isArray(labels) || labels.length !== 3) return false;
-  const [language, topic, outcome] = labels;
-  return (
-    (language === "en" || language === "zh") &&
-    typeof topic === "string" &&
-    (topic === "other" || Object.hasOwn(topics, topic)) &&
-    outcomes.some((value) => value === outcome)
+function eventPath(language: string, topic: string, outcome: Outcome) {
+  return `/api/search-event/${language}/${topic}/${outcome}`;
+}
+
+export function searchEventPaths() {
+  return ["en", "zh"].flatMap((language) =>
+    [...Object.keys(topics), "other"].flatMap((topic) =>
+      outcomes.map((outcome) => eventPath(language, topic, outcome)),
+    ),
   );
 }
 
 export function recordSearch(query: string, locale: string, outcome: Outcome) {
   if (location.origin !== site.url || navigator.doNotTrack === "1") return;
   const language = locale === "zh" ? "zh" : "en";
-  void fetch(`/api/search-event/${language}/${searchTopic(query)}/${outcome}`, {
-    method: "POST",
+  void fetch(eventPath(language, searchTopic(query), outcome), {
+    method: "HEAD",
     mode: "same-origin",
+    cache: "no-store",
     credentials: "omit",
-    referrerPolicy: "origin",
+    referrerPolicy: "no-referrer",
     keepalive: true,
   }).catch(() => {});
 }
