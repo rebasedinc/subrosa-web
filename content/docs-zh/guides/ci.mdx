@@ -34,9 +34,9 @@ sr ci
 
 ## 定期更新依赖 [#scheduled-dependency-updates]
 
-可复用的 `dependency-updates.yml` 工作流读取原生锁文件和经过验证的 RustSec 快照。它为每个发生变化的包组和每个公告修复分别创建拉取请求。请将工作流固定到发行提交。每个包组必须先通过 `sr ci --locked --since`，作业才会创建拉取请求。
+可复用的 `dependency-updates.yml` 工作流读取原生锁文件和经过验证的 RustSec 快照。它为每个发生变化的包组和每个公告修复分别创建拉取请求。请将工作流固定到该操作发行版的完整提交号。每个包组必须先通过 `sr ci --locked --since`，作业才会创建拉取请求。
 
-运行 `sr update --list` 查看锁定的包和公告。用 `sr update --advisory <id>` 应用单项修复。[工作流和所需权限](https://github.com/rebasedinc/subrosa/blob/subrosa-v0.1.0/docs/guides/ci.md#scheduled-dependency-updates)
+运行 `sr update --list` 查看锁定的包和公告。用 `sr update --advisory <id>` 应用单项修复。[工作流和所需权限](https://github.com/rebasedinc/subrosa-action/blob/v0.1.0/.github/workflows/dependency-updates.yml)
 
 ## 必需检查 [#required-checks]
 

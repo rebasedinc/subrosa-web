@@ -28,7 +28,7 @@
     "benchmarks/windows-x64.mdx": "e2fa8294cd69420cbccf59ea2f9dcb12ca2c45e5c7fec022ef8f08a0f4e99e90",
     "guides/agents.mdx": "ed544a0a871a80c904b9d733e62aaef264381c9027cb86f8935156165e882a98",
     "guides/async-builds.mdx": "036d585ce09f9300cb4f96869e59f05c41f8f3faa0c170c44d9277e41f9ee51d",
-    "guides/ci.mdx": "85d92fca10344f6235d9b1dce26ae66cbf73b3e648eeda956d49c1e983f6abfa",
+    "guides/ci.mdx": "a98fb69a069508a569803f35fc8c109f7f145963c4220b496bfc6872fe658516",
     "guides/containers.mdx": "7a9cdb3b73c32ccd4bc65ca548ae03c6fb5c87e734c402378767f7f8aa560061",
     "guides/dependency-policy.mdx": "caaf7b8f41cd3137db220eacafd19dc5d4255806bf19a5efffeb3308f62731b0",
     "guides/editors.mdx": "8545664db570e1c6eedc00800892ff7ced65ff5f1d732bdffe278c30269dae55",
@@ -37,7 +37,7 @@
     "guides/manifest.mdx": "ed119e5e892f3ad50f18b865b46231e4c343a5e0e1a0c4ca2e246217676bdb0c",
     "guides/migrate.mdx": "6c0bf98a6315034be6227803d444e0117435e3d733ef4c1880a2b9d8cd150d6f",
     "guides/parallel-work.mdx": "06164d9e7bc565dfe2c4ede2b09c91e92eb8fd41896caa7467ee3884048e8054",
-    "guides/team-cache.mdx": "728f5c50b687edc6352a4650961afda954fcf3d0093dd1260f2a43d05d68c246",
+    "guides/team-cache.mdx": "1c0e2f3f0bc78c30088b5395773aa143352ad142fe5b7e365b595d6d29062e38",
     "guides/toolchains.mdx": "2514b8a71688c604a18204d5195cf6c056a3afeb882f1ff17de44363a059cc66"
   },
   "stale": []
