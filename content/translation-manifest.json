@@ -40,5 +40,5 @@
     "guides/team-cache.mdx": "1c0e2f3f0bc78c30088b5395773aa143352ad142fe5b7e365b595d6d29062e38",
     "guides/toolchains.mdx": "2514b8a71688c604a18204d5195cf6c056a3afeb882f1ff17de44363a059cc66"
   },
-  "stale": ["guides/ci.mdx", "guides/team-cache.mdx"]
+  "stale": []
 }
