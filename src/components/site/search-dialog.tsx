@@ -2,7 +2,7 @@ import type { SortedResult } from "fumadocs-core/search";
 import { experimental_useSearch } from "fumadocs-core/search/client";
 import { flexsearchStaticClient } from "fumadocs-core/search/client/flexsearch-static";
 import { useI18n } from "fumadocs-ui/contexts/i18n";
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import {
   SearchDialog,
   SearchDialogClose,
@@ -15,6 +15,7 @@ import {
   type SharedProps,
 } from "fumadocs-ui/components/dialog/search";
 import { searchChinese } from "@/components/site/search-chinese";
+import { recordSearch } from "@/lib/search-analytics";
 
 const index = flexsearchStaticClient({ from: "/search-index.json" });
 
@@ -65,12 +66,49 @@ async function searchDocs(input: string, chinese: boolean) {
 }
 
 export default function DocsSearchDialog(props: SharedProps) {
-  const { locale } = useI18n();
+  const { locale = "en" } = useI18n();
   const run = useCallback((query: string) => searchDocs(query, locale === "zh"), [locale]);
   const search = experimental_useSearch(run, { delayMs: 80 });
+  const lastReported = useRef("");
+  const edited = useRef(false);
+  const data = search.data;
+  const ready = !search.isLoading && !search.error && data?.query === search.search;
+  const reportResults = useCallback(() => {
+    const query = data?.query.trim().toLowerCase();
+    if (!data || !query || query === lastReported.current) return;
+    lastReported.current = query;
+    recordSearch(query, locale, data.items.length ? "results" : "empty");
+  }, [data, locale]);
+
+  useEffect(() => {
+    if (!props.open || !search.search.trim()) {
+      lastReported.current = "";
+      if (!props.open) edited.current = false;
+      return;
+    }
+    if (!ready || !edited.current) return;
+    const timer = window.setTimeout(reportResults, 800);
+    return () => window.clearTimeout(timer);
+  }, [props.open, ready, reportResults, search.search]);
 
   return (
-    <SearchDialog {...search} {...props}>
+    <SearchDialog
+      {...search}
+      {...props}
+      onSearchChange={(query) => {
+        edited.current = true;
+        search.onSearchChange(query);
+      }}
+      onOpenChange={(open) => {
+        if (!open && ready && edited.current) reportResults();
+        props.onOpenChange(open);
+      }}
+      onSelect={() => {
+        if (!data?.query.trim()) return;
+        reportResults();
+        recordSearch(data.query, locale, "selected");
+      }}
+    >
       <SearchDialogOverlay />
       <SearchDialogContent>
         <SearchDialogHeader>

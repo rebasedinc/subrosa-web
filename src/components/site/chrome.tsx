@@ -54,8 +54,6 @@ function LanguageLinks({ locale }: { locale: SiteLocale }) {
       if (current === "" || current === "/zh") return { currentHref, alternateHref: prefix || "/" };
       if (current === "/download" || current === "/zh/download")
         return { currentHref, alternateHref: `${prefix}/download` };
-      if (current === "/why" || current === "/zh/why")
-        return { currentHref, alternateHref: `${prefix}/why` };
       return { currentHref, alternateHref: `${prefix}/docs` };
     },
   });

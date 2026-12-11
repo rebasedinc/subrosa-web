@@ -3,4 +3,5 @@
   "name": "subrosa-web",
   "pages_build_output_dir": "./dist/client",
   "compatibility_date": "2026-11-21",
+  "analytics_engine_datasets": [{ "binding": "SEARCH_EVENTS", "dataset": "subrosa_docs_search" }],
 }

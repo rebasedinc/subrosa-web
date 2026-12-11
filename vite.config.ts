@@ -35,8 +35,6 @@ export default defineConfig({
       pages: [
         { path: "/" },
         { path: "/zh" },
-        { path: "/why", sitemap: { exclude: true } },
-        { path: "/zh/why", sitemap: { exclude: true } },
         // Downloads join the sitemap once a public release is out.
         { path: "/download", sitemap: { exclude: !release.tag } },
         { path: "/zh/download", sitemap: { exclude: !release.tag } },

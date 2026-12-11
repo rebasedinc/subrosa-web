@@ -65,7 +65,10 @@ const words = [
 const word = (value: number) => words[value] ?? count(value);
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const list = (items: string[], zh: boolean) =>
-  new Intl.ListFormat(zh ? "zh" : "en", { type: "conjunction" }).format(items);
+  new Intl.ListFormat(zh ? "zh" : "en", { type: "conjunction" })
+    .formatToParts(items)
+    .map(({ type, value }) => (zh && type === "literal" && value === "和" ? " 和 " : value))
+    .join("");
 
 const months = [
   "January",

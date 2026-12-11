@@ -9,7 +9,7 @@ export const Route = createFileRoute("/privacy")({
       path: "/privacy",
       title: "Privacy Policy",
       description:
-        "What Rebased collects when you visit subrosa.sh or use sr: no cookies, no ads, and no telemetry.",
+        "How Rebased measures website visits and documentation searches, and how the sr command-line tool handles your data.",
       index: false,
     }),
   component: PrivacyPage,
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <TextPage title="Privacy Policy" updated={legal.updated}>
+    <TextPage title="Privacy Policy" updated="December 11, 2026">
       <p>
         This policy explains what information Rebased, Inc. (“Rebased”, “we”) collects when you
         visit subrosa.sh or use the <code>sr</code> command-line tool, and what we do with it. In
@@ -27,8 +27,8 @@ function PrivacyPage() {
 
       <h2>The website</h2>
       <p>
-        subrosa.sh is a static website hosted by Cloudflare. It has no accounts, forms, or comments,
-        and it does not load third-party scripts, fonts, or trackers.
+        Cloudflare hosts subrosa.sh and provides the website analytics described below. The site
+        serves its own fonts.
       </p>
       <h3>Server logs</h3>
       <p>
@@ -44,10 +44,16 @@ function PrivacyPage() {
         websites. We see only totals, such as page views, referring websites, countries, and browser
         types.
       </p>
+      <p>
+        Documentation search runs in your browser. To improve the docs, we count searches that
+        return matches, searches with no matches, and result selections. Your browser sends
+        Cloudflare the site language and a topic from a fixed list, such as installation or caching.
+        Unrecognized topics are grouped under “other.” The words you type stay on your device. We
+        attach no visitor identifier to these counts.
+      </p>
       <h3>Your browser</h3>
       <p>
-        Search runs in your browser, so we never receive what you type in the search box. The site
-        keeps a few technical values in your browser’s session storage, such as your scroll
+        The site keeps a few technical values in your browser’s session storage, such as your scroll
         position, so that pages behave as you expect. They stay on your device, and your browser
         deletes them when you close the tab.
       </p>

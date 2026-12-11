@@ -1,15 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { pageHead } from "@/lib/metadata";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/why")({
-  head: () =>
-    pageHead({
-      path: "/why",
-      alternatePath: "/zh/why",
-      title: "Why Subrosa",
-      description:
-        "Try Subrosa in your Cargo workspace and share Rust build work across terminals, agents, and worktrees.",
-      index: false,
-    }),
-  component: () => null,
+  beforeLoad: () => {
+    throw redirect({ to: "/docs/$", params: { _splat: "" }, replace: true });
+  },
 });

@@ -31,7 +31,8 @@ import {
 
 ## 工作树性能 [#worktree-performance]
 
-<Finding kind="worktree" /> Cargo 使用了独立的 target 目录。Subrosa 共享了其共享存储。
+<Finding kind="worktree" /> Cargo 为每个工作树使用单独的 target 目录。两个工作树共用同一个 Subrosa
+存储。
 
 <WorkflowComparison workflow="reuse" />
 

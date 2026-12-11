@@ -24,6 +24,11 @@ The shared navbar and footer live in `src/components/site/chrome.tsx`. Route met
 
 For Cloudflare Pages, use the project name `subrosa-web`, build command `bun run build`, output directory `dist/client`, and custom domain `subrosa.sh`. Set `BUN_VERSION` to the version in `package.json`.
 
+## Site styles
+
+The shared styles and locally hosted fonts are configured in [site.css](src/styles/site.css).
+Fumadocs styles the documentation and highlights code examples at build time.
+
 ## Simplified Chinese publishing
 
 English MDX in `content/docs/` is the source. The initial Chinese pages in `content/docs-zh/` have corresponding English source hashes in `content/translation-manifest.json`. The translator refreshes changed editorial pages, including new guides and benchmark reports. Generated command and diagnostic reference pages are available in English through labeled links and command search.
@@ -40,7 +45,11 @@ Open `/zh/docs` to preview Simplified Chinese. The localized search asset is `/z
 
 ## Analytics
 
-Cloudflare Web Analytics uses automatic setup for the `subrosa.sh` hostname. Cloudflare injects the beacon at the edge.
+Open [Cloudflare Web Analytics](https://dash.cloudflare.com/?to=/:account/web-analytics) and choose `subrosa.sh` for visits, page views, top pages, referrers, and load times. Cloudflare adds the beacon at the edge.
+
+Documentation search records a lookup when results stay on screen for 800 ms, or when a reader selects a result or dismisses a completed search sooner. The Pages Function at `/api/search-event/*` writes the language, a fixed topic label, and the outcome to the Analytics Engine dataset `subrosa_docs_search`. Free-text queries stay in the browser. All other routes serve static files.
+
+Run `bun run analytics` after signing in with Wrangler for a seven-day report of visits, top pages, searches by topic, empty results, and selections. Add the `results` and `empty` counts to get total searches. A `selected` event counts a result choice. With an API token, set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in your shell. The token needs Account Analytics Read for the site's account.
 
 ## Product releases
 
@@ -56,5 +65,5 @@ The guide sync uses the release tag for public links. The executable is frozen a
 A guide with a matching `reviewedFor` revision retains its reviewed text when the publisher reads the frozen product tree. Set this field only after checking the revised guide against that binary. The publisher reads the next release’s guide when the revision changes. v0.1 uses these fields because it has no docs tag.
 The release workflow still fetches product sources and verifies installers by their immutable revision.
 
-The [benchmark campaign](content/benchmark-campaign.json) keeps historical multi-tool measurements. The public benchmark card requires results for its selected binary and platform.
+The [benchmark campaign](content/benchmark-campaign.json) keeps historical multi-tool measurements.
 The [Bun migration records](content/bun-workspace.json) describe a separate pre-release study. The v0.1 run includes no timed Bevy CI job.

@@ -11,6 +11,11 @@ export function HomeHero({ chinese = false }: { chinese?: boolean }) {
         <LogoMark alt="subrosa" className="h-[clamp(12rem,26vw,19rem)]" />
       </h1>
       <div className="flex flex-col items-center gap-5">
+        <p className="text-lg text-muted-foreground">
+          {chinese
+            ? "面向 Rust 的构建系统和包管理器。"
+            : "A build system and package manager for Rust."}
+        </p>
         <Link
           to={chinese ? "/zh/download" : "/download"}
           className={cn(buttonVariants({ size: "lg" }), "h-11 gap-2 px-6 text-base")}

@@ -6,6 +6,10 @@ dist/
 .DS_Store
 .claude/
 .impeccable/
+/.impeccable.md
+/taste/
+/PRODUCT.md
+/HERO-BENCHMARKS.md
 .env
 .env.*
 !.env.example

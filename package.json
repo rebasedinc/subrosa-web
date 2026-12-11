@@ -11,8 +11,9 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "typecheck": "fumadocs-mdx && tsc --noEmit",
-    "check": "bun test scripts/release.test.mjs && bun run lint && bun run format:check && bun run typecheck",
+    "check": "bun test scripts && bun run lint && bun run format:check && bun run typecheck",
     "check:links": "bun scripts/check-site-links.mjs",
+    "analytics": "bun scripts/analytics.mjs",
     "translations:sync": "bun scripts/translate-docs.mjs"
   },
   "dependencies": {
@@ -59,7 +60,7 @@
     "typescript": "7.0.2",
     "unified": "^11.0.5",
     "vite": "^8.3.8",
-    "wrangler": "4.165.0",
+    "wrangler": "4.171.0",
     "yaml": "^2.9.1"
   },
   "packageManager": "bun@1.4.4"
