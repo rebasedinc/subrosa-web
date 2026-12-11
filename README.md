@@ -13,6 +13,7 @@ bun run dev
 
 Write website introductions, workflow guides, and benchmark explanations in `content/docs/`. Give each page a title and a description. For example, `(docs)/install.mdx` serves `/docs/install`, and `guides/ci.mdx` serves `/docs/guides/ci`.
 Edit portable guides in the product repository under `docs/guides/`. The [route map](src/lib/release-guides.ts) connects them to the site. The release executable generates command, diagnostic, configuration, environment, and manifest reference pages.
+The [workflow index](content/docs/guides/index.mdx) links to verified source builds for features added after the signed release.
 Use folder `meta.json` files for the Fumadocs tree and [the documentation sidebar](src/components/site/docs-sidebar.tsx) for its task groups.
 
 Readers start at `/docs`. Coding agents start at `/llms.txt`. Every English article has a `/docs-text/<path>.md` copy. The full English corpus is available at `/llms-full.txt`.

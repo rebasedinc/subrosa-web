@@ -76,7 +76,7 @@ Keep the store between runs:
 
 ### Affected work
 
-`sr build`, `sr check`, and `sr test` take `--since <revision>` and select only what the changes since that commit can affect. `main...` uses the merge base with `HEAD`. Add `--plan` to preview the selection with no build.
+`sr build` and `sr check` use `--since <revision>` to select affected build units. `main...` uses the merge base with `HEAD`. Add `--plan` to preview the selection. In v0.1.0, `sr test --since` keeps every matching test eligible for execution or reuse. [Affected tests in newer source builds](/docs/guides#after-v010)
 
 ```console
 $ sr check --since main...
