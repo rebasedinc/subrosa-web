@@ -21,14 +21,14 @@ sr ci
 
 <CiExample />
 
-Pin the action to the full commit of a release. The tag `subrosa-v<version>` names it, and the installer prints it as the revision. The action installs that release with no token. By default it restores the repository cache and saves it on pushes to the default branch. Configure a signed team store to share individual release libraries across jobs and developer machines. [Protected build and signer setup](/docs/guides/team-cache#setup)
+Use `rebasedinc/subrosa-action@v0.1.0` after `actions/checkout`. The example pins the same action to its full commit. It verifies and installs the signed Subrosa 0.1.0 release. It restores cached results and saves new results on default-branch pushes. [GitHub Marketplace](https://github.com/marketplace/actions/subrosa-action) · [Action repository](https://github.com/rebasedinc/subrosa-action) · [Team store setup](/docs/guides/team-cache#setup)
 
-| Input                 | Default                              | Value                                                                                                            |
-| --------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `run`                 | `ci`                                 | The arguments of `sr`, separated by spaces. No globs and no quotes.                                              |
-| `version`             | The release of the action's commit   | A release version, such as `0.1.0`.                                                                              |
-| `remote`              | Repository variable `SUBROSA_REMOTE` | Signed record endpoint and public verifier.                                                                      |
-| `submit-dependencies` | `false`                              | When `true`, a push to the default branch submits the dependency snapshot to GitHub. It needs `contents: write`. |
+| Input                 | Default                               | Value                                                                                                            |
+| --------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `run`                 | `ci`                                  | The arguments of `sr`, separated by spaces. No globs and no quotes.                                              |
+| `version`             | `0.1.0`                               | A release version, such as `0.1.0`.                                                                              |
+| `remote`              | Environment variable `SUBROSA_REMOTE` | Signed record endpoint and public verifier.                                                                      |
+| `submit-dependencies` | `false`                               | When `true`, a push to the default branch submits the dependency snapshot to GitHub. It needs `contents: write`. |
 
 The action runs on Linux x86_64 and AArch64 (glibc 2.17 or later), Apple silicon macOS, and Windows x86_64. Each diagnostic becomes an annotation at its location. A failed test gives `SR5077` with the command that runs it again.
 

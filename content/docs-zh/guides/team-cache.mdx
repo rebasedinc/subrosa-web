@@ -30,10 +30,12 @@ v0.1 团队存储支持来自工作区或注册表的 macOS Arm64 原生发布�
 2. 在签名机器的环境中设置该密钥，运行 `sr store publish --verifier acme-ci`。复制输出的公开验证密钥。
 3. 将仓库变量 `SUBROSA_REMOTE` 设为记录端点、一个空格和公开验证密钥。开发者使用相同设置。
 4. 允许读取方读取对象并判断键是否存在。只允许签名作业在 `team-v1/acme-ci/` 下创建对象。
-5. 将 GitHub 环境 `team-signing` 限定于受保护分支，并在该环境中保存种子和写入凭据。将操作固定到发行版的完整提交号。
+5. 将 GitHub 环境 `team-signing` 限定于受保护分支，并在该环境中保存种子和写入凭据。将两个作业固定到同一个操作提交。
 
 ```yaml
 on: [push, pull_request]
+env:
+  SUBROSA_REMOTE: ${{ vars.SUBROSA_REMOTE }}
 permissions:
   contents: read
 jobs:
@@ -41,7 +43,7 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: rebasedinc/subrosa@<release-commit>
+      - uses: rebasedinc/subrosa-action@f0e5fdc2479449a82ad43b9ba23770af3e0c933f # v0.1.0
         with:
           run: build --release
         env:
@@ -57,7 +59,7 @@ jobs:
       contents: read
     environment: team-signing
     steps:
-      - uses: rebasedinc/subrosa@<release-commit>
+      - uses: rebasedinc/subrosa-action@f0e5fdc2479449a82ad43b9ba23770af3e0c933f # v0.1.0
         with:
           run: store publish
         env:

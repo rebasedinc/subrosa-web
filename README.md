@@ -1,6 +1,6 @@
 # subrosa-web
 
-The homepage and documentation for the subrosa Rust project at `subrosa.sh`. The site uses TanStack Start, Fumadocs MDX, and Tailwind CSS. [Project repository](https://github.com/rebasedinc/subrosa)
+The homepage and documentation for the subrosa Rust project at `subrosa.sh`. The site uses TanStack Start, Fumadocs MDX, and Tailwind CSS. [Project repository](https://github.com/rebasedinc/subrosa) · [Subrosa Action](https://github.com/rebasedinc/subrosa-action) · [GitHub Marketplace](https://github.com/marketplace/actions/subrosa-action)
 
 Use the Node version in `.node-version` and the Bun version in `package.json`.
 

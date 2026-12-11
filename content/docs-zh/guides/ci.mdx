@@ -21,13 +21,13 @@ sr ci
 
 <CiExample />
 
-请将操作固定到发行版的完整提交号。标签 `subrosa-v<version>` 指向该提交，安装程序也会显示它。该操作无需令牌即可安装发行版。默认情况下，它恢复仓库缓存，并在推送到默认分支时保存缓存。配置带签名的团队存储后，不同作业和开发者机器可以共享单个发布库。[配置受保护的构建和签名作业](/docs/guides/team-cache#setup)
+将 `rebasedinc/subrosa-action@v0.1.0` 放在 `actions/checkout` 之后。上面的示例使用该操作的完整提交号。操作会验证并安装带签名的 Subrosa 0.1.0。默认情况下，它恢复仓库缓存，并在推送到默认分支时保存缓存。[GitHub Marketplace](https://github.com/marketplace/actions/subrosa-action) · [操作仓库](https://github.com/rebasedinc/subrosa-action) · [团队存储](/docs/guides/team-cache#setup)
 
 | 输入                  | 默认值                    | 用途                                                                                   |
 | --------------------- | ------------------------- | -------------------------------------------------------------------------------------- |
 | `run`                 | `ci`                      | 传给 `sr` 的参数，以空格分隔。不要使用通配符或引号。                                   |
-| `version`             | 操作提交所对应的发行版    | 发行版本号，例如 `0.1.0`。                                                             |
-| `remote`              | 仓库变量 `SUBROSA_REMOTE` | 签名记录的存储端点和公开验证密钥。                                                     |
+| `version`             | `0.1.0`                   | 发行版本号，例如 `0.1.0`。                                                             |
+| `remote`              | 环境变量 `SUBROSA_REMOTE` | 签名记录的存储端点和公开验证密钥。                                                     |
 | `submit-dependencies` | `false`                   | 设为 `true` 时，向默认分支推送会将依赖快照提交给 GitHub。需要 `contents: write` 权限。 |
 
 该操作支持 Linux x86_64 和 AArch64（glibc 2.17 或更高版本）、Apple 芯片 macOS 和 Windows x86_64。每条诊断都会在对应位置生成注释。测试失败时会给出 `SR5077` 和重新运行的命令。

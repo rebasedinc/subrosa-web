@@ -30,10 +30,12 @@ Set `SUBROSA_REMOTE_BLOBS` on readers and signers to store outputs separately. F
 2. On the signing machine, run `sr store publish --verifier acme-ci` with that secret in the environment. Copy the printed public verifier.
 3. Set the repository variable `SUBROSA_REMOTE` to the record endpoint, a space, and that verifier. Give developers the same setting.
 4. Grant readers permission to read objects and detect missing keys. Grant only the signer permission to create objects under `team-v1/acme-ci/`.
-5. Restrict the GitHub environment `team-signing` to protected branches. Store the seed and write credentials there. Pin the action to a full release commit.
+5. Restrict the GitHub environment `team-signing` to protected branches. Store the seed and write credentials there. Pin both jobs to the same action commit.
 
 ```yaml
 on: [push, pull_request]
+env:
+  SUBROSA_REMOTE: ${{ vars.SUBROSA_REMOTE }}
 permissions:
   contents: read
 jobs:
@@ -41,7 +43,7 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: rebasedinc/subrosa@<release-commit>
+      - uses: rebasedinc/subrosa-action@f0e5fdc2479449a82ad43b9ba23770af3e0c933f # v0.1.0
         with:
           run: build --release
         env:
@@ -57,7 +59,7 @@ jobs:
       contents: read
     environment: team-signing
     steps:
-      - uses: rebasedinc/subrosa@<release-commit>
+      - uses: rebasedinc/subrosa-action@f0e5fdc2479449a82ad43b9ba23770af3e0c933f # v0.1.0
         with:
           run: store publish
         env:

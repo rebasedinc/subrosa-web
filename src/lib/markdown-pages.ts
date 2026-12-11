@@ -127,10 +127,7 @@ export async function pageMarkdown(page: DocsPage) {
         ...archive.binaryFootprint.map((row) => [row.tool, row.version, String(row.bytes)]),
       ]),
     ReportSource: () => `[Archived measurement report](${archive.workflowResults})`,
-    CiExample: () =>
-      release.revision
-        ? `\`\`\`yaml\n${ciWorkflow}\n\`\`\``
-        : "The pinned GitHub Actions example is available after the first public release. With sr installed and Cargo.lock committed, run `sr ci --locked`.",
+    CiExample: () => `\`\`\`yaml\n${ciWorkflow}\n\`\`\``,
     ReleaseGuides: () =>
       (release.guides as string[])
         .map((path) => `- [${path}](${guideHref(path.slice("docs/guides/".length))})`)
