@@ -58,6 +58,23 @@ $ sr build
 build        passed     17ms  3 units reused
 ```
 
+## Measure a fresh edit [#incremental-edits]
+
+Subrosa source revision `63f7d1d` supports these steps in a Cargo trial or an imported workspace. The signed v0.1.0 release predates this workflow.
+
+1. Run `sr build` to warm the checkout.
+2. Edit one source file and run `sr build` again.
+3. Run `sr why rebuild <crate>` with the edited crate's name to identify the changed input.
+4. Run `sr query timings` to see which actions determined the build time.
+
+A unit counted as `compiled` can still reuse work inside the project's rustc. For a comparison with Cargo, give each warm checkout the same fresh edit. A revert can restore a complete result from the store.
+
+Local incremental builds give generated source files a versioned name by default. This lets rustc reuse work when a build script changes its output directory. The name can appear in `file!()`, diagnostics, and debug information.
+
+In LLDB, run `settings append target.source-map sr-generated "<store>/out"` to open generated sources. Replace `<store>` with the path from `sr store stats`.
+
+If a test compares generated filenames, run `sr --set generated-paths=canonical test` for repeatable names. Changing the output directory can then discard the compiler session. Release builds and builds with `CI=true` use canonical names.
+
 ## Limits
 
 - A workspace build script can observe its checkout path. So does a compile that takes a path from its result, or whose proc macro can read the worktree. Registry and Git packages can share outputs when their build inputs match.

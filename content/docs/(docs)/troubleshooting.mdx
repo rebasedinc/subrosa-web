@@ -26,6 +26,8 @@ Run `sr report <code>` with the `SR` code of the failure. It prints a report and
 
 Add the command that you ran, the result that you expected, and the result that you got. For a slowdown, add both timings and the state of the checkout: cold, warm, or edited.
 
+For a slow rebuild after an edit, follow the [fresh edit procedure](/docs/guides/parallel-work#incremental-edits).
+
 ## An unchanged crate recompiles on Windows [#windows-rebuild]
 
 In a workspace with `subrosa.toml`, run `sr why rebuild <crate>` after the build. If it says `rustc.exe` ended before its record, Subrosa could not verify all the compiler's inputs. It compiles that unit again.

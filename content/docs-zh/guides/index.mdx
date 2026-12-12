@@ -34,4 +34,6 @@ import { ReleaseGuides } from "../../../src/components/site/release-guides";
 - 在根目录的 `subrosa.toml` 中固定 Rust 工具版本。提交 `subrosa.lock`，让开发者和 CI 使用相同版本。[项目工具](https://github.com/rebasedinc/subrosa/blob/ccb5f55ac43843d97da93fbcb1eb6a54ebbeeb3c/docs/guides/manifest.md#project-tools)
 - 配置由独立见证方签名的 crates.io 校验和日志。如果验证失败，Subrosa 会保留原有锁文件。[校验和验证](https://github.com/rebasedinc/subrosa/blob/ccb5f55ac43843d97da93fbcb1eb6a54ebbeeb3c/docs/guides/ci.md#verify-new-packages-against-a-witnessed-checksum-log)
 
+使用源码版本 `63f7d1d` 时，请参阅[测量首次编辑后的构建耗时并调试生成的源文件](/docs/guides/parallel-work#incremental-edits)。
+
 <ReleaseGuides />
