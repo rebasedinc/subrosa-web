@@ -1,7 +1,6 @@
 ---
 title: "Try Subrosa on a Cargo project"
 description: "Build and test an existing workspace twice and read the reuse counts."
-reviewedFor: c2aeb142d5381054eb7516235b3125552165c550
 ---
 
 Build your project twice to see which compiler work Subrosa can reuse.
@@ -35,6 +34,22 @@ Use a project whose build scripts and tests you normally run. They can write fil
    ```
 
    Your counts depend on the project and the contents of the store. The summary counts build actions, including compilation and build scripts.
+
+## Explain an edit
+
+1. Edit a source file and run `sr build`.
+2. Run `sr why rebuild <crate>` with the name of the crate you edited.
+3. Run `sr query timings` to see which actions determined the build time.
+
+A trial of a library named `demo` produced this record after an edit to `src/lib.rs`.
+
+```console
+$ sr --format json why rebuild demo
+{"type":"rebuild","crate":"demo","action":0,"end":"ran","reason":"file","input":"src/lib.rs"}
+```
+
+A unit counted as `compiled` can still reuse work inside rustc. [Generated Rust sources](/docs/concepts/reuse#generated-rust-sources)
+To compare edit times, apply the same new edit to each tool's warm checkout. A revert can restore a complete result from the store.
 
 ## Run the tests
 
@@ -76,6 +91,7 @@ cd semver
 
 ## Finish the trial
 
+- Run `sr skill install` to register the migration skill in the repository. Ask your agent to assess or migrate the project. [Agent prompts](/docs/reference/guides/migrate#use-the-migration-skill)
 - Run `sr clean` to remove this trial's workspace outputs. Cargo's other outputs and the machine store remain available.
 - Run `sr import --check` to preview migration. It builds a private copy and reports settings that need review.
 - With a committed `Cargo.lock`, try `sr ci --locked` alongside your Cargo job. [Evaluate CI](/docs/reference/guides/ci#try-ci-on-a-cargo-workspace)

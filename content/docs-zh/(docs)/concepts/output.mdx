@@ -1,9 +1,9 @@
 ---
-title: "输出和诊断"
-description: "读取标准输出、退出码、JSON 记录和 SR 诊断代码。"
+title: 输出与诊断
+description: 标准输出、退出码、JSON 记录和 SR 代码。
 ---
 
-结果写入标准输出。供人阅读的状态和诊断写入标准错误。
+`sr` 将结果写入标准输出，并将人类可读的状态和诊断信息写入标准错误。脚本或代理可以读取结果并显示其余内容。
 
 ## 退出码 [#exit-codes]
 
@@ -12,24 +12,25 @@ description: "读取标准输出、退出码、JSON 记录和 SR 诊断代码。
 | 0    | 成功     |
 | 1    | 失败     |
 | 2    | 用法错误 |
-| 130  | 已中断   |
+| 130  | 中断     |
 
-`sr run` 启动的程序可以返回自己的退出码。
+由程序启动的 `sr run` 可以返回它们自己的退出码。
 
 ## JSON [#json]
 
-`--format json` 将一行一个 JSON 对象写入标准输出。`type` 标识记录类型。例如，一项构建操作结束时会给出事件记录。
+`--format json` 将每行一个 JSON 对象写入标准输出。 `type` 字段为每条记录命名。构建会在每个操作结束时报告：
 
 ```console
 $ sr --format json build
 {"type":"event","operation":"d544de5cf8ee4065-18f0092ad2a75918-59ad-0","generation":1,"sequence":3,"event":"end","action":0,"attempt":1,"crate":"build-script-build","reason":"reused","duration":0}
 ```
 
-同时检查退出状态。失败可能发生在结果记录写出之前。[智能体协议](/docs/reference/guides/agent-workflows)
+也要检查退出码。失败可能会在写入记录之前终止命令。 [从代理中运行 Subrosa](/docs/reference/guides/agent-workflows)
 
 ## 诊断 [#diagnostics]
 
-诊断代码标识问题。例如，在 Cargo 试用中请求需要原生清单的命令会报告 `SR1010`。`sr explain <code>` 给出原因和处理方法。
+每个问题都有一个代码，例如 `SR1010`。在终端中，失败的命令会以以下内容结束：
+`Run sr explain SR#### for the explanation.` `sr explain <code>` 打印原因和修正方法：
 
 ```console
 $ sr fmt
@@ -37,4 +38,4 @@ error[SR1010]: `/home/you/semver` is a Cargo project with no `subrosa.toml`
   = help: run `sr import` to write native manifests beside the Cargo files
 ```
 
-`sr report <code>` 生成本地报告和问题链接。打开链接前不会提交报告。[诊断代码参考](/docs/reference/codes)
+要在 Subrosa 中报告问题，请运行 `sr report <code>`。它会打印报告和一个链接。在你打开链接之前，不会有任何内容离开本机。 [诊断代码](/docs/reference/codes)

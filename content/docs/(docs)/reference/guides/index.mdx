@@ -1,7 +1,5 @@
 ---
-title: "Release guides"
-description: "Find the complete guides for the command, workspace, or tool you use."
-reviewedFor: c2aeb142d5381054eb7516235b3125552165c550
+title: "Subrosa guides"
 ---
 
 Subrosa builds, checks, and tests Rust projects with stock Rust. Its command is `sr`.
@@ -15,11 +13,11 @@ Try it in an existing Cargo workspace to see which work a second build or test r
 
 ## Guides
 
-- [Migrate from Cargo](/docs/reference/guides/migrate) — Preview the import and review settings that need a decision.
+- [Migrate from Cargo](/docs/reference/guides/migrate) — Install the migration skill, select an assessment or import, and verify the build and tests.
 - [Return to Cargo](/docs/guides/export) — Export the project and check it with stock Cargo.
 - [Parallel work](/docs/reference/guides/parallel-work) — Use the same store from multiple worktrees.
 - [Editors](/docs/reference/guides/editors) — Connect rust-analyzer to a native workspace.
-- [Continuous integration](/docs/reference/guides/ci) — Evaluate a Cargo trial, select checks, and verify reused tests.
+- [Continuous integration](/docs/reference/guides/ci) — Run a Cargo trial with [Subrosa Action](https://github.com/marketplace/actions/subrosa-action), select checks, and verify reused tests.
 - [Container images](/docs/reference/guides/containers) — Keep dependency builds in a separate image layer.
 - [Native manifests](/docs/guides/manifest) — Define packages, dependencies, profiles, and toolchains.
 - [Shorten async rebuilds](/docs/guides/async-builds) — Move selected async methods into a helper crate.
@@ -40,7 +38,7 @@ Try it in an existing Cargo workspace to see which work a second build or test r
 
 ## Reference
 
-- [Cargo command equivalents](/docs/cargo-commands) — Look up a Cargo command and its v0.1 limits.
+- [Cargo command equivalents](/docs/cargo-commands) — Look up a Cargo command and its limits.
 - [CLI commands](/docs/reference/commands) — Look up syntax and flags.
 - [Diagnostic codes](/docs/reference/codes) — Find the cause and correction for an SR code.
 - [Manifest keys](/docs/reference/manifest-keys) — Look up project settings and legacy forms.
@@ -53,8 +51,9 @@ Try it in an existing Cargo workspace to see which work a second build or test r
 
 ## Performance
 
-Compare elapsed time, CPU, peak memory, and disk use for your workload. Each measured row identifies the comparison tool. [Frozen v0.1 results](/docs/benchmarks) · [Coverage and comparisons](/docs/benchmarks)
+Compare elapsed time, CPU, peak memory, and disk use for your workload. Each measured row identifies the comparison tool. [v0.2 candidate results](https://github.com/rebasedinc/subrosa/blob/subrosa-v0.2.0/benchmarks/raw/v0.2/README.md) · [Phase comparisons](https://github.com/rebasedinc/subrosa/blob/subrosa-v0.2.0/benchmarks/raw/v0.2/comparisons.md)
 
 ## Coding agents
 
-Configure a coding agent to read JSON Lines, report test outcomes, and handle failures. [Agent workflow](/docs/reference/guides/agent-workflows) · [Markdown index](/llms.txt)
+Run `sr skill install` from the Cargo repository root to register the migration skill with your agent.
+Ask for an assessment or a whole-project migration. [Installation and prompts](/docs/reference/guides/migrate#use-the-migration-skill) · [Agent workflow](/docs/reference/guides/agent-workflows) · [Markdown index](/llms.txt)

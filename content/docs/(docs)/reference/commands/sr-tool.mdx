@@ -1,0 +1,28 @@
+---
+title: "sr tool"
+description: "Run or install a project tool"
+---
+```text
+sr tool — Run or install a project tool
+
+Each tool builds for the host with its own locked dependencies.
+
+Usage: sr tool <command> [options]
+
+Commands
+  run      Run a project tool
+  install  Link verified project tools into the store's bin directory
+
+Options
+  -h, --help             Show help
+  -V, --version          Show version
+      --format <format>  human or json
+      --color <when>     auto, always, or never
+      --set <key=value>  Override a configuration key for this run
+      --offline          Use no network, and name what the store lacks
+  -j, --jobs <n>         Run at most this many actions and tool threads at once
+                         (the machine key `jobs`)
+      --trace <file>     Write a Chrome trace of the command to this file
+
+Run `sr tool <command> --help` for details.
+```

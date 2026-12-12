@@ -1,7 +1,5 @@
 ---
-title: "Agent protocol"
-description: "Parse build and test records, handle failures, and check a draft edit."
-reviewedFor: c2aeb142d5381054eb7516235b3125552165c550
+title: "Run Subrosa from a coding agent"
 ---
 
 Read JSON Lines from `sr` and use its process exit status to decide whether a task succeeded.
@@ -28,9 +26,20 @@ Use the process exit code for the job result. A lockfile error can end CI before
 
 ## Import a project
 
+Install the bundled skill from the checkout. This example starts with no root agent instructions.
+
+```console
+$ sr --offline --format json skill install
+{"type":"skill","path":".agents/skills/subrosa-migrate","instructions":["AGENTS.md"],"status":"installed"}
+```
+
+After a successful exit, check the registration in each file listed in `instructions`. Read `SKILL.md` under `path`.
+A repeat install reports `unchanged` when the bundle and registrations match.
+Ask the agent to assess the repository or migrate the entire project. [Migration skill and Claude Code instructions](/docs/reference/guides/migrate#use-the-migration-skill)
+
 1. Run `sr import --check` in the Cargo workspace.
 2. Read the report. Check each unsupported setting against the way the project uses it.
-3. Run `sr import` in a clean worktree. Review the manifest and lockfile changes.
+3. Account for the installer files in the worktree. Run `sr import` and review the manifest and lockfile changes.
 
 [Migrate from Cargo](/docs/reference/guides/migrate) explains the report.
 
@@ -53,7 +62,7 @@ These two records came from an unchanged run of `semver` 1.0.28. The stream also
 ```
 
 A reused case identifies its origin in `reused.origin`. A zero `verified` count means this run did not verify any reused passes.
-In a native workspace, run `sr why rebuild <crate>` to see which input caused an action to run.
+In a trial or a native workspace, run `sr why rebuild <crate>` to see which input caused an action to run.
 Run `sr explain <code>` for a diagnostic such as `SR5018`.
 
 ## Report a bug in Subrosa

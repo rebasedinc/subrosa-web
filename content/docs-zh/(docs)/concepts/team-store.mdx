@@ -1,21 +1,25 @@
 ---
-title: "团队存储"
-description: "跨机器复用由受保护 CI 签名的发行配置库。"
+title: 团队共享存储
+description: CI 与其他机器共享的已签名结果。
 ---
 
-受保护的 CI 作业构建并签署产物。开发者和其他 CI 运行器在使用结果前校验签名。
+团队共享存储让开发者和 CI 作业可以复用来自受保护分支的已签名库。只有 GitHub Actions 可以在向该分支 push 时发布这些内容。
 
-## 工作方式 [#how-it-works]
+## 工作原理 [#how-it-works]
 
-- 受保护的作业通过 `sr store publish` 和团队签名密钥发布记录。
-- 读取端校验签名和各产物摘要。缺少产物时在本机构建。产物被更改或签名无效会使构建失败。
-- 签名记录可存储在共享目录、Amazon S3、Azure Blob Storage 或 Google Cloud Storage。OCI 仓库可存储输出数据块。
+- 构建作业会从某个包的私有副本中编译每个符合条件的库。
+- 单独的作业运行 `sr store publish`。只有这个作业需要团队的签名密钥。
+- 读取器会检查每个输出的签名和摘要。缺失的输出会回退到本地编译。已更改的输出或无效签名会使构建失败。
+- 已签名记录可以存放在共享目录、Amazon S3、Azure Blob Storage 或 Google Cloud Storage 中。OCI registry 可以保存输出 blob。
 
-## v0.1 的限制 [#limits-in-v01]
+## 哪些构建可以共享结果？ [#which-builds-can-share-results]
 
-v0.1 支持 Apple 芯片 Mac 上使用发行配置的原生库。库必须来自工作区或注册表，并使用锁定的编译器和默认后端。
-涉及自定义编译标志、构建脚本、过程宏或增量编译的构建留在本机。
+- 对于原生工作区或 registry 发布库，请使用锁定的编译器及其默认后端。
+- 对于 GNU/Linux x64 或 Arm64 以及带 MSVC 的 Windows x64，请使用 Subrosa 0.2.0。0.1.0 版仅支持 macOS Arm64。
+- 使用匹配的主机运行时和编译器。Linux 生产端需要 Landlock ABI 3 或更高版本来限制文件访问。
+- 使用自定义编译器标志、构建脚本、过程宏或增量编译的构建会保持在本地。
 
 ## 下一步 [#next]
 
-- [配置团队存储](/docs/reference/guides/ci#share-a-protected-branchs-builds)
+- [设置团队共享存储](/docs/reference/guides/ci#share-a-protected-branchs-builds)
+- [检查远程命中](/docs/reference/guides/ci#check-a-remote-hit)

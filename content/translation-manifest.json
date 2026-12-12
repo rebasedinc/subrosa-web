@@ -3,11 +3,11 @@
     "(docs)/cargo-commands.mdx": "ae19dfb07f46445d132fbd80280c15c954e9873f7018c3755d28a5410c387ece",
     "(docs)/concepts/admission.mdx": "ad82e35ae9aeebf60de90448231442c30dd1ba91c58e161153026f63fbc8bd5f",
     "(docs)/concepts/index.mdx": "2f37007e72c66ca1c58585f16a93467fb3367c1624bfe8bd4838ae70f49b2f38",
-    "(docs)/concepts/output.mdx": "9d4f96970a70bbbf798e7388cf796c5416c8839473df934a2d2de5018f5fc1b9",
+    "(docs)/concepts/output.mdx": "e098513eb9a98599f6b7fadfb40373916dab62b9294ef2b378d9e5b5814fe6be",
     "(docs)/concepts/projects-and-locks.mdx": "e3e4ea06d27031bcc0ffc66094ba30ddc7d3c61c31522a94a1ccddd2c4fc4e2e",
     "(docs)/concepts/reuse.mdx": "aaf57bad053c04feb73cb2ea391d656c895a860a97fee922fc3c9909cc71a6ec",
     "(docs)/concepts/store.mdx": "247fe9c43768350473d6eed51f5a1af72f0408007a2d7d38a67b751c95cec072",
-    "(docs)/concepts/team-store.mdx": "2e6bdeb4462db876cc93713eef7f197d2a91f037c42ed657efa8116dd07739da",
+    "(docs)/concepts/team-store.mdx": "e69221e53acfa1722e8a99d793f0fd3c596a89e167ca5b20ec1832bc62637b22",
     "(docs)/concepts/terms.mdx": "d8d4c180796d2bdd539f48806056d6ea1307a02287b0a2e4ae8317c8d22626ac",
     "(docs)/concepts/toolchains.mdx": "838aa6800d0659ac2a5a8adb7fd4827743e7d9f8396c002dc22a345019450274",
     "(docs)/concepts/trial-and-import.mdx": "739ae1b647f16efd3cb3ca0deadeedd98cebaa4ad18e1def371244f95d8748d7",
@@ -40,5 +40,20 @@
     "guides/team-cache.mdx": "9f69ee02f80a85db917fe2ed9cf97ac1aae51ace7814ab3e4c2dc33bda28d10f",
     "guides/toolchains.mdx": "2514b8a71688c604a18204d5195cf6c056a3afeb882f1ff17de44363a059cc66"
   },
-  "stale": []
+  "stale": [
+    "(docs)/cargo-commands.mdx",
+    "(docs)/concepts/admission.mdx",
+    "(docs)/concepts/index.mdx",
+    "(docs)/concepts/projects-and-locks.mdx",
+    "(docs)/concepts/reuse.mdx",
+    "(docs)/concepts/store.mdx",
+    "(docs)/concepts/terms.mdx",
+    "(docs)/concepts/toolchains.mdx",
+    "(docs)/concepts/trial-and-import.mdx",
+    "(docs)/install.mdx",
+    "(docs)/new-project.mdx",
+    "(docs)/quickstart.mdx",
+    "guides/export.mdx",
+    "guides/manifest.mdx"
+  ]
 }

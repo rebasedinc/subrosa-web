@@ -1,6 +1,5 @@
 ---
 title: "CI"
-reviewedFor: c2aeb142d5381054eb7516235b3125552165c550
 ---
 
 Run workspace checks alongside Cargo or run the required checks of a native Subrosa project.
@@ -133,6 +132,22 @@ Keep an external check for these settings when your policy uses them.
 For `.cargo/audit.toml`, import converts `advisories.ignore`. Review other cargo-audit settings when the importer reports them.
 CI treats a newly imported waiver as expired until you set its expiry.
 
+### Verify new packages against a witnessed checksum log
+
+Obtain the log URL, its verifier key, and the witness keys from your organization.
+A witness signs a checkpoint that states the size and root hash of the log.
+A database observation records the crates.io account ID when available. An API observation can also identify the provider, repository, build, and commit.
+Missing publisher evidence cannot confirm continuity with an earlier trusted publish.
+The quorum is the number of different witness signatures your policy requires.
+
+1. Set `registries.crates-io.log` to `<url> <log-key> <quorum> <witness-key> ...` in the machine configuration.
+2. Run `sr lock` to verify each new package version against the configured history.
+3. Run `sr lock --locked --offline` to replay the accepted lock from the populated store.
+
+SR7006 reports a missing witness signature, an invalid signature, or inconsistent history. A refusal preserves the previous lock.
+If a witness is unavailable, keep the accepted lock and restore access to a checkpoint with the required signatures.
+Then run `sr lock` again. [Diagnostic SR7006](/docs/reference/codes/sr7006)
+
 ## Incremental state
 
 A build for CI writes no incremental state, because no edit follows it. This applies to each command while the
@@ -231,7 +246,10 @@ The shared filesystem must support atomic hard links. Cloud and registry clients
 2. On the signing machine, run `sr store publish --verifier acme-ci` with that secret in the environment. Copy the public output.
 3. Set the repository variable `SUBROSA_REMOTE` to your record endpoint, a space, and the public verifier. Use the same setting on developer machines.
 4. Give readers permission to get objects and detect missing keys. Give the signing job permission to create objects under `team-v1/acme-ci/`.
-5. Run one macOS Arm64 build job and a separate signing job. Pin both uses of the action to the same action commit.
+5. Run a protected build and a separate signing job. Pin both to the same action commit and CLI version.
+
+The action in this example defaults to Subrosa 0.1.0. Its team builds require macOS Arm64.
+For GNU/Linux or Windows, use Subrosa 0.2.0 on each producer and reader. [Manual setup](/docs/reference/guides/ci#share-libraries-from-a-source-build)
 
 ```yaml
 on: [push, pull_request]
@@ -274,11 +292,41 @@ For a public bucket, omit the two reader credentials. Give a private bucket's bu
 Keep write credentials and the signing seed in the protected `team-signing` environment.
 Restrict that environment to the protected branches. The signing job receives the build's files and runs no project command.
 
-A macOS Arm64 producer runs native library compiles in a private source tree with an enforced read policy.
+### Share libraries from a source build
+
+GitHub Actions can stage and publish libraries only on a push to a protected branch.
+Other jobs and developer machines can read signed results.
+Use the same 0.2.0 release or [source build](https://github.com/rebasedinc/subrosa/blob/subrosa-v0.2.0/README.md#try-it-on-your-cargo-workspace) for each job and reader.
+
+1. Configure `SUBROSA_REMOTE` on each machine.
+2. Give the build job read access. Set `SUBROSA_REMOTE_STAGE` to an empty directory outside the checkout.
+3. Run `sr build --release`. Transfer the directory to a separate signing job as a private artifact.
+4. Give only the signing job the signing key and write access. Set `SUBROSA_REMOTE_STAGE` to its downloaded directory.
+5. Run `sr store publish` in the signing job without checking out the project.
+6. On a matching host, point `SUBROSA_STORE` at a new empty directory. Run `sr build --release --format json`.
+
+In a matrix, give each build and its signer the same artifact name. Use a distinct name for each build.
+The [current action source](https://github.com/rebasedinc/subrosa-action#readme) calls this input `handoff`. The pinned v0.1.0 action lacks this input.
+
+### Check a remote hit
+
+Look for a positive `hits` value in `remote-cache`. The `reused` count also includes local results.
+This macOS Arm64 example uses an empty local store and one eligible library. The final two records show the result.
+
+```console
+$ sr build --release --format json
+{"type":"remote-cache","hits":1,"bytes":3659,"lookup_us":491,"transfer_us":4963,"verify_us":558}
+{"type":"build","profile":"release","compiled":0,"reused":1,"failed":[]}
+```
+
+Each producer restricts compiler reads to the package snapshot, dependencies, compiler, and system runtime.
+Linux producers need Landlock ABI 3 or later. Windows producers use a restricted process token.
+On the first eligible miss, a Windows producer makes a private compiler copy for the build. Readers need no copy.
+If the host cannot enforce the rule, Subrosa reports SR5080 and keeps the build local.
+Each host architecture, runtime, and compiler has a separate cache key.
 Eligible workspace and registry libraries can share results. A restored registry library keeps its published path in `file!()`.
 The project must lock its compiler. Build scripts, procedural macros, custom compiler flags, and incremental compilations stay local.
 A library that needs a file outside its package can still build locally.
-Linux x64, Linux Arm64, and Windows x64 builds report SR5080 and use their local stores.
 
 Each signed record identifies the output tree, file sizes, and object times.
 Subrosa verifies the signature, namespace, tree, and each blob before it uses the result.
@@ -288,9 +336,8 @@ An unavailable store gives a warning and the build continues locally. Set `SUBRO
 The GitHub action requires the remote store by default. Set `SUBROSA_REMOTE_REQUIRED=false` to permit local fallback in that job.
 Protected producers rebuild one in 64 remote hits and compare output trees. Set `SUBROSA_VERIFY_SAMPLE=1/1` to rebuild every remote hit on the producer.
 
-Use `sr build --release --format json` to collect the `remote-cache` record.
-It gives the number of hits, retained bytes, and microseconds spent on lookup, transfer, and verification.
-The `build` record counts compiled and reused units. Run `sr store verify` to verify the local store.
+The `remote-cache` record gives retained bytes and microseconds spent on lookup, transfer, and verification.
+The next unchanged build uses the local store and sends no request. Run `sr store verify` to check the local store.
 
 ## Keep the store in the CI cache
 
@@ -427,9 +474,26 @@ check        passed    456ms  1 unit compiled
 
 Preview the affected units with `sr check --since HEAD --plan`. The preview prints the selection and starts no build action.
 
-When a revision names no commit, the command selects each unit and names the cause. `sr test --since` keeps each
-test on each change, because no test run records what it read. Each test whose inputs did not change still takes its
-earlier result, so it costs no run.
+When a revision names no commit, the command selects each unit and reports the cause.
+
+Subrosa can omit a compile-fail case that replaces a tracked `trybuild` test on four hosts.
+These hosts are macOS ARM64, Linux x64 and ARM64 with glibc, and Windows x64 with MSVC.
+The case must have passed with the same test binary, compiler diagnostics, path mappings, and expected file.
+
+1. Run `sr test` once on the base commit.
+2. Change only `tests/ui/right.stderr` in a suite with two compile-fail cases, `left` and `right`.
+3. Run `sr test --since HEAD`. The output marks `left` as `omitted` and reports the mismatch in `right`.
+4. Run `sr test` with a fresh store. Both cases execute. Only `right` fails.
+
+Subrosa checks these inputs before queuing the case. Missing history, an untracked case, or a different test binary requires execution.
+If a group uses a shared process, Subrosa preserves that boundary.
+Other native tests can read files that Git ignores. Their case records cannot prove that the observer saw every runtime input.
+For that reason, `sr test --since HEAD` executes these cases, even with a clean Git diff.
+The JSON `comparison` record gives `"widened":"runtime"` when incomplete case coverage causes this decision.
+
+For example, the `settings` case reads an ignored settings file. The `words` case reads a tracked dictionary.
+Changing the settings makes `settings` fail and leaves `words` passing. A full run in a fresh store gives the same results.
+Changing the dictionary instead makes only `words` fail. Stock Cargo finds the same failure for each edit.
 
 ## Verify reuse on a schedule
 
