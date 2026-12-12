@@ -32,6 +32,8 @@ sr ci
 
 该操作支持 Linux x86_64 和 AArch64（glibc 2.17 或更高版本）、Apple 芯片 macOS 和 Windows x86_64。每条诊断都会在对应位置生成注释。测试失败时会给出 `SR5077` 和重新运行的命令。
 
+在 Linux 和 Windows 上，v0.1.0 使用 GitHub 的仓库缓存。要跨机器复用签名库，请[从源码构建 `sr`](/docs/guides/team-cache#source-builds)。
+
 ## 定期更新依赖 [#scheduled-dependency-updates]
 
 可复用的 `dependency-updates.yml` 工作流读取原生锁文件和经过验证的 RustSec 快照。它为每个发生变化的包组和每个公告修复分别创建拉取请求。请将工作流固定到该操作发行版的完整提交号。每个包组必须先通过 `sr ci --locked --since`，作业才会创建拉取请求。
@@ -81,7 +83,7 @@ required = ["check", "test", "fmt"]
 ```console
 $ sr check --since main...
 Selected 1 of 2 units since `main...` (sha1:8ae36fd0a2edd3731d982d71a60cb7bb51892ec6)
-Finished dev in 456ms · 1 compiled, 0 reused
+check        passed    456ms  1 unit compiled
 ```
 
 ### 验证复用 [#verify-reuse]
@@ -101,26 +103,27 @@ Verified 38 reused passes · 0 differed
 
 ### 分片 [#shards]
 
-1. 写出计划。
+1. 将计划写入检出目录之外的临时目录。检出目录内的新文件会改变计划的输入（`SR5036`）。
 
    ```sh
-   sr --format json ci --plan --shards 2 > plan.json
+   ci_dir=$(mktemp -d)
+   sr --format json ci --plan --shards 2 > "$ci_dir/plan.json"
    ```
 
 2. 运行每个分片。每个分片都会写出一份记录。
 
    ```sh
-   sr ci --partition 1/2 --plan-file plan.json --record record-1.json
-   sr ci --partition 2/2 --plan-file plan.json --record record-2.json
+   sr ci --partition 1/2 --plan-file "$ci_dir/plan.json" --record "$ci_dir/record-1.json"
+   sr ci --partition 2/2 --plan-file "$ci_dir/plan.json" --record "$ci_dir/record-2.json"
    ```
 
 3. 检查记录是否覆盖整个计划。
 
    ```console
-   $ sr ci verify plan.json record-1.json record-2.json
+   $ sr ci verify "$ci_dir/plan.json" "$ci_dir/record-1.json" "$ci_dir/record-2.json"
    8 of 8 assignments verified
    ```
 
-4. 用之前的记录为下一次计划提供权重：`sr ci --plan --shards 2 --weights record-1.json`。
+4. 用之前的记录为下一次计划提供权重：`sr ci --plan --shards 2 --weights "$ci_dir/record-1.json"`。
 
 每个测试二进制文件只能分配给一个分片。所有任务必须使用同一发行版，否则 `SR5036` 会中止运行。即使分片失败，也要上传记录。

@@ -5,6 +5,17 @@ description: "先在 Cargo 工作区试用，再预览和导入原生清单。"
 
 `sr import --check` 在 Cargo 工作区的私有副本中预览迁移，并用机器存储构建一次。你的工作树保留原文件。
 
+## 使用编程代理迁移 [#migrate-with-a-coding-agent]
+
+1. 在 Cargo 仓库根目录运行 `sr skill install --help`。如果出现 `SR0001`，说明当前的 `sr` 版本早于迁移技能。
+2. 运行 `sr skill install`。检查输出中的技能目录，并确认根目录的 `AGENTS.md` 或 `CLAUDE.md` 中已有注册说明。
+3. 在 Codex 中选择 `$subrosa-migrate`。如果使用 Claude Code，先运行 `sr skill install --agent claude-code`，再选择 `/subrosa-migrate`。
+4. 告诉代理“把整个仓库从 Cargo 迁移到 Subrosa”。如果想先了解改动范围，可以说“先评估这个仓库，暂缓导入”。
+
+代理会对比 Cargo 和 Subrosa 的构建及测试结果，再用 Cargo 验证导出的项目。[当前发布版本的迁移指南](/docs/reference/guides/migrate)
+
+[观看 ast-grep 终端迁移演示](https://github.com/rebasedinc/subrosa/blob/main/assets/ast-grep-migration.mp4)
+
 ## 试用 [#try]
 
 先在 Cargo 工作区的根目录完成[首次构建](/docs/quickstart)。试用会读取 Cargo 文件，在 `target/.subrosa/` 下写入工作区输出。构建脚本和测试仍可写入其他文件。

@@ -1,15 +1,18 @@
 ---
 title: Share CI builds with your team
-description: Restore signed release libraries on a fresh Mac. Set up readers and a protected signer, then measure compiler starts and transfer costs.
+description: Reuse signed libraries on matching CI runners and developer machines. Check platform support and verify a remote hit in an empty store.
 ---
 
-Worktrees on one machine already share a local store. A team can also share release libraries across machines through a shared directory or an object store. A fresh runner or developer Mac can verify a library built by protected CI and skip that compile. Once the library is local, an unchanged build sends zero remote requests. [Worktree reuse](/docs/guides/parallel-work)
+A CI job builds a library on a protected branch. A separate job signs and publishes it. Another machine can verify and restore that library without starting the compiler. The next unchanged build uses the local store and sends no remote requests. [Worktree reuse](/docs/guides/parallel-work)
 
 ## Choose a build [#eligibility]
 
-The v0.1 team store supports native macOS Arm64 release libraries from the workspace or a registry. Use a locked compiler and its default backend. Builds with custom compiler flags, build scripts, procedural macros, or incremental compilation stay local. Linux and Windows use their local stores.
+- **Signed CLI 0.1.0** shares libraries on macOS Arm64 only. Linux and Windows can still use the GitHub repository cache.
+- **[Source builds](#source-builds)** also support GNU/Linux x64, GNU/Linux Arm64, and Windows x64 with MSVC. Each host architecture, system runtime, and compiler combination has its own cache key.
 
-The producer compiles against a private copy of the package with enforced input reads. The build identity includes the compiler, target, profile, features, source inputs, and dependency outputs. The signer binds that identity to the output tree. The reader checks the trusted signer, namespace, tree, and blob digests before using the library. Keep the workspace's dependency checks in CI when sharing outputs. [Dependency policy](/docs/guides/dependency-policy)
+Use a locked compiler and its default backend to build native Rust release libraries from a workspace or registry. Units with build scripts, procedural macros, custom compiler flags, or incremental compilation stay local.
+
+The producer reads source from a private copy of the package. Readers verify the signature, namespace, output tree, and each file digest before reuse. Keep [dependency checks](/docs/guides/dependency-policy) in CI.
 
 ## Choose storage [#storage]
 
@@ -30,7 +33,11 @@ Set `SUBROSA_REMOTE_BLOBS` on readers and signers to store outputs separately. F
 2. On the signing machine, run `sr store publish --verifier acme-ci` with that secret in the environment. Copy the printed public verifier.
 3. Set the repository variable `SUBROSA_REMOTE` to the record endpoint, a space, and that verifier. Give developers the same setting.
 4. Grant readers permission to read objects and detect missing keys. Grant only the signer permission to create objects under `team-v1/acme-ci/`.
-5. Restrict the GitHub environment `team-signing` to protected branches. Store the seed and write credentials there. Pin both jobs to the same action commit.
+5. Restrict the GitHub environment `team-signing` to protected branches. Store the seed and write credentials there. Run the producer and signer on a push to a protected branch.
+
+### Use the released action on macOS [#released-action]
+
+This example pins both jobs to the same v0.1.0 action commit. For Linux or Windows, follow the [source build steps](#source-builds).
 
 ```yaml
 on: [push, pull_request]
@@ -79,7 +86,29 @@ export AWS_REGION='REGION'
 sr build --release --format json
 ```
 
+### Use a source build on Linux and Windows [#source-builds]
+
+Build `sr` from the [same source revision](https://github.com/rebasedinc/subrosa/blob/225d805155519420d097fd9b4e62a3fce74eb8c1/README.md#try-it-on-your-cargo-workspace) for producers, signers, and readers. Run that executable directly. Set `SUBROSA_REMOTE` on each machine.
+
+1. On a push to a protected branch, give the GitHub Actions build job read access to the store. Set `SUBROSA_REMOTE_STAGE` to an empty directory outside the checkout.
+2. Run `sr build --release`. Transfer that directory to the matching signing job as a private artifact.
+3. In the signing job, set `SUBROSA_REMOTE_STAGE` to the downloaded directory. Give only this job the signing key and write credentials.
+4. Run `sr store publish`. The signer needs no checkout or project code.
+5. On a matching machine, point `SUBROSA_STORE` at a new empty directory. Run `sr build --release --format json`.
+
+In a matrix, give each build a distinct artifact name. Use the same name in its signing job. The [current action source](https://github.com/rebasedinc/subrosa-action#readme) calls this input `handoff`. Action v0.1.0 lacks this input.
+
+Linux producers need Landlock ABI 3 or later. Windows uses a restricted process token and makes one private compiler copy per build on the first eligible miss. Readers skip the copy. If the host cannot restrict file reads, Subrosa reports `SR5080` and keeps the result local.
+
 ## Read the result [#results]
+
+Check `hits` in `remote-cache` first. The `reused` count includes local results. This macOS Arm64 example starts with one library and an empty store. The last two records show one remote hit and zero compiles.
+
+```console
+$ sr build --release --format json
+{"type":"remote-cache","hits":1,"bytes":3659,"lookup_us":491,"transfer_us":4963,"verify_us":558}
+{"type":"build","profile":"release","compiled":0,"reused":1,"failed":[]}
+```
 
 The `build` record counts compiled and reused units. The `remote-cache` record reports hits, retained bytes, and time spent on lookup, transfer, and verification. A missing blob triggers a local compile. A changed blob or an invalid signature fails the build with `SR5080`.
 

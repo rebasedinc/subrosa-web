@@ -26,6 +26,8 @@ description: 查看常见错误、出现原因和处理方法。
 
 有仓库访问权限的测试者可填写 [GitHub 问题报告](https://github.com/rebasedinc/subrosa/issues/new?template=problem.yml)。
 
+如果编辑后重新构建耗时过长，请参阅[测量首次编辑后的构建耗时](/docs/guides/parallel-work#incremental-edits)。
+
 ## Windows 重新编译了未改动的 crate [#windows-rebuild]
 
 在含有 `subrosa.toml` 的工作区中，构建完成后运行 `sr why rebuild <crate>`。如果输出提示 `rustc.exe` 在跟踪记录写完前退出，Subrosa 就无法验证编译器读取的全部输入，因此会重新编译该单元。

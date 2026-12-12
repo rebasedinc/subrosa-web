@@ -26,7 +26,9 @@ sr test
 
 在 Linux 上，如果内核因内存不足终止构建脚本，`SR5009` 会报告其内存峰值（MiB）。[构建脚本错误](/docs/reference/codes/sr5009)
 
-使用同一存储的工作树可以共享构建产物。`sr` 验证编译器、配置和输入后才会复用产物。`sr store stats` 显示存储统计。跨机器共享时，使用带签名的团队存储。新的 Mac 可以从受保护的 CI 恢复符合条件的 release 库。[共享 CI 构建](/docs/guides/team-cache)
+使用同一存储的工作树可以共享构建产物。`sr` 验证编译器、配置和输入后才会复用产物。`sr store stats` 显示存储统计。
+
+要跨机器复用签名库，请选择与构建作业相同的主机架构、运行时和编译器。[查看各版本支持的平台](/docs/guides/team-cache#eligibility)
 
 ## 第二份工作树 [#a-second-worktree]
 
@@ -54,6 +56,23 @@ $ git switch main
 $ sr build
 build        passed     17ms  3 units reused
 ```
+
+## 测量首次编辑后的构建耗时 [#incremental-edits]
+
+Subrosa 源码版本 `63f7d1d` 支持在 Cargo 试用项目或已导入的工作区中执行以下步骤。已签名的 v0.1.0 发行版早于此工作流。
+
+1. 运行 `sr build`，预热当前工作树。
+2. 修改一个源文件，再次运行 `sr build`。
+3. 将修改过的 crate 名称传给 `sr why rebuild <crate>`，查看哪个输入发生了变化。
+4. 运行 `sr query timings`，查看哪些操作决定了构建耗时。
+
+即使某个单元计入 `compiled`，项目的 rustc 仍能复用之前的编译工作。与 Cargo 比较时，请在各自已预热的工作树中做相同的首次修改。撤销修改时，Subrosa 可以直接从共享存储恢复完整产物。
+
+本地增量构建默认给生成的源文件分配带版本的名称。构建脚本的输出目录发生变化时，rustc 仍能复用之前的编译工作。`file!()`、诊断信息和调试信息中都可能出现这个名称。
+
+在 LLDB 中运行 `settings append target.source-map sr-generated "<store>/out"` 即可打开生成的源文件。用 `sr store stats` 显示的路径替换 `<store>`。
+
+如果测试会比较生成的文件名，请运行 `sr --set generated-paths=canonical test` 以获得可重复的名称。此时，输出目录变化可能导致编译器丢弃增量状态。发布构建和设置了 `CI=true` 的构建使用规范名称。
 
 ## 限制 [#limits]
 

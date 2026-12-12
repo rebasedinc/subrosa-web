@@ -28,7 +28,7 @@ On Linux, if the kernel kills a build script for lack of memory, `SR5009` report
 
 Worktrees that use the same store can share verified build outputs. `sr` reuses an output when it verifies the compiler, the configuration, and the inputs. `sr store stats` shows the store.
 
-For a teammate or CI runner on another machine, use the signed team store. A fresh Mac can restore eligible release libraries built by protected CI. [Share CI builds](/docs/guides/team-cache)
+To reuse signed libraries on another machine, match the build host’s architecture, runtime, and compiler. [Check host support for your version](/docs/guides/team-cache#eligibility)
 
 ## A second worktree
 
@@ -57,6 +57,23 @@ $ git switch main
 $ sr build
 build        passed     17ms  3 units reused
 ```
+
+## Measure a fresh edit [#incremental-edits]
+
+Subrosa source revision `63f7d1d` supports these steps in a Cargo trial or an imported workspace. The signed v0.1.0 release predates this workflow.
+
+1. Run `sr build` to warm the checkout.
+2. Edit one source file and run `sr build` again.
+3. Run `sr why rebuild <crate>` with the edited crate's name to identify the changed input.
+4. Run `sr query timings` to see which actions determined the build time.
+
+A unit counted as `compiled` can still reuse work inside the project's rustc. For a comparison with Cargo, give each warm checkout the same fresh edit. A revert can restore a complete result from the store.
+
+Local incremental builds give generated source files a versioned name by default. This lets rustc reuse work when a build script changes its output directory. The name can appear in `file!()`, diagnostics, and debug information.
+
+In LLDB, run `settings append target.source-map sr-generated "<store>/out"` to open generated sources. Replace `<store>` with the path from `sr store stats`.
+
+If a test compares generated filenames, run `sr --set generated-paths=canonical test` for repeatable names. Changing the output directory can then discard the compiler session. Release builds and builds with `CI=true` use canonical names.
 
 ## Limits
 
