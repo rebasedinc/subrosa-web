@@ -1,12 +1,22 @@
 ---
-title: v0.1 benchmark methodology
+title: Benchmark methodology
 description: Reproduce release measurements and interpret resource counters.
 ---
+
+## v0.2 candidate [#native]
+
+All three hosts used the executable and driver from `04f0ce2e76efcfd96709e2a202fbfe6ba9185adc`. Each tool ran once per phase. Differences within 10% of Cargo’s elapsed time count as ties. [Reproduce a workflow at that revision](https://github.com/rebasedinc/subrosa/blob/04f0ce2e76efcfd96709e2a202fbfe6ba9185adc/benches/README.md)
+
+The first worktree supplies the cold ripgrep build. Nine other projects have separate commands. The Cargo counts exclude scheduling comparisons and measurement controls. A failed command supplies no pair.
+
+Linux measures peak memory in a cgroup, including file cache. Windows measures peak committed memory in a Job Object. Compare memory within one host. Disk figures count retained files after the command and count hard links once.
+
+## Earlier v0.1 measurements [#v01]
 
 The candidate and benchmark driver both came from `c2aeb142d5381054eb7516235b3125552165c550`. Use the same revision to reproduce a row. Match the project, compiler, flags, target, profile, and requested work for both tools.
 Each pair timed one run per tool. Differences within 10% of Cargo elapsed time count as ties. Each ten-checkpoint replay counts once in the daily score.
 
-## Reproduce a daily workflow [#daily-workflows]
+## Reproduce a v0.1 daily workflow [#daily-workflows]
 
 Use the release source and its pinned Rust toolchain. Set `SUBROSA_BENCH_SR` to the absolute path of the verified v0.1 executable. Run the command for the workload you want from that source checkout.
 
@@ -20,7 +30,7 @@ cargo xtask lab build --runs 1 --profile dev semver
 Wall time measures the wait. CPU time includes child processes. Linux samples resident memory. macOS samples physical footprint. The sampling interval is 25 ms.
 Device writes cover the host device. Other processes and delayed writes can affect that count.
 
-## Read the coverage record
+## Read the v0.1 coverage record
 
 A daily workflow can produce several timing pairs. For example, the ripgrep build workflow includes cold, unchanged, clean, and edited builds. The separate cold suite counts each project once. A timeout gives no pair. Windows therefore has no frozen timing, even where an older report has a Windows result. [Coverage by host](/benchmark-evidence/v0.1/coverage.json)
 

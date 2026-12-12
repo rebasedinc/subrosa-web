@@ -255,16 +255,20 @@ export function benchmarkReport(
   };
 }
 
+export function reportPath(markdown) {
+  return /\[Machine-readable report\]\((raw\/v\d+\.\d+(?:\.\d+)?\/report\.json)\)/.exec(
+    markdown,
+  )?.[1];
+}
+
 export const save = (file, value) => writeFile(file, JSON.stringify(value, null, 2) + "\n");
 
 if (import.meta.main) {
   if (process.argv.length !== 3) throw new Error("Pass the path to benchmarks/README.md");
   const markdown = await readFile(process.argv[2], "utf8");
-  const source = /\[Machine-readable report\]\((raw\/[a-zA-Z0-9.-]+\/report\.json)\)/.exec(
-    markdown,
-  );
+  const source = reportPath(markdown);
   if (source) {
-    const report = JSON.parse(await readFile(join(dirname(process.argv[2]), source[1]), "utf8"));
+    const report = JSON.parse(await readFile(join(dirname(process.argv[2]), source), "utf8"));
     if (!report.tag || !/^[0-9a-f]{40}$/.test(report.revision))
       throw new Error("Missing benchmark release identity");
     await save("content/benchmark-report.json", report);

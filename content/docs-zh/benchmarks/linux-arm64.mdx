@@ -1,7 +1,13 @@
 ---
-title: Linux Arm64 · v0.1
+title: Linux Arm64
 description: 该平台已完成的发布版本测量及覆盖范围。
 ---
+
+import { DailyBenchmarks } from "../../../src/components/benchmarks/daily";
+
+<DailyBenchmarks hostName="Linux Arm64" />
+
+## v0.1 历史测量 [#v01]
 
 Graviton4 运行器配备 8 个虚拟 CPU 和 16 GiB 内存，完成了 ripgrep 日常构建的四个阶段。独立冷构建运行器在第一项测试中超时。
 
@@ -12,4 +18,4 @@ Graviton4 运行器配备 8 个虚拟 CPU 和 16 GiB 内存，完成了 ripgrep 
 | ripgrep 冷构建       | 7.484 / 6.481 | 26.744 / 26.210 | 702.7 / 490.1   | 65.7 / 191.7    |
 | ripgrep 无变更热构建 | 0.057 / 0.008 | 0.059 / 0.007   | 7.7 / 0.6       | 4.3 / 3.9       |
 
-[所有 v0.1 测量数据](/zh/docs/benchmarks#exact-measurements) · [测量范围记录](/benchmark-evidence/v0.1/coverage.json)
+[所有 v0.1 测量数据](/benchmark-evidence/v0.1/report.json) · [测量范围记录](/benchmark-evidence/v0.1/coverage.json)

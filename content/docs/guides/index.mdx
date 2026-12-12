@@ -26,15 +26,15 @@ import { ReleaseGuides } from "../../../src/components/site/release-guides";
 - [Share signed release libraries between matching hosts](/docs/guides/team-cache)
 - [Cache a container dependency layer](/docs/guides/containers)
 
-## Features added after v0.1.0 [#after-v010]
+## New in v0.2.0 [#after-v010]
 
-For your installed release, see its [manifest guide](/docs/guides/manifest) and [CI reference](/docs/reference/guides/ci). The following examples use a [source build](https://github.com/rebasedinc/subrosa/blob/225d805155519420d097fd9b4e62a3fce74eb8c1/README.md#try-it-on-your-cargo-workspace).
+For your installed release, see its [manifest guide](/docs/guides/manifest) and [CI reference](/docs/reference/guides/ci). Use Subrosa 0.2.0 or a [source build](https://github.com/rebasedinc/subrosa/blob/225d805155519420d097fd9b4e62a3fce74eb8c1/README.md#try-it-on-your-cargo-workspace).
 
 - Skip a verified, unchanged compile-fail case with `sr test --since HEAD`. Ordinary Rust tests run when their runtime inputs are uncertain. [Affected tests](https://github.com/rebasedinc/subrosa/blob/ccb5f55ac43843d97da93fbcb1eb6a54ebbeeb3c/docs/guides/ci.md#affected-work)
 - Pin Rust tools in the root `subrosa.toml`. Commit `subrosa.lock` so developers and CI run the same versions. [Project tools](https://github.com/rebasedinc/subrosa/blob/ccb5f55ac43843d97da93fbcb1eb6a54ebbeeb3c/docs/guides/manifest.md#project-tools)
 - Configure an independently witnessed crates.io checksum log. A failed check preserves the previous lock. [Checksum verification](https://github.com/rebasedinc/subrosa/blob/ccb5f55ac43843d97da93fbcb1eb6a54ebbeeb3c/docs/guides/ci.md#verify-new-packages-against-a-witnessed-checksum-log)
 - Reuse native libraries from a protected branch on GNU/Linux x64 or Arm64 and Windows x64 with MSVC. [Set up a signed cache](/docs/guides/team-cache#source-builds)
 
-For source revision `63f7d1d`, see how to [measure a fresh edit and debug generated source](/docs/guides/parallel-work#incremental-edits).
+See how to [measure a fresh edit and debug generated source](/docs/guides/parallel-work#incremental-edits).
 
 <ReleaseGuides />

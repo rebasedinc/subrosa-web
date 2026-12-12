@@ -8,7 +8,7 @@ description: 在匹配的 CI 运行器和开发机上复用签名库。查看各
 ## 选择可共享的构建 [#eligibility]
 
 - **已签名的 CLI 0.1.0** 仅在 macOS Arm64 上共享库。Linux 和 Windows 仍可使用 GitHub 的仓库缓存。
-- **[从源码构建的 CLI](#source-builds)** 还支持 GNU/Linux x64、GNU/Linux Arm64 和 Windows x64 MSVC。每种主机架构、系统运行时和编译器组合都有独立的缓存键。
+- **[Subrosa 0.2.0](#source-builds)** 还支持 GNU/Linux x64、GNU/Linux Arm64 和 Windows x64 MSVC。每种主机架构、系统运行时和编译器组合都有独立的缓存键。
 
 使用锁定的编译器及其默认后端，以发布配置构建工作区或注册表中的原生 Rust 库。使用构建脚本、过程宏、自定义编译器参数或增量编译的单元在本地构建。
 
@@ -37,7 +37,7 @@ description: 在匹配的 CI 运行器和开发机上复用签名库。查看各
 
 ### 使用已发布的操作在 macOS 上构建 [#released-action]
 
-以下示例将两个作业固定到同一个 v0.1.0 操作提交。Linux 和 Windows 请使用[源码构建步骤](#source-builds)。
+以下示例将两个作业固定到同一个 v0.1.0 操作提交。Linux 和 Windows 请使用[手动配置步骤](#source-builds)。
 
 ```yaml
 on: [push, pull_request]
@@ -86,9 +86,9 @@ export AWS_REGION='REGION'
 sr build --release --format json
 ```
 
-### 在 Linux 和 Windows 上使用源码构建的 CLI [#source-builds]
+### 在 Linux 和 Windows 上共享库 [#source-builds]
 
-请为构建作业、签名作业和读取方从[同一个源码提交](https://github.com/rebasedinc/subrosa/blob/225d805155519420d097fd9b4e62a3fce74eb8c1/README.md#try-it-on-your-cargo-workspace)构建 `sr`，并直接运行它。在每台机器上配置 `SUBROSA_REMOTE`。
+构建作业、签名作业和读取方都应使用 Subrosa 0.2.0，或从[同一个源码提交](https://github.com/rebasedinc/subrosa/blob/225d805155519420d097fd9b4e62a3fce74eb8c1/README.md#try-it-on-your-cargo-workspace)构建 `sr`，并直接运行它。在每台机器上配置 `SUBROSA_REMOTE`。
 
 1. 向受保护分支推送提交时，授予 GitHub Actions 构建作业对存储的只读权限。将 `SUBROSA_REMOTE_STAGE` 指向检出目录外的空目录。
 2. 运行 `sr build --release`。将该目录作为私有产物传给对应的签名作业。

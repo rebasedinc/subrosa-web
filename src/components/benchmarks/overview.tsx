@@ -3,6 +3,7 @@ import { ComparisonChart, ExactResults } from "@/components/benchmarks/charts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import report from "../../../content/benchmark-report.json";
 import release from "../../../content/release.json";
+import { concurrent, coverage } from "@/lib/benchmark-report";
 import { platformLabel, platformNames } from "@/lib/platforms";
 import { site } from "@/lib/site";
 
@@ -10,7 +11,6 @@ type Host = (typeof report.platforms)[number];
 type Pair = { cargo: number; subrosa: number; pairs: number };
 
 const worktree = "ripgrep worktree 2 build";
-const concurrent = "ripgrep cold, 5 clients of each";
 const mac = report.platforms.find(
   ({ name }) => platformLabel(name) === platformNames["macos-arm64"],
 );
@@ -33,7 +33,8 @@ function useChinese() {
 export function BenchmarkOverview() {
   const zh = useChinese();
   const reuse = measurement(linux, worktree, 4);
-  const cpu = measurement(mac, concurrent, 5);
+  const cpuHost = mac ?? linux;
+  const cpu = measurement(cpuHost, concurrent, 5);
   const stats = [
     ...(reuse && reuse.subrosa > 0
       ? [
@@ -47,14 +48,14 @@ export function BenchmarkOverview() {
           },
         ]
       : []),
-    ...(cpu && cpu.cargo > 0 && cpu.subrosa < cpu.cargo
+    ...(cpuHost && cpu && cpu.cargo > 0 && cpu.subrosa < cpu.cargo
       ? [
           {
             value: `${Math.round((1 - cpu.subrosa / cpu.cargo) * 100)}%`,
             title: zh ? "五个并发构建节省的 CPU 时间" : "Less CPU time for five builds",
             detail: zh
-              ? `${platformNames["macos-arm64"]} · ${cpu.pairs} 组配对试验`
-              : `${platformNames["macos-arm64"]} · ${cpu.pairs} paired ${cpu.pairs === 1 ? "trial" : "trials"}`,
+              ? `${platformLabel(cpuHost.name)} · ${cpu.pairs} 组配对试验`
+              : `${platformLabel(cpuHost.name)} · ${cpu.pairs} paired ${cpu.pairs === 1 ? "trial" : "trials"}`,
             href: "#concurrent-resources",
           },
         ]
@@ -62,13 +63,16 @@ export function BenchmarkOverview() {
     {
       value: String(report.platforms.filter((platform) => platform.samples.length).length),
       title: zh ? "完成配对测量的平台" : "Platforms with paired measurements",
-      detail: zh ? "macOS 和两种 Linux 架构" : "macOS and two Linux architectures",
+      detail: report.platforms
+        .filter((p) => p.samples.length)
+        .map((p) => platformLabel(p.name))
+        .join(" · "),
       href: "#exact-measurements",
     },
   ];
   return (
     <div className="not-prose">
-      <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {stats.map(({ value, title, detail, href }) => (
           <a key={href} href={href} className="group rounded-lg">
             <Card className="h-full gap-2 group-hover:border-brand-text">
@@ -83,10 +87,6 @@ export function BenchmarkOverview() {
           </a>
         ))}
       </div>
-      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-        {zh ? "保留的工作流数据" : "Retained workflow measurements"} · {report.date} ·{" "}
-        {report.version}
-      </p>
     </div>
   );
 }
@@ -114,9 +114,11 @@ const workflows = {
   },
   docs: {
     hosts: report.platforms,
-    rows: [["ripgrep edit, doc, defaults", "", ""]],
+    rows: [[coverage ? "ripgrep warm doc, defaults" : "ripgrep edit, doc, defaults", "", ""]],
     metric: 4,
-    title: ["Rebuild ripgrep documentation after an edit", "修改后重新构建 ripgrep 文档"],
+    title: coverage
+      ? ["Rebuild unchanged ripgrep documentation", "重新构建未改动的 ripgrep 文档"]
+      : ["Rebuild ripgrep documentation after an edit", "修改后重新构建 ripgrep 文档"],
     caption: [
       "Elapsed time with default settings. Shorter is better.",
       "默认设置下的耗时，越短越好。",
@@ -125,10 +127,24 @@ const workflows = {
   development: {
     hosts: linux ? [linux] : [],
     rows: [
-      ["ripgrep cold build, defaults", "Cold build", "冷构建"],
-      ["ripgrep edit, build, defaults", "Edit + build", "修改后构建"],
+      [
+        coverage ? "ripgrep worktree 1 build" : "ripgrep cold build, defaults",
+        "Cold build",
+        "冷构建",
+      ],
+      [
+        coverage
+          ? "ripgrep worktree 2, first edit in a new worktree"
+          : "ripgrep edit, build, defaults",
+        "Edit + build",
+        "修改后构建",
+      ],
       ["ripgrep warm no-op check, defaults", "Warm check", "热检查"],
-      ["ripgrep edit, doc, defaults", "Docs rebuild", "文档重建"],
+      [
+        coverage ? "ripgrep warm doc, defaults" : "ripgrep edit, doc, defaults",
+        "Docs rebuild",
+        "文档重建",
+      ],
     ],
     metric: 4,
     title: ["The ripgrep development loop on Linux x64", "Linux x64 上的 ripgrep 开发流程"],
@@ -149,14 +165,21 @@ const workflows = {
   },
   testing: {
     hosts: linux ? [linux] : [],
-    rows: [
-      ["semver cold test, defaults", "Cold test", "冷启动测试"],
-      ["semver warm test, defaults", "Warm test", "热测试"],
-      ["semver warm test with no reuse, defaults", "Fresh tests", "重新运行测试"],
-      ["semver warm coverage, defaults", "Coverage", "覆盖率"],
-    ],
+    rows: coverage
+      ? [
+          ["semver cold test, test_version", "Cold test", "冷启动测试"],
+          ["semver warm test, test_version", "Warm test", "热测试"],
+          ["semver warm test with no reuse, test_version", "Fresh tests", "重新运行测试"],
+          ["semver edit, test, test_version", "Edit + test", "修改后测试"],
+        ]
+      : [
+          ["semver cold test, defaults", "Cold test", "冷启动测试"],
+          ["semver warm test, defaults", "Warm test", "热测试"],
+          ["semver warm test with no reuse, defaults", "Fresh tests", "重新运行测试"],
+          ["semver warm coverage, defaults", "Coverage", "覆盖率"],
+        ],
     metric: 4,
-    title: ["semver tests and coverage on Linux x64", "Linux x64 上的 semver 测试与覆盖率"],
+    title: ["semver tests on Linux x64", "Linux x64 上的 semver 测试"],
     caption: [
       "Elapsed time. The fresh-tests row disables Subrosa test result reuse.",
       "运行耗时。「重新运行测试」一行关闭了 Subrosa 的测试结果复用。",
@@ -190,6 +213,7 @@ export function WorkflowComparison({ workflow }: { workflow: keyof typeof workfl
             <tr>
               <th scope="col">{zh ? "场景" : "Scenario"}</th>
               <th scope="col">Subrosa</th>
+              <th scope="col">Cargo</th>
               <th scope="col">{zh ? "配对数" : "Pairs"}</th>
             </tr>
           </thead>

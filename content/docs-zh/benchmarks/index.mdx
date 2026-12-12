@@ -1,6 +1,6 @@
 ---
 title: 基准
-description: 发布构建的耗时、CPU 时间、峰值内存、磁盘写入量和覆盖率。
+description: 比较构建耗时、CPU 时间、峰值内存、磁盘占用和测量覆盖范围。
 ---
 
 import { DailyBenchmarks } from "../../../src/components/benchmarks/daily";
@@ -50,7 +50,7 @@ import {
 
 ## 文档重建 [#documentation-rebuilds]
 
-此阶段会在一次文档构建之后修改 ripgrep 源码，并对第二次调用计时。精确测量包括 CPU 时间和峰值内存。
+此阶段记录再次构建 ripgrep 文档时的耗时。精确测量包括 CPU 时间和峰值内存。
 
 <WorkflowComparison workflow="docs" />
 
@@ -60,13 +60,13 @@ import {
 
 <WorkflowComparison workflow="concurrent" />
 
-## 测试和覆盖率 [#testing-and-coverage]
+## 测试 [#testing-and-coverage]
 
-semver 行区分未变化的测试运行、一次全新执行，以及对复用通过项的验证。请比较与你的 CI 策略相匹配的那一行。 [测试复用](/docs/concepts/reuse)
+semver 的结果区分冷启动、热测试和禁用复用的测试。请比较与你的 CI 策略相匹配的那一行。 [测试复用](/docs/concepts/reuse)
 
 <WorkflowComparison workflow="testing" />
 
-## 发布归档大小 [#disk-and-distribution]
+## v0.1 发布归档大小 [#disk-and-distribution]
 
 <ArchiveSizes /> 这些归档不包含 Rust 工具链和构建存储。
 <EvidenceLink file="archives.json">归档记录</EvidenceLink>
@@ -81,7 +81,7 @@ semver 行区分未变化的测试运行、一次全新执行，以及对复用�
 
 ## 原始结果 [#raw-results]
 
-<EvidenceLink file="measurements.jsonl.gz">成对样本和资源计数器</EvidenceLink> ·
+<EvidenceLink file="measurements.jsonl.gz">原始测量及资源计数器</EvidenceLink> ·
 <EvidenceLink file="coverage.json">运行覆盖率</EvidenceLink> · [方法](/docs/benchmarks/methodology)
 
 ## 早前的依赖解析研究 [#dependency-resolution]

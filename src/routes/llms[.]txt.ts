@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { markdownUrl } from "@/lib/markdown-pages";
+import release from "../../content/release.json";
 import { site } from "@/lib/site";
 import { source } from "@/lib/source";
 
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/llms.txt")({
             );
         }
         const text = [
-          "# Subrosa v0.1",
+          `# Subrosa ${release.tag.replace(/^subrosa-/, "")}`.trim(),
           "> Build, check, and test Rust workspaces with stock rustc. The 0.x interface is experimental.",
           `Read [the agent protocol](${link("reference/guides/agent-workflows")}) first. Use \`sr --format json test\`, read one record per line, and check the exit status.`,
           `[All English pages](${site.url}/llms-full.txt) · [Exact benchmark data](${site.url}/benchmark-data.json)`,

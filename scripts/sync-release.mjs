@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
-import reviewed from "../content/benchmark-report.json";
+import reviewed from "../public/benchmark-evidence/v0.1/report.json";
 import campaign from "../content/benchmark-campaign.json";
 import { benchmarkMatrix, qualifiedHeroBenchmarks } from "../src/lib/hero-benchmark-results.ts";
-import { benchmarkReport, save } from "./release-data.mjs";
+import { benchmarkReport, reportPath, save } from "./release-data.mjs";
 
 const repository = "rebasedinc/subrosa";
 const api = `https://api.github.com/repos/${repository}`;
@@ -78,12 +78,10 @@ export async function publishedRelease(request = fetch) {
   const docs = await releaseDocs(get, read, tag, revision);
   const source = docs?.revision ?? revision;
   const base = `https://raw.githubusercontent.com/${repository}/${source}/benchmarks`;
-  const [tree, markdown, resolution, distribution, compatibility] = await Promise.all([
+  const text = async (name) => (await read(`${base}/${name}`)).text();
+  const [tree, markdown] = await Promise.all([
     read(`${api}/git/trees/${source}?recursive=1`).then((result) => result.json()),
-    read(`${base}/README.md`).then((result) => result.text()),
-    read(`${base}/resolution/README.md`).then((result) => result.text()),
-    read(`${base}/release/README.md`).then((result) => result.text()),
-    read(`${base}/compatibility/README.md`).then((result) => result.text()),
+    text("README.md"),
   ]);
   if (tree.truncated) throw new Error("Incomplete release source tree");
   const paths = new Set(
@@ -98,9 +96,6 @@ export async function publishedRelease(request = fetch) {
   const guides = [...paths]
     .filter((path) => /^docs\/guides\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.md$/.test(path))
     .sort();
-  const supplemental = paths.has("benchmarks/additional/README.md")
-    ? await read(`${base}/additional/README.md`).then((result) => result.text())
-    : "";
   const measured = qualifiedHeroBenchmarks(
     campaign.runs.filter((run) => run.subrosaRevision === revision),
     revision,
@@ -114,19 +109,42 @@ export async function publishedRelease(request = fetch) {
     if (!paths.has(reproduce.split("#")[0]))
       throw new Error(`Missing benchmark instructions: ${reproduce}`);
   }
+  const release = docs ? { tag, revision, guides, docs } : { tag, revision, guides };
+  const path = reportPath(markdown);
+  if (path) {
+    const report = await (await read(`${base}/${path}`)).json();
+    if (
+      report.tag !== tag ||
+      !/^[a-f0-9]{40}$/.test(report.revision) ||
+      path !== `raw/${report.version}/report.json`
+    )
+      throw new Error("Mismatched benchmark release identity");
+    // A benchmark can predate the final version edit. Keep both revisions.
+    if (report.revision !== revision) {
+      const comparison = await read(`${api}/compare/${report.revision}...${revision}`);
+      if ((await comparison.json()).status !== "ahead")
+        throw new Error("The measured commit must belong to the release history");
+    }
+    return { release, benchmarks: { ...report, hero: qualified } };
+  }
+  if (reviewed.tag === tag && reviewed.revision === revision)
+    return { release, benchmarks: { ...reviewed, hero: qualified } };
+  const [resolution, distribution, compatibility, supplemental] = await Promise.all([
+    text("resolution/README.md"),
+    text("release/README.md"),
+    text("compatibility/README.md"),
+    paths.has("benchmarks/additional/README.md") ? text("additional/README.md") : "",
+  ]);
   return {
-    release: docs ? { tag, revision, guides, docs } : { tag, revision, guides },
-    benchmarks:
-      reviewed.tag === tag && reviewed.revision === revision
-        ? { ...reviewed, hero: qualified }
-        : benchmarkReport(
-            markdown,
-            resolution,
-            distribution,
-            compatibility,
-            supplemental,
-            qualified,
-          ),
+    release,
+    benchmarks: benchmarkReport(
+      markdown,
+      resolution,
+      distribution,
+      compatibility,
+      supplemental,
+      qualified,
+    ),
   };
 }
 

@@ -8,7 +8,7 @@ A CI job builds a library on a protected branch. A separate job signs and publis
 ## Choose a build [#eligibility]
 
 - **Signed CLI 0.1.0** shares libraries on macOS Arm64 only. Linux and Windows can still use the GitHub repository cache.
-- **[Source builds](#source-builds)** also support GNU/Linux x64, GNU/Linux Arm64, and Windows x64 with MSVC. Each host architecture, system runtime, and compiler combination has its own cache key.
+- **[Subrosa 0.2.0](#source-builds)** also supports GNU/Linux x64, GNU/Linux Arm64, and Windows x64 with MSVC. Each host architecture, system runtime, and compiler combination has its own cache key.
 
 Use a locked compiler and its default backend to build native Rust release libraries from a workspace or registry. Units with build scripts, procedural macros, custom compiler flags, or incremental compilation stay local.
 
@@ -37,7 +37,7 @@ Set `SUBROSA_REMOTE_BLOBS` on readers and signers to store outputs separately. F
 
 ### Use the released action on macOS [#released-action]
 
-This example pins both jobs to the same v0.1.0 action commit. For Linux or Windows, follow the [source build steps](#source-builds).
+This example pins both jobs to the same v0.1.0 action commit. For Linux or Windows, follow the [manual setup](#source-builds).
 
 ```yaml
 on: [push, pull_request]
@@ -86,9 +86,9 @@ export AWS_REGION='REGION'
 sr build --release --format json
 ```
 
-### Use a source build on Linux and Windows [#source-builds]
+### Share libraries on Linux and Windows [#source-builds]
 
-Build `sr` from the [same source revision](https://github.com/rebasedinc/subrosa/blob/225d805155519420d097fd9b4e62a3fce74eb8c1/README.md#try-it-on-your-cargo-workspace) for producers, signers, and readers. Run that executable directly. Set `SUBROSA_REMOTE` on each machine.
+Use Subrosa 0.2.0 or build `sr` from the [same source revision](https://github.com/rebasedinc/subrosa/blob/225d805155519420d097fd9b4e62a3fce74eb8c1/README.md#try-it-on-your-cargo-workspace) for producers, signers, and readers. Run that executable directly. Set `SUBROSA_REMOTE` on each machine.
 
 1. On a push to a protected branch, give the GitHub Actions build job read access to the store. Set `SUBROSA_REMOTE_STAGE` to an empty directory outside the checkout.
 2. Run `sr build --release`. Transfer that directory to the matching signing job as a private artifact.

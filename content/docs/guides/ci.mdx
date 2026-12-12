@@ -32,7 +32,7 @@ Use `rebasedinc/subrosa-action@v0.1.0` after `actions/checkout`. The example pin
 
 The action runs on Linux x86_64 and AArch64 (glibc 2.17 or later), Apple silicon macOS, and Windows x86_64. Each diagnostic becomes an annotation at its location. A failed test gives `SR5077` with the command that runs it again.
 
-On Linux and Windows, v0.1.0 uses the GitHub repository cache. To share signed libraries on those hosts, [build `sr` from source](/docs/guides/team-cache#source-builds).
+On Linux and Windows, v0.1.0 uses the GitHub repository cache. To share signed libraries on those hosts, [use Subrosa 0.2.0](/docs/guides/team-cache#source-builds).
 
 ## Scheduled dependency updates [#scheduled-dependency-updates]
 
@@ -78,7 +78,7 @@ Keep the store between runs:
 
 ### Affected work
 
-`sr build` and `sr check` use `--since <revision>` to select affected build units. `main...` uses the merge base with `HEAD`. Add `--plan` to preview the selection. In v0.1.0, `sr test --since` keeps every matching test eligible for execution or reuse. [Affected tests in newer source builds](/docs/guides#after-v010)
+`sr build` and `sr check` use `--since <revision>` to select affected build units. `main...` uses the merge base with `HEAD`. Add `--plan` to preview the selection. In v0.1.0, `sr test --since` keeps every matching test eligible for execution or reuse. [Affected tests in v0.2.0](/docs/guides#after-v010)
 
 ```console
 $ sr check --since main...

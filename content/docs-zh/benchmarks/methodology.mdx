@@ -1,12 +1,22 @@
 ---
-title: v0.1 性能基准方法
+title: 性能基准方法
 description: 复现发布版本测量并解读资源计数器。
 ---
+
+## v0.2 候选版本 [#native]
+
+三台主机均使用提交 `04f0ce2e76efcfd96709e2a202fbfe6ba9185adc` 的程序和驱动。每个阶段每种工具运行一次。与 Cargo 耗时相差不超过 10% 算持平。复现时请使用[该提交的测试说明](https://github.com/rebasedinc/subrosa/blob/04f0ce2e76efcfd96709e2a202fbfe6ba9185adc/benches/README.md)。
+
+十个冷构建项目中，ripgrep 取自第一个工作树。九个项目各有独立的命令。与 Cargo 的比较不包含调度测试和对照测量。失败的命令不计入配对结果。
+
+Linux 使用 cgroup 统计内存峰值，包含文件缓存。Windows 用作业对象统计提交内存峰值。请在同一主机上比较。磁盘数据是命令结束后保留的文件大小，硬链接只计一次。
+
+## v0.1 历史测量 [#v01]
 
 被测程序和基准驱动均来自提交 `c2aeb142d5381054eb7516235b3125552165c550`。复现时使用同一提交。两种工具使用相同的项目、编译器、标志、目标、配置及工作范围。
 每组测量中两种工具各运行一次。耗时差在 Cargo 耗时的 10% 以内记为持平。日常工作流统计中，十个检查点的回放按总耗时计一次。
 
-## 复现日常工作流 [#daily-workflows]
+## 复现 v0.1 日常工作流 [#daily-workflows]
 
 使用发布版本的源码和固定的 Rust 工具链。将 `SUBROSA_BENCH_SR` 设为已验证的 v0.1 可执行文件的绝对路径。从源码工作树运行要复现的工作负载对应的命令。
 
@@ -20,7 +30,7 @@ cargo xtask lab build --runs 1 --profile dev semver
 耗时是实际等待时间。CPU 时间包含子进程。Linux 对驻留内存采样，macOS 对物理内存占用采样。采样间隔为 25 ms。
 设备写入量涵盖整台主机。其他进程和延迟写入也会影响计数。
 
-## 解读测量范围 [#read-the-coverage-record]
+## 解读 v0.1 测量范围 [#read-the-coverage-record]
 
 一项日常工作流可产生多组测量。例如，ripgrep 构建分别计时冷构建、未改动时的构建、清理后构建和修改后构建。独立的冷构建套件每个项目只计一次。超时不产生配对结果。因此，旧报告中的 Windows 结果不能充作冻结版本的计时。[各主机的测量范围](/benchmark-evidence/v0.1/coverage.json)
 

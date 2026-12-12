@@ -21,12 +21,12 @@ Subrosa 记录符合条件的测试在成功执行时可观察到的输入。后
 | 重新验证本可复用的通过结果   | `sr test --verify-reuse`                     |
 | 在原生项目中默认重新执行用例 | 在根清单的 `[test]` 下设置 `reuse = false`。 |
 
-验证摘要显示重跑数量。结果有差异时报告 `SR5076`。某些原生操作超出跟踪范围，请根据[观察范围与限制](/docs/reference/support#limits-of-v01)决定哪些检查必须重新执行。
+验证摘要显示重跑数量。结果有差异时报告 `SR5076`。某些原生操作超出跟踪范围。请参阅[支持范围](/docs/reference/support)末尾的 Limits 一节，判断哪些检查必须重新执行。
 
 ## 跨工作树复用 [#across-worktrees]
 
 Subrosa 检查构建程序可观察到的路径。工作区构建脚本看到不同的检出路径时可能重跑。
-在一台 M1 Pro 上，第二个 ripgrep 工作树的构建耗时为 Cargo 5.328 秒、Subrosa 0.109 秒。首次修改后两者均为 0.681 秒。每个值来自每个工具各一次的运行。[发行版实测数据](/docs/benchmarks)
+在一台 M1 Pro 上，第二个 ripgrep 工作树的构建耗时为 Cargo 5.328 秒、Subrosa 0.109 秒。首次修改后两者均为 0.681 秒。每个值来自每个工具各一次的运行。[v0.1 的 macOS 实测数据](/docs/benchmarks/macos-arm64)
 
 ## 下一步 [#next]
 

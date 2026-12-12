@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { coverage } from "@/lib/benchmark-report";
 import report from "../../../content/benchmark-report.json";
 import release from "../../../content/release.json";
 import { platformLabel } from "@/lib/platforms";
@@ -41,7 +42,10 @@ function Measurements({ labels, rows }: { labels: string[]; rows: string[][] }) 
   );
 }
 
-export function DailyBenchmarks() {
+export function DailyBenchmarks({ hostName }: { hostName?: string }) {
+  const hosts = hostName
+    ? report.platforms.filter((host) => host.name === hostName)
+    : report.platforms;
   const zh = useI18n().locale === "zh";
   const columns = zh
     ? [
@@ -52,7 +56,7 @@ export function DailyBenchmarks() {
         "耗时（秒）",
         "CPU 时间（秒）",
         "峰值内存（MiB）",
-        "设备写入（MiB）",
+        coverage ? "耗时比较" : "设备写入（MiB）",
       ]
     : [
         "Workflow",
@@ -62,11 +66,11 @@ export function DailyBenchmarks() {
         "Wall (s)",
         "CPU (s)",
         "Peak memory (MiB)",
-        "Device writes (MiB)",
+        coverage ? "Wall time result" : "Device writes (MiB)",
       ];
   const disk = zh
     ? ["磁盘用量", "对比工具", "逻辑大小（MiB）", "分配大小（MiB）"]
-    : ["Worktree disk use", "Comparison tool", "Logical size (MiB)", "Allocated size (MiB)"];
+    : ["Retained files", "Comparison tool", "Logical size (MiB)", "Allocated size (MiB)"];
   const hardware = zh
     ? ["系统", "硬件", "逻辑 CPU 数", "内存", "测试所用 CPU"]
     : ["Host", "Hardware", "Logical CPUs", "Installed memory", "Benchmark CPU allocation"];
@@ -76,6 +80,7 @@ export function DailyBenchmarks() {
 
     ["bun", zh ? "Bun 迁移" : "Bun migration"],
   ];
+  if (hostName && (!coverage || !hosts.length)) return null;
   return (
     <section>
       <p>
@@ -85,13 +90,20 @@ export function DailyBenchmarks() {
         </a>
       </p>
       <p>
-        {zh
-          ? "每组数据依次列出对比工具和 Subrosa。设备写入量是整台主机的计数。单次配对仅代表一次观测。"
-          : "Each pair lists the comparison tool first and Subrosa second. Device writes cover the whole host. A single pair is one observation."}
+        {coverage
+          ? zh
+            ? "每组数据依次列出对比工具和 Subrosa。保留文件大小与磁盘写入量不同。破折号表示读数不可用。"
+            : "Each pair lists the comparison tool first and Subrosa second. Disk figures measure retained files. A dash marks an unavailable reading."
+          : zh
+            ? "每组数据依次列出对比工具和 Subrosa。设备写入量是整台主机的计数。单次配对仅代表一次观测。"
+            : "Each pair lists the comparison tool first and Subrosa second. Device writes cover the whole host. A single pair is one observation."}
       </p>
-      {report.machines.length > 0 && <Measurements labels={hardware} rows={report.machines} />}
-      {report.platforms.map((host) => (
+      {!hostName && report.machines.length > 0 && (
+        <Measurements labels={hardware} rows={report.machines} />
+      )}
+      {hosts.map((host) => (
         <details
+          open={!!hostName}
           key={host.name}
           className="not-prose my-2 max-w-full min-w-0 rounded-lg border border-border px-3"
         >
@@ -110,7 +122,7 @@ export function DailyBenchmarks() {
           {host.disk.length > 0 && <Measurements labels={disk} rows={host.disk} />}
         </details>
       ))}
-      {release.revision && (
+      {!hostName && release.revision && (
         <ul>
           {reports.map(([path, title]) => (
             <li key={path}>
