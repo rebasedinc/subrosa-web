@@ -1,15 +1,18 @@
 ---
 title: 与团队共享 CI 构建产物
-description: 在一台新 Mac 上恢复签名的发布库。配置读取方与受保护的签名作业，然后测量编译器启动次数和传输开销。
+description: 在匹配的 CI 运行器和开发机上复用签名库。查看各版本支持的平台，并在空存储中验证远程命中。
 ---
 
-同一台机器上的工作树已经共用本地存储。团队还可以通过共享目录或对象存储跨机器共享发布库。新的运行器或开发者 Mac 可以验证受保护 CI 编译的库，省去这次编译。当库已在本地且输入不变时，下一次构建不发送远程请求。[工作树复用](/docs/guides/parallel-work)
+受保护分支的构建作业编译库，独立的签名作业发布结果。另一台机器验证并恢复该库后，就能省去这次编译。输入不变时，下一次构建直接使用本地存储，无需远程请求。[工作树复用](/docs/guides/parallel-work)
 
 ## 选择可共享的构建 [#eligibility]
 
-v0.1 团队存储支持来自工作区或注册表的 macOS Arm64 原生发布库。请锁定编译器并使用它的默认后端。使用自定义编译器标志、构建脚本、过程宏或增量编译的构建在本地执行。Linux 和 Windows 使用本地存储。
+- **已签名的 CLI 0.1.0** 仅在 macOS Arm64 上共享库。Linux 和 Windows 仍可使用 GitHub 的仓库缓存。
+- **[从源码构建的 CLI](#source-builds)** 还支持 GNU/Linux x64、GNU/Linux Arm64 和 Windows x64 MSVC。每种主机架构、系统运行时和编译器组合都有独立的缓存键。
 
-构建作业在包的私有副本中编译，只允许读取规定的输入。构建标识包含编译器、目标、构建配置、特性、源码输入以及依赖的产物。签名作业将该标识与输出树绑定。读取方在使用库前会验证受信任的签名者、命名空间、输出树和各对象的摘要。共享产物时，CI 仍应执行工作区的依赖检查。[依赖策略](/docs/guides/dependency-policy)
+使用锁定的编译器及其默认后端，以发布配置构建工作区或注册表中的原生 Rust 库。使用构建脚本、过程宏、自定义编译器参数或增量编译的单元在本地构建。
+
+构建作业从包的私有副本读取源码。读取方在复用前会验证签名、命名空间、输出树和每个文件的摘要。请在 CI 中保留[依赖检查](/docs/guides/dependency-policy)。
 
 ## 选择存储 [#storage]
 
@@ -30,7 +33,11 @@ v0.1 团队存储支持来自工作区或注册表的 macOS Arm64 原生发布�
 2. 在签名机器的环境中设置该密钥，运行 `sr store publish --verifier acme-ci`。复制输出的公开验证密钥。
 3. 将仓库变量 `SUBROSA_REMOTE` 设为记录端点、一个空格和公开验证密钥。开发者使用相同设置。
 4. 允许读取方读取对象并判断键是否存在。只允许签名作业在 `team-v1/acme-ci/` 下创建对象。
-5. 将 GitHub 环境 `team-signing` 限定于受保护分支，并在该环境中保存种子和写入凭据。将两个作业固定到同一个操作提交。
+5. 将 GitHub 环境 `team-signing` 限定于受保护分支，并在该环境中保存种子和写入凭据。构建和签名作业都必须由向受保护分支的推送触发。
+
+### 使用已发布的操作在 macOS 上构建 [#released-action]
+
+以下示例将两个作业固定到同一个 v0.1.0 操作提交。Linux 和 Windows 请使用[源码构建步骤](#source-builds)。
 
 ```yaml
 on: [push, pull_request]
@@ -79,7 +86,29 @@ export AWS_REGION='REGION'
 sr build --release --format json
 ```
 
+### 在 Linux 和 Windows 上使用源码构建的 CLI [#source-builds]
+
+请为构建作业、签名作业和读取方从[同一个源码提交](https://github.com/rebasedinc/subrosa/blob/225d805155519420d097fd9b4e62a3fce74eb8c1/README.md#try-it-on-your-cargo-workspace)构建 `sr`，并直接运行它。在每台机器上配置 `SUBROSA_REMOTE`。
+
+1. 向受保护分支推送提交时，授予 GitHub Actions 构建作业对存储的只读权限。将 `SUBROSA_REMOTE_STAGE` 指向检出目录外的空目录。
+2. 运行 `sr build --release`。将该目录作为私有产物传给对应的签名作业。
+3. 在签名作业中，将 `SUBROSA_REMOTE_STAGE` 指向下载的目录。只有该作业可以访问签名密钥和写入凭据。
+4. 运行 `sr store publish`。签名作业无需检出或运行项目代码。
+5. 在匹配的另一台机器上，将 `SUBROSA_STORE` 指向新的空目录。运行 `sr build --release --format json`。
+
+矩阵中的每个构建作业都要使用独立的产物名。构建作业和对应的签名作业必须使用相同的名称。[新版操作源码](https://github.com/rebasedinc/subrosa-action#readme)中的 `handoff` 参数用于指定该名称。v0.1.0 操作没有这个参数。
+
+Linux 构建作业需要 Landlock ABI 3 或更高版本。Windows 使用受限进程令牌，并在首次需要编译时为本次构建创建一份私有编译器副本。读取方无需复制编译器。若无法限制文件读取，Subrosa 会报告 `SR5080`，产物只保留在本地。
+
 ## 查看结果 [#results]
+
+先检查 `remote-cache` 的 `hits`。`reused` 还包括本地复用。下面的 macOS Arm64 示例从空存储开始构建一个库。最后两条记录显示一次远程命中，编译次数为零。
+
+```console
+$ sr build --release --format json
+{"type":"remote-cache","hits":1,"bytes":3659,"lookup_us":491,"transfer_us":4963,"verify_us":558}
+{"type":"build","profile":"release","compiled":0,"reused":1,"failed":[]}
+```
 
 `build` 记录给出编译和复用的单元数。`remote-cache` 记录给出命中次数、保留字节数，以及查询、传输和验证各自的耗时。如果缺少对象，就在本地编译。如果对象内容改变或签名无效，构建以 `SR5080` 失败。
 

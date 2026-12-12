@@ -26,7 +26,9 @@ sr test
 
 在 Linux 上，如果内核因内存不足终止构建脚本，`SR5009` 会报告其内存峰值（MiB）。[构建脚本错误](/docs/reference/codes/sr5009)
 
-使用同一存储的工作树可以共享构建产物。`sr` 验证编译器、配置和输入后才会复用产物。`sr store stats` 显示存储统计。跨机器共享时，使用带签名的团队存储。新的 Mac 可以从受保护的 CI 恢复符合条件的 release 库。[共享 CI 构建](/docs/guides/team-cache)
+使用同一存储的工作树可以共享构建产物。`sr` 验证编译器、配置和输入后才会复用产物。`sr store stats` 显示存储统计。
+
+要跨机器复用签名库，请选择与构建作业相同的主机架构、运行时和编译器。[查看各版本支持的平台](/docs/guides/team-cache#eligibility)
 
 ## 第二份工作树 [#a-second-worktree]
 

@@ -28,7 +28,7 @@ On Linux, if the kernel kills a build script for lack of memory, `SR5009` report
 
 Worktrees that use the same store can share verified build outputs. `sr` reuses an output when it verifies the compiler, the configuration, and the inputs. `sr store stats` shows the store.
 
-For a teammate or CI runner on another machine, use the signed team store. A fresh Mac can restore eligible release libraries built by protected CI. [Share CI builds](/docs/guides/team-cache)
+To reuse signed libraries on another machine, match the build host’s architecture, runtime, and compiler. [Check host support for your version](/docs/guides/team-cache#eligibility)
 
 ## A second worktree
 
