@@ -1,13 +1,21 @@
 ---
-title: Windows x64 · v0.1
+title: Windows x64
 description: Completed release measurements and coverage on this platform.
 ---
+
+import { DailyBenchmarks } from "../../../src/components/benchmarks/daily";
+
+<DailyBenchmarks hostName="Windows x64" />
+
+The v0.2 candidate completed 16 of 18 Windows commands. Zed stopped with incomplete Git output. Iggy requires Unix APIs. Neither produced a timing pair.
+
+## Earlier v0.1 measurements [#v01]
 
 The daily build and the dedicated ripgrep cold build both reached the runner deadline. Windows produced zero v0.1 timing pairs.
 
 Cargo and Subrosa each built a crate that rejects a missing `+crt-static` compiler flag. Cargo used the December 5 nightly. Subrosa selected Rust 1.100.1. This flag check supplies no same-compiler timing. The earlier driver suppressed project flags in 24 Windows ripgrep measurements. Those runs cannot establish a release speed comparison.
 
-[All v0.1 measurements](/docs/benchmarks#exact-measurements) · [Coverage record](/benchmark-evidence/v0.1/coverage.json)
+[All v0.1 measurements](/benchmark-evidence/v0.1/report.json) · [Coverage record](/benchmark-evidence/v0.1/coverage.json)
 
 ## Earlier runtime study
 

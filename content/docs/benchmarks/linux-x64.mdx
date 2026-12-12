@@ -1,7 +1,13 @@
 ---
-title: Linux x64 · v0.1
+title: Linux x64
 description: Completed release measurements and coverage on this platform.
 ---
+
+import { DailyBenchmarks } from "../../../src/components/benchmarks/daily";
+
+<DailyBenchmarks hostName="Linux x64" />
+
+## Earlier v0.1 measurements [#v01]
 
 The eight-vCPU Linux x64 runner had 16 GiB of memory. Ten daily workflows finished. The separate cold runner reached the deadline after building the benchmark driver.
 
@@ -16,7 +22,7 @@ Each cell gives Cargo first and Subrosa second. Each tool ran once per phase.
 | ripgrep cold check, defaults                     | 3.645 / 3.300 | 13.935 / 13.988 | 562.5 / 398.2     | 2.8 / 0.2           |
 | semver edit, test, defaults                      | 0.352 / 0.428 | 0.961 / 1.211   | 107.1 / 179.6     | 0.1 / 0.7           |
 
-[All v0.1 measurements](/docs/benchmarks#exact-measurements) · [Coverage record](/benchmark-evidence/v0.1/coverage.json)
+[All v0.1 measurements](/benchmark-evidence/v0.1/report.json) · [Coverage record](/benchmark-evidence/v0.1/coverage.json)
 
 ## Earlier runtime study
 

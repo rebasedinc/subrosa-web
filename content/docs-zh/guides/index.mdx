@@ -26,15 +26,15 @@ import { ReleaseGuides } from "../../../src/components/site/release-guides";
 - [在匹配的机器之间共享已签名的发布库](/docs/guides/team-cache)
 - [缓存容器镜像的依赖层](/docs/guides/containers)
 
-## v0.1.0 之后新增的功能 [#after-v010]
+## v0.2.0 的新功能 [#after-v010]
 
-如需了解已安装的发行版，请参阅该版本的[清单指南](/docs/guides/manifest)和 [CI 参考](/docs/reference/guides/ci)。以下示例使用[从源码构建的版本](https://github.com/rebasedinc/subrosa/blob/225d805155519420d097fd9b4e62a3fce74eb8c1/README.md#try-it-on-your-cargo-workspace)。
+如需了解已安装的发行版，请参阅该版本的[清单指南](/docs/guides/manifest)和 [CI 参考](/docs/reference/guides/ci)。请使用 Subrosa 0.2.0 或[从源码构建的版本](https://github.com/rebasedinc/subrosa/blob/225d805155519420d097fd9b4e62a3fce74eb8c1/README.md#try-it-on-your-cargo-workspace)。
 
 - 使用 `sr test --since HEAD` 跳过已验证且未变化的编译失败用例。如果无法确定运行时输入，Subrosa 会执行普通 Rust 测试。[受变更影响的测试](https://github.com/rebasedinc/subrosa/blob/ccb5f55ac43843d97da93fbcb1eb6a54ebbeeb3c/docs/guides/ci.md#affected-work)
 - 在根目录的 `subrosa.toml` 中固定 Rust 工具版本。提交 `subrosa.lock`，让开发者和 CI 使用相同版本。[项目工具](https://github.com/rebasedinc/subrosa/blob/ccb5f55ac43843d97da93fbcb1eb6a54ebbeeb3c/docs/guides/manifest.md#project-tools)
 - 配置由独立见证方签名的 crates.io 校验和日志。如果验证失败，Subrosa 会保留原有锁文件。[校验和验证](https://github.com/rebasedinc/subrosa/blob/ccb5f55ac43843d97da93fbcb1eb6a54ebbeeb3c/docs/guides/ci.md#verify-new-packages-against-a-witnessed-checksum-log)
 - 在 GNU/Linux x64、Arm64 或 Windows x64 MSVC 上复用受保护分支构建的原生库。[配置签名缓存](/docs/guides/team-cache#source-builds)
 
-使用源码版本 `63f7d1d` 时，请参阅[测量首次编辑后的构建耗时并调试生成的源文件](/docs/guides/parallel-work#incremental-edits)。
+请参阅[测量首次编辑后的构建耗时并调试生成的源文件](/docs/guides/parallel-work#incremental-edits)。
 
 <ReleaseGuides />

@@ -144,6 +144,7 @@ const compatibility = [
 ].join("\n");
 
 function requests(latest, revisionForTag = revision, sourcePaths = paths, docs) {
+  const tag = latest.tag_name;
   const root = "https://api.github.com/repos/rebasedinc/subrosa";
   const revisionForTagSource = docs?.revision ?? revisionForTag;
   const responses = new Map([
@@ -267,7 +268,7 @@ test("a docs tag that does not contain the release commit blocks the update", as
 
 // Publishing the frozen tag must keep the results collected with its verified executables.
 test("v0.1 publication preserves the reviewed measurements and the Windows coverage gap", async () => {
-  const { default: reviewed } = await import("../content/benchmark-report.json");
+  const { default: reviewed } = await import("../public/benchmark-evidence/v0.1/report.json");
   const { benchmarks } = await publishedRelease(requests(published, reviewed.revision));
   expect(benchmarks.tag).toBe(published.tag_name);
   const mac = benchmarks.platforms.find((host) => host.name === "macOS Arm64");
@@ -275,6 +276,42 @@ test("v0.1 publication preserves the reviewed measurements and the Windows cover
     "1.257445 / 0.736401",
   );
   expect(benchmarks.platforms.find((host) => host.name === "Windows x64").samples).toEqual([]);
+});
+
+// A version edit after measurement must preserve the actual timings and the two distinct revisions.
+test("release sync reads the linked candidate report and rejects unrelated measurements", async () => {
+  const tag = "subrosa-v0.2.0";
+  const measured = "4".repeat(40);
+  const path = "raw/v0.2/report.json";
+  const report = {
+    tag,
+    version: "v0.2",
+    revision: measured,
+    platforms: [
+      {
+        name: "Windows x64",
+        samples: [["check", "cold", "cargo", "1", "6.360 / 7.093", "2 / 3", "4 / 5", "slower"]],
+      },
+    ],
+  };
+  const run = (status, data = report) => {
+    const fallback = requests({ ...published, tag_name: tag }, revision, [
+      ...paths,
+      "benchmarks/" + path,
+    ]);
+    return publishedRelease(async (url) => {
+      if (url.endsWith(`/${revision}/benchmarks/README.md`))
+        return new Response(`[Machine-readable report](${path})`);
+      if (url.endsWith(`/${revision}/benchmarks/${path}`)) return Response.json(data);
+      if (url.endsWith(`/compare/${measured}...${revision}`)) return Response.json({ status });
+      return fallback(url);
+    });
+  };
+  const result = await run("ahead");
+  expect(result.release.revision).toBe(revision);
+  expect(result.benchmarks).toEqual({ ...report, hero: [] });
+  await expect(run("diverged")).rejects.toThrow("release history");
+  await expect(run("ahead", { ...report, tag: "subrosa-v0.1.0" })).rejects.toThrow("identity");
 });
 
 // Qualification uses the measured commit even when the release has only its signed distribution files.

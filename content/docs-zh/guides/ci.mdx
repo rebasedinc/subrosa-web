@@ -32,7 +32,7 @@ sr ci
 
 该操作支持 Linux x86_64 和 AArch64（glibc 2.17 或更高版本）、Apple 芯片 macOS 和 Windows x86_64。每条诊断都会在对应位置生成注释。测试失败时会给出 `SR5077` 和重新运行的命令。
 
-在 Linux 和 Windows 上，v0.1.0 使用 GitHub 的仓库缓存。要跨机器复用签名库，请[从源码构建 `sr`](/docs/guides/team-cache#source-builds)。
+在 Linux 和 Windows 上，v0.1.0 使用 GitHub 的仓库缓存。要跨机器复用签名库，请[使用 Subrosa 0.2.0](/docs/guides/team-cache#source-builds)。
 
 ## 定期更新依赖 [#scheduled-dependency-updates]
 
@@ -78,7 +78,7 @@ required = ["check", "test", "fmt"]
 
 ### 受变更影响的工作 [#affected-work]
 
-`sr build` 和 `sr check` 使用 `--since <revision>` 选择受变更影响的构建单元。`main...` 以其与 `HEAD` 的合并基点为起点。添加 `--plan` 可预览选择结果。在 v0.1.0 中，`sr test --since` 会保留所有匹配的测试，供执行或复用。[新版源码如何选择受影响的测试](/docs/guides#after-v010)
+`sr build` 和 `sr check` 使用 `--since <revision>` 选择受变更影响的构建单元。`main...` 以其与 `HEAD` 的合并基点为起点。添加 `--plan` 可预览选择结果。在 v0.1.0 中，`sr test --since` 会保留所有匹配的测试，供执行或复用。[v0.2.0 如何选择受影响的测试](/docs/guides#after-v010)
 
 ```console
 $ sr check --since main...

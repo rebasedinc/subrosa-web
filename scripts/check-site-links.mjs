@@ -105,7 +105,14 @@ for (const [path, route] of markdownRoutes) {
 
 // Compare the Markdown tables to the same published data that a reader can download.
 const report = await Bun.file(output + "/benchmark-data.json").json();
-const benchmarkPage = markdown.parse(await Bun.file(output + "/docs-text/benchmarks.md").text());
+const benchmarkText = await Bun.file(output + "/docs-text/benchmarks.md").text();
+if (/<[A-Z]\w+\b/.test(benchmarkText))
+  failures.push("Agent Markdown contains an unexpanded benchmark component");
+for (const line of report.summary?.en ?? []) {
+  if (!benchmarkText.includes(line))
+    failures.push("Missing report summary in agent Markdown: " + line);
+}
+const benchmarkPage = markdown.parse(benchmarkText);
 const tables = new Map();
 let host;
 for (const node of benchmarkPage.children) {

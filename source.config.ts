@@ -11,6 +11,13 @@ export const docs = defineDocs({
         output: "function",
         mdxAsPlaceholder: [
           "DailyBenchmarks",
+          "RunSummary",
+          "ColdBuildSummary",
+          "Finding",
+          "EvidenceLink",
+          "ArchiveSizes",
+          "CompatibilitySummary",
+          "ResolutionSummary",
           "HostResults",
           "BinaryFootprint",
           "DocsRebuildTable",

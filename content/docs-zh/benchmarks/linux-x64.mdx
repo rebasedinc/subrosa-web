@@ -1,7 +1,13 @@
 ---
-title: Linux x64 · v0.1
+title: Linux x64
 description: 该平台已完成的发布版本测量及覆盖范围。
 ---
+
+import { DailyBenchmarks } from "../../../src/components/benchmarks/daily";
+
+<DailyBenchmarks hostName="Linux x64" />
+
+## v0.1 历史测量 [#v01]
 
 Linux x64 日常测试运行器配备 8 个虚拟 CPU 和 16 GiB 内存，完成了 10 项工作流。独立冷构建运行器编译完测试工具后已接近时限。
 
@@ -16,7 +22,7 @@ Linux x64 日常测试运行器配备 8 个虚拟 CPU 和 16 GiB 内存，完成
 | ripgrep 冷检查               | 3.645 / 3.300 | 13.935 / 13.988 | 562.5 / 398.2   | 2.8 / 0.2       |
 | 编辑并测试 semver            | 0.352 / 0.428 | 0.961 / 1.211   | 107.1 / 179.6   | 0.1 / 0.7       |
 
-[所有 v0.1 测量数据](/zh/docs/benchmarks#exact-measurements) · [测量范围记录](/benchmark-evidence/v0.1/coverage.json)
+[所有 v0.1 测量数据](/benchmark-evidence/v0.1/report.json) · [测量范围记录](/benchmark-evidence/v0.1/coverage.json)
 
 ## 早期运行时研究
 

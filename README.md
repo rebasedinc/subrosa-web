@@ -56,10 +56,14 @@ Run `bun run analytics` after signing in with Wrangler for a seven-day report of
 
 The publish workflow reads the public GitHub release without credentials. Both install pages stay pending until GitHub serves a stable release with six archives, their checksums and signatures, and both installers. The commands select that release and its exact commit. Each installer verifies its archive.
 
-The release sync validates the public tag, commit, and 21 distribution assets. For v0.1 it uses the reviewed benchmark report when its release tag and measured commit both match.
-The report includes all 91 completed timing pairs and separately identifies earlier compatibility studies. Both languages link the [raw release measurements](public/benchmark-evidence/v0.1/measurements.jsonl.gz).
+The release sync checks the public tag, commit, and 21 distribution assets.
+It reads the `[Machine-readable report](raw/v0.2/report.json)` link from the product's `benchmarks/README.md`.
+The report names the release tag and the measured commit separately. The measured commit must match the release commit or precede it in Git history.
+Run `bun scripts/release-data.mjs ../subrosa/benchmarks/README.md` to preview a local report.
 
-The benchmark overview writes its numbers from the report in English and Chinese ([`summary.tsx`](src/components/benchmarks/summary.tsx)). It reads the planned workflows and the completed ones from `public/benchmark-evidence/<version>/coverage.json`, where the version is the one that the report names. For a new release, add its evidence directory with `coverage.json`, `measurements.jsonl.gz`, and `archives.json`. The overview needs no hand edit of its numbers.
+The overview, platform pages, English Markdown, and `/benchmark-data.json` use the same report.
+Native reports include command coverage, timing verdicts, and retained file sizes.
+The [v0.1 report](public/benchmark-evidence/v0.1/report.json) preserves the earlier protocol, including its device writes, archive sizes, and coverage limits.
 
 The guide sync uses the release tag for public links. The executable is frozen at the release commit, so guides and benchmark reports are often written after it. After you check that later documentation against the released binary, tag its commit `<release tag>-docs`, such as `subrosa-v0.2.0-docs`, and push the tag. The release sync then reads the guides and the benchmark reports from that commit. It refuses a docs tag that does not contain the release commit. Without a docs tag, it reads them from the release commit.
 

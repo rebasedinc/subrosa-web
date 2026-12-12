@@ -1,13 +1,21 @@
 ---
-title: Windows x64 · v0.1
+title: Windows x64
 description: 该平台已完成的发布版本测量及覆盖范围。
 ---
+
+import { DailyBenchmarks } from "../../../src/components/benchmarks/daily";
+
+<DailyBenchmarks hostName="Windows x64" />
+
+v0.2 候选版本在 Windows 上完成了 18 条命令中的 16 条。Zed 的 Git 输出不完整，Iggy 需要 Unix 接口。两者都没有计时结果。
+
+## v0.1 历史测量 [#v01]
 
 日常构建与独立的 ripgrep 冷构建都达到了运行器的时限。Windows 没有产生 v0.1 配对耗时数据。
 
 Cargo 和 Subrosa 都成功构建了一个缺少 `+crt-static` 编译器标志就无法编译的 crate。Cargo 使用 12 月 5 日的 nightly，Subrosa 选择了 Rust 1.100.1。这项标志检查没有提供相同编译器下的耗时。早期驱动程序在 24 项 Windows ripgrep 测量中屏蔽了项目标志。这些结果不能用来比较发布版本的速度。
 
-[所有 v0.1 测量数据](/zh/docs/benchmarks#exact-measurements) · [测量范围记录](/benchmark-evidence/v0.1/coverage.json)
+[所有 v0.1 测量数据](/benchmark-evidence/v0.1/report.json) · [测量范围记录](/benchmark-evidence/v0.1/coverage.json)
 
 ## 早期运行时研究
 

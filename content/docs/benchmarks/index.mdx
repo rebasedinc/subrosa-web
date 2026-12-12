@@ -1,6 +1,6 @@
 ---
 title: Benchmarks
-description: Elapsed time, CPU time, peak memory, disk writes, and coverage for the release build.
+description: Compare elapsed time, CPU time, peak memory, disk use, and coverage by host.
 ---
 
 import { DailyBenchmarks } from "../../../src/components/benchmarks/daily";
@@ -49,7 +49,7 @@ A warm check and a cold check answer different questions. <Finding kind="check" 
 
 ## Documentation rebuilds [#documentation-rebuilds]
 
-This phase changes ripgrep source after a documentation build and times a second invocation. The exact measurements include CPU time and peak memory.
+This phase times a second build of the ripgrep documentation. The exact measurements include CPU time and peak memory.
 
 <WorkflowComparison workflow="docs" />
 
@@ -59,13 +59,13 @@ This phase changes ripgrep source after a documentation build and times a second
 
 <WorkflowComparison workflow="concurrent" />
 
-## Testing and coverage [#testing-and-coverage]
+## Testing [#testing-and-coverage]
 
-The semver rows distinguish an unchanged test run, a fresh execution, and verification of reused passes. Compare the row that matches your CI policy. [Test reuse](/docs/concepts/reuse)
+The semver rows separate cold runs, warm runs, and runs with reuse disabled. Compare the row that matches your CI policy. [Test reuse](/docs/concepts/reuse)
 
 <WorkflowComparison workflow="testing" />
 
-## Release archive sizes [#disk-and-distribution]
+## v0.1 release archive sizes [#disk-and-distribution]
 
 <ArchiveSizes /> The archives exclude Rust toolchains and the build store.
 <EvidenceLink file="archives.json">Archive records</EvidenceLink>
@@ -80,7 +80,7 @@ Each cell lists the comparison tool first and Subrosa second. Download [the data
 
 ## Raw results [#raw-results]
 
-<EvidenceLink file="measurements.jsonl.gz">Paired samples and resource counters</EvidenceLink> ·
+<EvidenceLink file="measurements.jsonl.gz">Raw trials and resource counters</EvidenceLink> ·
 <EvidenceLink file="coverage.json">Run coverage</EvidenceLink> ·
 [Methods](/docs/benchmarks/methodology)
 
